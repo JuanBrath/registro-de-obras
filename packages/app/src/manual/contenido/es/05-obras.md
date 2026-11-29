@@ -27,7 +27,7 @@ El cuadro de búsqueda de arriba busca mientras escribís. En Recer Studio busca
 
 ## Filtrar y ordenar
 
-**Ordenar por** está arriba de las obras: **Número de inventario**, **Título** o **Fecha de captura**. Las obras que no tienen ese dato quedan al final. En el mismo renglón ves cuántas obras estás viendo (por ejemplo "24 de 180 obras" cuando hay un filtro).
+**Ordenar por** está arriba de las obras: **Número de inventario**, **Título** o **Fecha de captura**. Las obras que no tienen ese dato quedan al final. Arriba, al lado del título **Obras**, ves cuántas hay (por ejemplo "180 obras", o "24 de 180 obras" cuando hay un filtro).
 
 Los filtros se abren con el botón **Filtros**, al lado del cuadro de búsqueda; el programa recuerda si lo dejaste abierto o cerrado. Se combinan entre sí:
 
@@ -64,6 +64,12 @@ Algunas cosas para tener en cuenta:
 ## Cambiar el tamaño de las miniaturas
 
 El deslizador **Tamaño de las miniaturas** (arriba de las obras, junto a las vistas) cambia cuántas obras entran por fila. El programa recuerda tu elección.
+
+Cuando las imágenes se ven grandes (pocas por fila, o en pantalla completa), en **Tarjetas** e **Imágenes** el programa usa una versión más nítida. Para las obras que ya tenías cargadas la prepara la primera vez que hace falta: por un momento se ven como antes.
+
+## Pantalla completa
+
+El botón **Pantalla completa**, al lado del deslizador de tamaño, deja solo las obras en toda la ventana: oculta los títulos y las barras, sin cambiar la vista, los filtros ni el orden. Arriba a la derecha queda un control flotante con el **Tamaño de las miniaturas** y el botón **Salir**; también se sale con **Esc**. Está en **Obras** y al abrir una selección.
 
 ## Abrir en Lightroom Classic o Photoshop desde la foto
 

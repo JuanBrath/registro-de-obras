@@ -27,7 +27,7 @@ The search box at the top searches as you type. In Recer Studio it searches the 
 
 ## Filtering and sorting
 
-**Sort by** is above the artworks: **Inventory number**, **Title** or **Capture date**. Artworks that don't have that data go to the end. On the same row you see how many artworks you are viewing (for example "24 of 180 artworks" when a filter is on).
+**Sort by** is above the artworks: **Inventory number**, **Title** or **Capture date**. Artworks that don't have that data go to the end. At the top, next to the **Artworks** title, you see how many there are (for example "180 artworks", or "24 of 180 artworks" when a filter is on).
 
 Filters open with the **Filters** button, next to the search box; the program remembers whether you left it open or closed. They combine with each other:
 
@@ -64,6 +64,12 @@ A few things to keep in mind:
 ## Changing the thumbnail size
 
 The **Thumbnail size** slider (above the artworks, next to the views) changes how many artworks fit in each row. The program remembers your choice.
+
+When images are shown large (few per row, or in full screen), **Cards** and **Images** use a sharper version. For artworks you had already added, the program prepares it the first time it is needed: for a moment they look as before.
+
+## Full screen
+
+The **Full screen** button, next to the size slider, leaves only the artworks across the whole window: it hides the titles and toolbars without changing the view, filters or order. At the top right a floating control stays with the **Thumbnail size** and the **Exit** button; **Esc** also exits. It is available in **Artworks** and when you open a selection.
 
 ## Opening in Lightroom Classic or Photoshop from the photo
 

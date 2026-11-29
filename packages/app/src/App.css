@@ -4119,6 +4119,11 @@ body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
 .obras-toolbar .obras-ver-fila { flex-wrap: nowrap; }
 .obras-toolbar .obras-ver-fila .obras-ver-vistas { flex-wrap: nowrap; }
 .obras-toolbar .obras-ver-fila .galeria-filtro-artista { white-space: nowrap; }
+/* En ventanas angostas no entra en un renglón: se permite bajar en vez de salirse de la pantalla. */
+@media (max-width: 1150px) {
+  .obras-toolbar .obras-ver-fila,
+  .obras-toolbar .obras-ver-fila .obras-ver-vistas { flex-wrap: wrap; }
+}
 
 /* "Agregar a una seleccion" (AgregarASeleccionModal, se abre desde la ficha y
    desde Obras): misma letra que el resto de lo de selecciones (.dossier-modal,

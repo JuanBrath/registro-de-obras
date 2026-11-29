@@ -68,7 +68,7 @@ import { openLocalFile } from "../utils/openExternalUrl.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { ESTADOS_OFRECIBLES } from "../utils/estadosOfrecibles.js";
 import { AgregarASeleccionModal } from "../components/AgregarASeleccionModal.js";
-import { guardarMiniaturaGrande } from "../utils/miniaturaGrande.js";
+import { borrarMiniaturaGrande, guardarMiniaturaGrande } from "../utils/miniaturaGrande.js";
 import {
   buildComprobanteVentaPdfBytes,
   buildContratoPdfBytes,
@@ -2285,6 +2285,7 @@ export function ObraDetail({
       }
 
       await context.db.execute("DELETE FROM obra WHERE id = ?", [obraId]);
+      await borrarMiniaturaGrande(context.fs, obraId);
 
       if (obra.imagen_alta_resolucion_path) {
         await context.fs.remove(obra.imagen_alta_resolucion_path).catch(() => {});

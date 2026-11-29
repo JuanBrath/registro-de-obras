@@ -559,6 +559,7 @@ export function ObrasList({
     paso("obras-orden", "ayudaObras.orden", t("obrasList.ordenarPorLabel")),
     paso("obras-vista", "ayudaObras.vista", t("obrasList.vistaColumnas") + " / " + t("obrasList.vistaTarjetas") + " / " + t("selecciones.vistaImagenes")),
     paso("obras-tamano", "ayudaObras.tamano", t("obrasList.tamanoMiniaturasLabel")),
+    paso("obras-pantalla", "ayudaObras.pantalla", t("obrasList.pantallaCompleta")),
     paso("obras-obra", "ayudaObras.obra", t("obrasList.colObra")),
   ];
 
@@ -571,7 +572,9 @@ export function ObrasList({
           {obras.length > 0 && (
             <span className="obras-cantidad" role="status">
               {filteredObras.length === obras.length
-                ? t("obrasList.cantidadTotal", { total: obras.length })
+                ? obras.length === 1
+                  ? t("obrasList.cantidadUna")
+                  : t("obrasList.cantidadTotal", { total: obras.length })
                 : t("obrasList.cantidadFiltrada", { n: filteredObras.length, total: obras.length })}
             </span>
           )}
@@ -836,7 +839,9 @@ export function ObrasList({
               <span className="obras-recorrido-envoltorio" data-recorrido="obras-tamano">
                 <MiniaturasSizeSlider columnas={columnasGridActual} onChange={handleTamanoMiniaturasChange} />
               </span>
-              <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
+              <span className="obras-recorrido-envoltorio" data-recorrido="obras-pantalla">
+                <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
+              </span>
             </div>
           </div>
         )}

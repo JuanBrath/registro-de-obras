@@ -49,8 +49,15 @@ export async function guardarMiniaturaGrande(
     await fs.writeFile(obraMiniaturaGrandePath(idObra), grande);
     return grande;
   } catch {
+    // Que no quede la de una imagen anterior: sin esta, se muestra la chica y se vuelve a generar cuando haga falta.
+    await borrarMiniaturaGrande(fs, idObra);
     return null;
   }
+}
+
+/** Borra la miniatura grande de una obra, si existe. */
+export async function borrarMiniaturaGrande(fs: WorkspaceContext["fs"], idObra: number): Promise<void> {
+  await fs.remove(obraMiniaturaGrandePath(idObra)).catch(() => {});
 }
 
 async function obtenerMiniaturaGrande(context: Pick<WorkspaceContext, "db" | "fs">, idObra: number): Promise<Uint8Array | null> {
@@ -97,6 +104,10 @@ export function useMiniaturasGrandes(
 ): Record<number, string> {
   const [anchoVentana, setAnchoVentana] = useState(anchoDeLaVentana);
   const grandesRef = useRef(new Map<number, string>());
+  // Las que se están leyendo o generando (para no hacerlas dos veces) y las que no se pudieron (para no insistir).
+  const enCursoRef = useRef(new Set<number>());
+  const fallidasRef = useRef(new Set<number>());
+  const montadoRef = useRef(true);
   const [, setVersion] = useState(0);
 
   useEffect(() => {
@@ -107,7 +118,9 @@ export function useMiniaturasGrandes(
 
   useEffect(() => {
     const grandes = grandesRef.current;
+    montadoRef.current = true;
     return () => {
+      montadoRef.current = false;
       for (const url of grandes.values()) URL.revokeObjectURL(url);
       grandes.clear();
     };
@@ -118,7 +131,7 @@ export function useMiniaturasGrandes(
   const hacenFalta = activo && anchoCelda * densidad > UMBRAL_PIXELES_REALES;
 
   const idsPendientes = hacenFalta
-    ? obras.filter((o) => thumbs[o.id] && !grandesRef.current.has(o.id)).map((o) => o.id)
+    ? obras.filter((o) => thumbs[o.id] && !grandesRef.current.has(o.id) && !fallidasRef.current.has(o.id)).map((o) => o.id)
     : [];
   const clavePendientes = idsPendientes.join(",");
 
@@ -129,10 +142,14 @@ export function useMiniaturasGrandes(
     async function trabajar() {
       while (!cancelado && cola.length > 0) {
         const id = cola.shift()!;
-        if (grandesRef.current.has(id)) continue;
+        if (grandesRef.current.has(id) || enCursoRef.current.has(id)) continue;
+        enCursoRef.current.add(id);
         const bytes = await obtenerMiniaturaGrande(context!, id);
-        if (cancelado || !bytes || grandesRef.current.has(id)) continue;
-        grandesRef.current.set(id, bytesToObjectUrl(bytes));
+        enCursoRef.current.delete(id);
+        if (!montadoRef.current) return;
+        // Lo que ya se hizo se guarda aunque la lista haya cambiado mientras tanto: "cancelado" solo frena lo que sigue.
+        if (bytes) grandesRef.current.set(id, bytesToObjectUrl(bytes));
+        else fallidasRef.current.add(id);
         setVersion((v) => v + 1);
       }
     }

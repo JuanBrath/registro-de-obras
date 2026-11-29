@@ -505,6 +505,7 @@ export function SeleccionesScreen({
     pasoAyuda(t, "obras-vista", "ayudaSelecciones.vista", t("obrasList.vistaColumnas") + " / " + t("obrasList.vistaTarjetas") + " / " + t("selecciones.vistaImagenes")),
     pasoAyuda(t, "sel-orden", "ayudaSelecciones.orden", t("selecciones.ordenarQuitar")),
     pasoAyuda(t, "obras-tamano", "ayudaObras.tamano", t("obrasList.tamanoMiniaturasLabel")),
+    pasoAyuda(t, "sel-pantalla", "ayudaObras.pantalla", t("obrasList.pantallaCompleta")),
     pasoAyuda(t, "sel-obra", "ayudaSelecciones.obra", t("obrasList.colObra")),
   ];
 
@@ -895,7 +896,9 @@ export function SeleccionesScreen({
               <span className="obras-recorrido-envoltorio" data-recorrido="obras-tamano">
                 <MiniaturasSizeSlider columnas={columnasActual} onChange={cambiarTamano} />
               </span>
-              <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
+              <span className="obras-recorrido-envoltorio" data-recorrido="sel-pantalla">
+                <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
+              </span>
             </div>
           )}
 
