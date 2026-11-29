@@ -4149,3 +4149,18 @@ body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
   margin-top: 1.6em;
 }
 .agregar-seleccion-modal .form-actions button { padding: 0.4em 1.1em; }
+
+/* Obras, Selecciones, Grupos de selecciones y Dossier: las líneas que separan
+   los grupos de opciones usan el mismo color que el borde de los botones. */
+.obras-toolbar,
+.obras-toolbar .obras-acciones-fila,
+.obras-toolbar .obras-ver-fila,
+.obras-filtros-panel,
+.obras-list-grid-ancho .screen-footer-back,
+.selecciones-edicion,
+.selecciones-generar,
+.dossier-seccion,
+.dossier-item,
+.dossier-modal .dossier-acciones {
+  border-color: var(--azul-marino-borde);
+}
