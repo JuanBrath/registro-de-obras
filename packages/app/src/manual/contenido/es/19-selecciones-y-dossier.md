@@ -43,7 +43,7 @@ En **Selecciones**, tocá el nombre de una selección para abrirla. La lista dej
 - **Con esta selección podés generar:** **Generar dossier PDF**, **Dossiers guardados**, **Exportar fotos** y **Generar informes de la selección**.
 - **Las obras.** Ves sus obras con el mismo formato que en [Obras](cap:obras): podés alternar entre **Columnas**, **Tarjetas** e **Imágenes** (solo las fotos, con el mismo criterio que la galería de obras: al tocar una se abre ampliada, con flechas para pasar a la siguiente) y cambiar el **Tamaño de las miniaturas**. Las estrellas de calificación también se pueden cambiar desde acá. Con **Pantalla completa** quedan solo las obras en toda la ventana, y volvés con **Salir** o **Esc** (ver [Obras](cap:obras)).
 
-Para cambiar el orden o sacar obras, en la vista **Columnas** o **Tarjetas** tocá **Ordenar y quitar**. Mientras el modo está activo podés arrastrar una obra a su nueva posición o usar las flechas, y **Quitar** saca la obra de la selección (no la borra); además, tocar una obra no abre su ficha, para que no se abra por error al arrastrar. Cuando termines, tocá **Terminar**. Fuera de ese modo, tocar una obra abre su ficha, y al cerrarla volvés a esa misma selección.
+Para cambiar el orden o sacar obras, en cualquiera de las vistas (**Columnas**, **Tarjetas** o **Imágenes**) tocá **Ordenar y quitar**. Mientras el modo está activo podés arrastrar una obra a su nueva posición o usar las flechas, y **Quitar** saca la obra de la selección (no la borra); además, tocar una obra no abre su ficha, para que no se abra por error al arrastrar. Cuando termines, tocá **Terminar**. Fuera de ese modo, tocar una obra abre su ficha, y al cerrarla volvés a esa misma selección.
 
 ## Informes de una selección
 

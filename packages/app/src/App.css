@@ -4164,3 +4164,11 @@ body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
 .dossier-modal .dossier-acciones {
   border-color: var(--azul-marino-borde);
 }
+
+/* Selecciones en modo Imágenes, al ordenar: flechas y Quitar debajo de cada foto. */
+.galeria-foto-orden {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}

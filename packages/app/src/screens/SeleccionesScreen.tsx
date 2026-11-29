@@ -883,7 +883,6 @@ export function SeleccionesScreen({
                   {t("selecciones.vistaImagenes")}
                 </button>
               </div>
-              {vista !== "imagenes" && (
               <button
                 type="button"
                 data-recorrido="sel-orden"
@@ -892,7 +891,6 @@ export function SeleccionesScreen({
               >
                 {modoOrden ? t("selecciones.terminarOrden") : t("selecciones.ordenarQuitar")}
               </button>
-              )}
               <span className="obras-recorrido-envoltorio" data-recorrido="obras-tamano">
                 <MiniaturasSizeSlider columnas={columnasActual} onChange={cambiarTamano} />
               </span>
@@ -914,6 +912,7 @@ export function SeleccionesScreen({
               onCalificar={calificar}
               onAbrirFicha={(id) => onOpenObra(id, activaId)}
               onError={setError}
+              orden={modoOrden ? { mover, quitar } : undefined}
             />
           )}
 
