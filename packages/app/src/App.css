@@ -3881,6 +3881,19 @@ button.selecciones-principal {
   margin: 0;
 }
 .obras-filtros-panel .galeria-filtro-artista select { width: 100%; }
+/* Ninguna celda del panel puede ensanchar su columna ni salirse del borde. */
+.obras-filtros-panel > * { min-width: 0; }
+.obras-filtros-panel select { max-width: 100%; }
+/* Etiquetas: renglon completo dentro del panel, porque los chips elegidos se
+   acumulan a la derecha del desplegable y no entran en una columna de 13em. */
+.obras-filtros-campo-etiquetas {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.obras-filtros-campo-etiquetas .tag-filter-picker {
+  width: 100%;
+  min-width: 0;
+}
 .obras-toolbar .obras-filtros-puestos { gap: 0.5em; }
 .obras-toolbar .obras-acciones-fila {
   gap: 0.5em 0.9em;
@@ -4029,3 +4042,105 @@ button.dossier-pestana.activa {
 }
 .dossier-encabezado .header-help-button { flex: 0 0 auto; }
 .dossier-modal .dossier-encabezado .header-help-button { padding: 0; }
+
+/* Obras en pantalla completa (ver pantallaCompleta en ObrasList.tsx): se
+   ocultan la franja fija de arriba, el titulo y la barra de herramientas, y la
+   vista (columnas, tarjetas o imagenes) usa todo el ancho de la ventana. La
+   barra de herramientas se oculta con CSS (no se desmonta) para que al salir
+   quede todo como estaba: filtros, busqueda, orden. */
+body.vista-pantalla-completa .app-topbar,
+body.vista-pantalla-completa .obras-encabezado-fijo,
+/* Selecciones (una seleccion abierta): volver, datos, generar y barra de vistas. */
+body.vista-pantalla-completa .selecciones-abierta > :not(.selecciones-bloque),
+body.vista-pantalla-completa .selecciones-abierta .selecciones-vista-barra {
+  display: none;
+}
+body.vista-pantalla-completa .selecciones-abierta,
+body.vista-pantalla-completa .selecciones-abierta > .selecciones-bloque {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+body.vista-pantalla-completa #root {
+  max-width: none;
+  padding: 0.75rem 1rem 1.5rem;
+  border-inline: none;
+}
+body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
+  max-width: none;
+  margin-top: 0;
+}
+.obras-pantalla-completa-flotante {
+  position: fixed;
+  top: 0.6rem;
+  right: 0.8rem;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.3em 0.5em 0.3em 0.9em;
+  font-size: var(--letra-barras);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.obras-pantalla-completa-flotante:hover,
+.obras-pantalla-completa-flotante:focus-within {
+  opacity: 1;
+}
+.obras-pantalla-completa-flotante .miniaturas-slider-campo {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+}
+.obras-pantalla-completa-flotante .miniaturas-slider { width: 6.25em; }
+.obras-pantalla-completa-flotante button {
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Cantidad de obras junto al titulo "Obras" (antes estaba en la fila de
+   ordenar/vistas y la hacia bajar de renglon). */
+.obras-titulo-con-cantidad {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8em;
+}
+.obras-titulo-con-cantidad .obras-cantidad {
+  font-size: var(--letra-barras);
+  white-space: nowrap;
+}
+/* Ordenar por + vistas + tamano + pantalla completa en un solo renglon. */
+.obras-toolbar .obras-ver-fila { flex-wrap: nowrap; }
+.obras-toolbar .obras-ver-fila .obras-ver-vistas { flex-wrap: nowrap; }
+.obras-toolbar .obras-ver-fila .galeria-filtro-artista { white-space: nowrap; }
+
+/* "Agregar a una seleccion" (AgregarASeleccionModal, se abre desde la ficha y
+   desde Obras): misma letra que el resto de lo de selecciones (.dossier-modal,
+   barra de Obras) y mas aire entre renglones; antes heredaba la letra base,
+   mas grande, y los campos quedaban pegados entre si. */
+.agregar-seleccion-modal { font-size: var(--letra-barras); line-height: 1.3; }
+.agregar-seleccion-modal :is(button, input, select, label, .field-label, p) { font-size: var(--letra-barras); }
+.agregar-seleccion-modal h2 { margin: 0 0 1.1em; }
+.agregar-seleccion-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin-bottom: 1.2em;
+}
+.agregar-seleccion-campo :is(select, input) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45em 0.6em;
+}
+.agregar-seleccion-modal .form-actions {
+  display: flex;
+  gap: 0.75em;
+  margin-top: 1.6em;
+}
+.agregar-seleccion-modal .form-actions button { padding: 0.4em 1.1em; }

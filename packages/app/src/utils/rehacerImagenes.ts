@@ -11,6 +11,7 @@ import {
   TIPO_MIME_POR_EXTENSION,
 } from "./convertirImagen.js";
 import { generarMiniatura } from "./generarMiniatura.js";
+import { guardarMiniaturaGrande } from "./miniaturaGrande.js";
 import { limitImageResolution } from "./limitImageResolution.js";
 
 /** Lo que hace falta saber de una obra para rehacer sus imagenes. */
@@ -83,6 +84,7 @@ export async function rehacerImagenesDeObra(
 
     await context.fs.writeFile(altaPath, bytes);
     await context.fs.writeFile(miniaturaPath, miniaturaBytes);
+    await guardarMiniaturaGrande(context.fs, obra.id, archivo, bytes);
     await context.db.execute(`UPDATE obra SET imagen_alta_resolucion_path = ?, miniatura_path = ? WHERE id = ?`, [
       altaPath,
       miniaturaPath,

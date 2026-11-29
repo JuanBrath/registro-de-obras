@@ -13,6 +13,7 @@ import {
   type SubtipoObraGrafica,
 } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
+import { guardarMiniaturaGrande } from "../utils/miniaturaGrande.js";
 import {
   ObraDetalleFields,
   initialObraDetalleFieldsState,
@@ -543,6 +544,7 @@ export function ObraForm({
 
           await fs.writeFile(originalPath, bytes);
           await fs.writeFile(miniaturaPath, miniaturaBytes);
+          await guardarMiniaturaGrande(fs, id, imageFile, bytes);
 
           await tx.execute(`UPDATE obra SET imagen_alta_resolucion_path = ?, miniatura_path = ? WHERE id = ?`, [
             originalPath,

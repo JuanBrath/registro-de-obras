@@ -13,6 +13,8 @@ import { useLanguage } from "../i18n/LanguageContext.js";
 import { leerMiniaturasPorIdEnParalelo } from "../utils/imageObjectUrl.js";
 import { ObraDisponibilidad, ObraTarjetaInfo, SQL_OBRA_ROWS, anchoMiniaturaTabla, type ObraRow } from "../components/ObraVista.js";
 import { MiniaturasSizeSlider } from "../components/MiniaturasSizeSlider.js";
+import { useMiniaturasGrandes } from "../utils/miniaturaGrande.js";
+import { BarraPantallaCompleta, BotonPantallaCompleta, usePantallaCompleta } from "../components/PantallaCompletaVista.js";
 import { StarRating } from "../components/StarRating.js";
 import { subtipoTranslationKey } from "./fields/ObraDetalleFields.js";
 import { cargarColumnasGridInicial, guardarColumnasGrid } from "../utils/columnasGrid.js";
@@ -382,6 +384,7 @@ export function SeleccionesScreen({
     }
   };
   const columnasActual = vista === "tarjetas" ? columnasTarjetas : vista === "imagenes" ? columnasImagenes : columnasColumnas;
+  const pantallaCompleta = usePantallaCompleta();
   const cambiarTamano = (n: number) => {
     if (vista === "imagenes") {
       setColumnasImagenes(n);
@@ -462,6 +465,9 @@ export function SeleccionesScreen({
       setObras(ids.map((id) => porId.get(id)!));
       await reordenarSeleccion(context.db, activaId, ids);
     });
+
+  // Con miniaturas grandes (pocas columnas o pantalla completa) se usa la miniatura de mas resolucion.
+  const miniaturasVista = useMiniaturasGrandes(context, obras, thumbs, columnasActual, vista !== "columnas");
 
   if (!context) return null;
   const activa = selecciones.find((s) => s.id === activaId) ?? null;
@@ -889,13 +895,18 @@ export function SeleccionesScreen({
               <span className="obras-recorrido-envoltorio" data-recorrido="obras-tamano">
                 <MiniaturasSizeSlider columnas={columnasActual} onChange={cambiarTamano} />
               </span>
+              <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
             </div>
+          )}
+
+          {pantallaCompleta.activa && (
+            <BarraPantallaCompleta columnas={columnasActual} onCambiarTamano={cambiarTamano} onSalir={pantallaCompleta.salir} />
           )}
 
           {vista === "imagenes" && obras.length > 0 && (
             <GrillaImagenes
               obras={obras}
-              thumbs={thumbs}
+              thumbs={miniaturasVista}
               columnas={columnasImagenes}
               onCalificar={calificar}
               onAbrirFicha={(id) => onOpenObra(id, activaId)}
@@ -940,9 +951,9 @@ export function SeleccionesScreen({
                 }}
                 >
                   <button type="button" className="obra-card" onClick={() => !modoOrden && onOpenObra(obra.id, activaId)}>
-                    {thumbs[obra.id] ? (
+                    {miniaturasVista[obra.id] ? (
                       <img
-                        src={thumbs[obra.id]}
+                        src={miniaturasVista[obra.id]}
                         alt={obra.titulo}
                         onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)}
                         onContextMenu={(e) => abrirMenuImagen(e, obra)}

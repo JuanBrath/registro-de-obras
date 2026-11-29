@@ -15,7 +15,9 @@ import {
 import { InformeListadoObrasModal } from "../components/InformeListadoObrasModal.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { MiniaturasSizeSlider } from "../components/MiniaturasSizeSlider.js";
+import { useMiniaturasGrandes } from "../utils/miniaturaGrande.js";
 import { TagFilterPicker } from "../components/TagFilterPicker.js";
+import { BarraPantallaCompleta, BotonPantallaCompleta, usePantallaCompleta } from "../components/PantallaCompletaVista.js";
 import { useMenuExportarImagen } from "../components/useMenuExportarImagen.js";
 import { AyudaSeccion } from "../components/AyudaSeccion.js";
 import type { PasoRecorrido } from "../components/RecorridoInicial.js";
@@ -135,6 +137,7 @@ export function ObrasList({
   );
   const [vista, setVista] = useState<VistaObras>(cargarVistaInicial);
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(cargarFiltrosAbiertos);
+  const pantallaCompleta = usePantallaCompleta();
   const [accesos, setAccesos] = useState<EditoresActivos>(cargarAccesosEditores);
   const columnasGridActual =
     vista === "tarjetas" ? columnasGridTarjetas : vista === "imagenes" ? columnasGridImagenes : columnasGridColumnas;
@@ -473,6 +476,9 @@ export function ObrasList({
     setInformesMenuAbierto(true);
   }
 
+  // Con miniaturas grandes (pocas columnas o pantalla completa) se usa la miniatura de mas resolucion.
+  const miniaturasVista = useMiniaturasGrandes(context, filteredObras, thumbnails, columnasGridActual, vista !== "columnas");
+
   if (!context) return null;
 
   // Filtros puestos: se muestran siempre (con el panel abierto o cerrado) y cada uno se puede quitar por separado.
@@ -560,7 +566,16 @@ export function ObrasList({
     <div className="obras-list obras-list-grid-ancho">
       <div className="obras-encabezado-fijo">
       <div className="obras-list-header">
-        <h1>{t("obrasList.title")}</h1>
+        <div className="obras-titulo-con-cantidad">
+          <h1>{t("obrasList.title")}</h1>
+          {obras.length > 0 && (
+            <span className="obras-cantidad" role="status">
+              {filteredObras.length === obras.length
+                ? t("obrasList.cantidadTotal", { total: obras.length })
+                : t("obrasList.cantidadFiltrada", { n: filteredObras.length, total: obras.length })}
+            </span>
+          )}
+        </div>
         <div className="header-actions">
           <button type="button" className="selecciones-principal obras-nueva-boton" data-recorrido="obras-nueva" onClick={onNuevaObra}>
             + {t("workspaceHome.nuevaObra")}
@@ -668,7 +683,7 @@ export function ObrasList({
               />
             </div>
             {allTags.length > 0 && (
-              <div className="obras-filtros-campo" data-recorrido="obras-etiquetas">
+              <div className="obras-filtros-campo obras-filtros-campo-etiquetas" data-recorrido="obras-etiquetas">
                 <span className="galeria-filtro-etiquetas-label">
                   {t("obraForm.etiquetasLabel")} <HelpIcon fieldKey="filtro_etiquetas_multiple" />
                 </span>
@@ -786,11 +801,6 @@ export function ObrasList({
 
         {obras.length > 0 && (
           <div className="obras-toolbar-fila obras-ver-fila">
-            <span className="obras-cantidad" role="status">
-              {filteredObras.length === obras.length
-                ? t("obrasList.cantidadTotal", { total: obras.length })
-                : t("obrasList.cantidadFiltrada", { n: filteredObras.length, total: obras.length })}
-            </span>
             <label className="galeria-filtro-artista" data-recorrido="obras-orden">
               {t("obrasList.ordenarPorLabel")}
               <select value={ordenPor} onChange={(e) => setOrdenPor(e.target.value as "titulo" | "codigo_inventario" | "fecha_captura")}>
@@ -826,11 +836,20 @@ export function ObrasList({
               <span className="obras-recorrido-envoltorio" data-recorrido="obras-tamano">
                 <MiniaturasSizeSlider columnas={columnasGridActual} onChange={handleTamanoMiniaturasChange} />
               </span>
+              <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
             </div>
           </div>
         )}
       </div>
       </div>
+
+      {pantallaCompleta.activa && (
+        <BarraPantallaCompleta
+          columnas={columnasGridActual}
+          onCambiarTamano={handleTamanoMiniaturasChange}
+          onSalir={pantallaCompleta.salir}
+        />
+      )}
 
       {loading && <p>{t("common.loading")}</p>}
       {error && (
@@ -851,7 +870,7 @@ export function ObrasList({
       {vista === "imagenes" && (
         <GrillaImagenes
           obras={filteredObras}
-          thumbs={thumbnails}
+          thumbs={miniaturasVista}
           columnas={columnasGridImagenes}
           onCalificar={handleSetCalificacion}
           onAbrirFicha={(id) => onOpenObra(id)}
@@ -888,9 +907,9 @@ export function ObrasList({
               }
               onClick={() => (modoSeleccion ? alternarElegida(obra.id) : onOpenObra(obra.id))}
             >
-            {thumbnails[obra.id] ? (
+            {miniaturasVista[obra.id] ? (
               <img
-                src={thumbnails[obra.id]}
+                src={miniaturasVista[obra.id]}
                 alt={obra.titulo}
                 onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)}
                 onContextMenu={(e) => abrirMenuImagen(e, obra)}

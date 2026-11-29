@@ -56,9 +56,9 @@ export function AgregarASeleccionModal({
   }
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} className="agregar-seleccion-modal">
       <h2>{t("selecciones.agregarTitulo", { cantidad: obraIds.length })}</h2>
-      <label>
+      <label className="agregar-seleccion-campo">
         <span className="field-label">{t("selecciones.destino")}</span>
         <select value={destinoId} onChange={(e) => setDestinoId(e.target.value === "nueva" ? "nueva" : Number(e.target.value))}>
           <option value="nueva">{t("selecciones.nuevaOpcion")}</option>
@@ -70,7 +70,7 @@ export function AgregarASeleccionModal({
         </select>
       </label>
       {destinoId === "nueva" && (
-        <label>
+        <label className="agregar-seleccion-campo">
           <span className="field-label">{t("selecciones.nombreLabel")}</span>
           <input type="text" value={nombreNueva} onChange={(e) => setNombreNueva(e.target.value)} autoFocus />
         </label>

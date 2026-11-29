@@ -68,6 +68,7 @@ import { openLocalFile } from "../utils/openExternalUrl.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { ESTADOS_OFRECIBLES } from "../utils/estadosOfrecibles.js";
 import { AgregarASeleccionModal } from "../components/AgregarASeleccionModal.js";
+import { guardarMiniaturaGrande } from "../utils/miniaturaGrande.js";
 import {
   buildComprobanteVentaPdfBytes,
   buildContratoPdfBytes,
@@ -2253,6 +2254,7 @@ export function ObraDetail({
 
         await context.fs.writeFile(originalPath, bytes);
         await context.fs.writeFile(miniaturaPath, miniaturaBytes);
+        await guardarMiniaturaGrande(context.fs, obraId, fields.imageFile, bytes);
 
         await tx.execute(`UPDATE obra SET imagen_alta_resolucion_path = ?, miniatura_path = ? WHERE id = ?`, [
           originalPath,
