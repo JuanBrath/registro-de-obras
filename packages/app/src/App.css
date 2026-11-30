@@ -4172,3 +4172,8 @@ body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
+
+/* Nueva selección (y nuevo grupo): las líneas de campos, tarjetas y lista de obras, en el mismo color. */
+.selecciones-formulario:not(.selecciones-abierta) :is(input[type="text"], textarea, .obra-card, .obras-tabla th, .obras-tabla td) {
+  border-color: var(--azul-marino-borde);
+}
