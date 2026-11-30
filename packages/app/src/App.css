@@ -4051,7 +4051,11 @@ button.dossier-pestana.activa {
 body.vista-pantalla-completa .app-topbar,
 body.vista-pantalla-completa .obras-encabezado-fijo,
 /* Selecciones (una seleccion abierta): volver, datos, generar y barra de vistas. */
-body.vista-pantalla-completa .selecciones-abierta > :not(.selecciones-bloque),
+body.vista-pantalla-completa .selecciones-abierta > :not(.selecciones-bloque, .selector-obras),
+/* Elegir obras (selección nueva o "Agregar obras"): quedan solo las obras con sus casillas. */
+body.vista-pantalla-completa .selecciones-pantalla:has(.selector-obras) > :not(.selecciones-formulario),
+body.vista-pantalla-completa .selecciones-formulario:has(> .selector-obras) > :not(.selector-obras),
+body.vista-pantalla-completa .selector-obras > :is(.selector-obras-titulo, .dossier-nota, .selector-obras-barra),
 body.vista-pantalla-completa .selecciones-abierta .selecciones-vista-barra {
   display: none;
 }
@@ -4060,6 +4064,10 @@ body.vista-pantalla-completa .selecciones-abierta > .selecciones-bloque {
   margin: 0;
   padding: 0;
   border: none;
+}
+body.vista-pantalla-completa .selecciones-formulario:has(> .selector-obras),
+body.vista-pantalla-completa .selector-obras {
+  margin: 0;
 }
 body.vista-pantalla-completa #root {
   max-width: none;

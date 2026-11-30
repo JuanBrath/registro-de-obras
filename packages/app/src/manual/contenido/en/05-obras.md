@@ -77,7 +77,7 @@ Next to **Generate report**, under **Shortcuts on photos**, are the **Lightroom 
 
 With a button on, when you hover over a photo in the **Columns**, **Cards** and **Images** views, its shortcut appears: **LrC** in the top left corner and **Ps** in the top right one. One click opens the original file in that program, without opening the sheet or enlarging the photo.
 
-The shortcuts only appear on artworks that have an **Original file location**, and they are hidden while you are in **Select** mode. For Lightroom Classic the same conditions as from the artwork sheet apply (see [Lightroom Classic](cap:lightroom-classic)). You still have these options by right-clicking the photo.
+**Ps** appears on every artwork: if one doesn't have the **Original file location** loaded, the first time it asks you to choose the file and saves it. **LrC** appears only on the ones that already have it. Both are hidden while you are in **Select** mode. For Lightroom Classic the same conditions as from the artwork sheet apply (see [Lightroom Classic](cap:lightroom-classic)). You still have these options by right-clicking the photo.
 
 ## Rating with stars
 

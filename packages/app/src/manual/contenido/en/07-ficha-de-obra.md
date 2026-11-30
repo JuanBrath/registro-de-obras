@@ -15,7 +15,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 - The **Statement** and the **Notes**: the first line is shown; click the field name to see the full text.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
 
-Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. If there's an original file loaded, the **Ps** button (**Open in Photoshop**) also appears next to them, and, if it's also your own digital photo, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
+Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. Next to them is the **Ps** button (**Open in Photoshop**) and, if there's an original file loaded and it's your own digital photo, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
 
 ## The right-click menu on the image
 
@@ -40,7 +40,7 @@ With the **Rebuild images** button (next to **Delete artwork**) or the right-cli
 
 Opens the original file in Adobe Photoshop (the newest copy, if there are several versions installed on the computer).
 
-- If the artwork doesn't have the **Original file location** loaded, the notice "Can't open in Photoshop: this artwork doesn't have the original file loaded (see "Original file location" in Edit artwork)." appears and nothing else happens.
+- If the artwork doesn't have the **Original file location** loaded, the program asks you to choose that file. It saves it in the artwork and from then on it opens directly.
 - If there's no copy of Photoshop installed on the computer, "Couldn't open the file in Photoshop. You might not have it installed on this computer." appears.
 
 This is the same thing the **Ps** button above does: both ways are there, use whichever is more convenient.

@@ -56,7 +56,7 @@ import { drawPdfHeader, drawSignatureBlock, writeWrappedText, type FirmaEleccion
 import { InformesModal } from "../components/InformesModal.js";
 import { MenuContextual } from "../components/MenuContextual.js";
 import { ExportarImagenModal } from "../components/ExportarImagenModal.js";
-import { abrirEnPhotoshop } from "../utils/photoshop.js";
+import { abrirObraEnPhotoshop } from "../utils/photoshopObra.js";
 import { rehacerImagenesDeObra } from "../utils/rehacerImagenes.js";
 import { tInforme, type InformeIdioma } from "../reports/informeIdioma.js";
 import { resolveFirmaBytes, resolveMembreteLogoBytes, resolveLocalidad } from "../reports/reportBranding.js";
@@ -1041,13 +1041,11 @@ export function ObraDetail({
   }
 
   async function handleAbrirEnPhotoshopClick() {
-    if (!obra?.ubicacion_fisica_actual) {
-      setError(t("obraDetail.errorAbrirPhotoshopSinArchivo"));
-      return;
-    }
+    if (!context || !obra) return;
     setError(null);
     try {
-      await abrirEnPhotoshop(obra.ubicacion_fisica_actual);
+      const abierta = await abrirObraEnPhotoshop(context.db, obra, t("obraDetail.elegirOriginalPhotoshop", { titulo: obra.titulo }));
+      if (abierta && !obra.ubicacion_fisica_actual) await reload();
     } catch {
       setError(t("obraDetail.errorAbrirPhotoshop"));
     }
@@ -2522,10 +2520,6 @@ export function ObraDetail({
     esRegistroPersonal &&
     !!obra?.ubicacion_fisica_actual &&
     (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia");
-  // Photoshop sirve para cualquier categoria (no solo fotografia), asi que a
-  // diferencia de Lightroom no se restringe por subtipo ni por modo de
-  // registro: alcanza con que haya un archivo original cargado.
-  const mostrarBotonPhotoshopVista = !!obra?.ubicacion_fisica_actual;
 
   // Recorrido de ayuda de la sección (botón "?" del encabezado).
   const pasosAyuda = [
@@ -2663,38 +2657,33 @@ export function ObraDetail({
               <button type="button" data-recorrido="obra-seleccion" onClick={() => setAgregarSeleccionAbierto(true)}>
                 {t("selecciones.agregarABoton")}
               </button>
-              {mostrarBotonPhotoshopVista && (
-                <button type="button" onClick={handleRehacerImagenes} title={t("obraDetail.rehacerImagenAyuda")}>
-                  {t("obraDetail.rehacerImagenBoton")}
-                </button>
-              )}
-              <button type="button" data-recorrido="obra-eliminar" onClick={() => setConfirmingDelete(true)}>
-                {t("obraDetail.eliminarObra")}
+              <button type="button" onClick={handleRehacerImagenes} title={t("obraDetail.rehacerImagenAyuda")}>
+                {t("obraDetail.rehacerImagenBoton")}
               </button>
-              {mostrarBotonLightroomVista && (
-                <button
-                  type="button"
-                  className="link-icon-button link-icon-button-lightroom"
-                  data-recorrido="obra-lightroom"
-                  onClick={handleAbrirEnLightroomDesdeVista}
-                  aria-label={t("filePathField.abrirEnLightroom")}
-                  title={t("filePathField.abrirEnLightroom")}
-                >
-                  LrC
-                </button>
-              )}
-              {mostrarBotonPhotoshopVista && (
-                <button
-                  type="button"
-                  className="link-icon-button link-icon-button-photoshop"
-                  data-recorrido="obra-photoshop"
-                  onClick={handleAbrirEnPhotoshopClick}
-                  aria-label={t("obraDetail.abrirEnPhotoshop")}
-                  title={t("obraDetail.abrirEnPhotoshop")}
-                >
-                  Ps
-                </button>
-              )}
+            <button type="button" data-recorrido="obra-eliminar" onClick={() => setConfirmingDelete(true)}>
+              {t("obraDetail.eliminarObra")}
+            </button>
+            {mostrarBotonLightroomVista && (
+              <button
+                type="button"
+                className="link-icon-button link-icon-button-lightroom"
+                data-recorrido="obra-lightroom"
+                onClick={handleAbrirEnLightroomDesdeVista}
+                aria-label={t("filePathField.abrirEnLightroom")}
+                title={t("filePathField.abrirEnLightroom")}
+              >
+                LrC
+              </button>
+              <button
+                type="button"
+                className="link-icon-button link-icon-button-photoshop"
+                data-recorrido="obra-photoshop"
+                onClick={handleAbrirEnPhotoshopClick}
+                aria-label={t("obraDetail.abrirEnPhotoshop")}
+                title={t("obraDetail.abrirEnPhotoshop")}
+              >
+                Ps
+              </button>
             </div>
             {agregarSeleccionAbierto && (
               <AgregarASeleccionModal

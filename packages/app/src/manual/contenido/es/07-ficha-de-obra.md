@@ -15,7 +15,7 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 - El **Statement** y las **Notas**: se muestra la primera línea; tocando el nombre del campo ves el texto completo.
 - Más abajo, la lista de **Ejemplares**: las copias de la obra. Ver [Copias y estados](cap:copias).
 
-Debajo de los datos hay cuatro botones: **Editar obra**, **Generar informe**, **Agregar a selección…** (para sumar la obra a una selección; ver [Selecciones y dossier](cap:selecciones-y-dossier)) y **Eliminar obra**. Si hay un archivo original cargado, al lado aparece también el botón **Ps** (**Abrir en Photoshop**) y, si además es una foto digital propia, el botón **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)).
+Debajo de los datos hay cuatro botones: **Editar obra**, **Generar informe**, **Agregar a selección…** (para sumar la obra a una selección; ver [Selecciones y dossier](cap:selecciones-y-dossier)) y **Eliminar obra**. Al lado está el botón **Ps** (**Abrir en Photoshop**) y, si hay un archivo original cargado y es una foto digital propia, el botón **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)).
 
 ## El menú del click derecho sobre la imagen
 
@@ -40,7 +40,7 @@ Con el botón **Rehacer imágenes** (junto a **Eliminar obra**) o con el click d
 
 Abre el archivo original en Adobe Photoshop (la copia más nueva, si hay varias versiones instaladas en el equipo).
 
-- Si la obra no tiene cargada la **Ubicación del archivo original**, aparece el aviso "No se puede abrir en Photoshop: esta obra no tiene cargado el archivo original (ver "Ubicación del archivo original" en Editar obra)." y no pasa nada más.
+- Si la obra no tiene cargada la **Ubicación del archivo original**, el programa te pide que elijas ese archivo. Lo deja guardado en la obra y las próximas veces se abre directo.
 - Si no hay ninguna copia de Photoshop instalada en el equipo, aparece "No se pudo abrir el archivo en Photoshop. Puede que no lo tengas instalado en este equipo."
 
 Es lo mismo que hace el botón **Ps** de más arriba: están las dos formas, podés usar la que te quede más a mano.

@@ -8,6 +8,7 @@ import { GrillaImagenes } from "./GrillaImagenes.js";
 import { VisorObras } from "./VisorObras.js";
 import { sincronizarCalificacionConArchivo } from "../utils/calificacionArchivo.js";
 import { MiniaturasSizeSlider } from "./MiniaturasSizeSlider.js";
+import { BarraPantallaCompleta, BotonPantallaCompleta, usePantallaCompleta } from "./PantallaCompletaVista.js";
 import { cargarColumnasGridInicial, guardarColumnasGrid } from "../utils/columnasGrid.js";
 
 const COLUMNAS_KEY = "selectorObrasColumnasGrid";
@@ -51,9 +52,10 @@ export function SelectorObras({
   const [columnasTarjetas, setColumnasTarjetas] = useState(() => cargarColumnasGridInicial(COLUMNAS_KEY, 5));
   const [columnasLista, setColumnasLista] = useState(() => cargarColumnasGridInicial(COLUMNAS_LISTA_KEY, 5));
   const [columnasImagenes, setColumnasImagenes] = useState(() => cargarColumnasGridInicial(COLUMNAS_IMAGENES_KEY, 5));
-  // Pantalla completa: recorre las fotos de a una, en grande, y permite elegir o quitar la que se ve.
+  // Foto ampliada (botón ⤢): recorre las fotos de a una y permite elegir o quitar la que se ve.
   const [visorEn, setVisorEn] = useState<number | null>(null);
   const urlsRef = useRef<string[]>([]);
+  const pantallaCompleta = usePantallaCompleta();
 
   useEffect(() => {
     if (!context) return;
@@ -152,13 +154,14 @@ export function SelectorObras({
               {boton("tarjetas", t("obrasList.vistaTarjetas"))}
               {boton("imagenes", t("selecciones.vistaImagenes"))}
             </div>
-            <button type="button" onClick={() => setVisorEn(0)}>
-              {t("selecciones.pantallaCompleta")}
-            </button>
             <MiniaturasSizeSlider columnas={columnas} onChange={cambiarTamano} />
+            <BotonPantallaCompleta onClick={pantallaCompleta.entrar} />
           </>
         )}
       </div>
+      {pantallaCompleta.activa && (
+        <BarraPantallaCompleta columnas={columnas} onCambiarTamano={cambiarTamano} onSalir={pantallaCompleta.salir} />
+      )}
       {cargando && <p>{t("common.loading")}</p>}
       {error && <p className="error">{error}</p>}
       {excluir && !cargando && !error && obras.length === 0 && <p>{t("selecciones.agregarObrasNoQuedan")}</p>}

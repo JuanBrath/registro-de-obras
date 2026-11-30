@@ -77,7 +77,7 @@ Al lado de **Generar informe**, en **Accesos en las fotos**, están los botones 
 
 Con un botón habilitado, al pasar el cursor por una foto, en las vistas **Columnas**, **Tarjetas** e **Imágenes**, aparece su acceso: **LrC** en el ángulo superior izquierdo y **Ps** en el superior derecho. Un clic abre el archivo original en ese programa, sin abrir la ficha ni ampliar la foto.
 
-Los accesos aparecen solo en las obras que tienen cargada la **Ubicación del archivo original**, y se ocultan mientras estás en el modo **Seleccionar**. Para Lightroom Classic valen las mismas condiciones que desde la ficha (ver [Lightroom Classic](cap:lightroom-classic)). También seguís teniendo estas opciones con el clic derecho sobre la foto.
+**Ps** aparece en todas las obras: si alguna no tiene cargada la **Ubicación del archivo original**, la primera vez te pide que elijas el archivo y lo deja guardado. **LrC** aparece solo en las que ya lo tienen. Los dos se ocultan mientras estás en el modo **Seleccionar**. Para Lightroom Classic valen las mismas condiciones que desde la ficha (ver [Lightroom Classic](cap:lightroom-classic)). También seguís teniendo estas opciones con el clic derecho sobre la foto.
 
 ## Calificar con estrellas
 
