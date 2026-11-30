@@ -30,10 +30,20 @@ function cargarVista(): Vista {
  * Elegir obras para una selección nueva: muestra TODAS las obras del registro, sin filtros, con una casilla en
  * cada una. `elegidas` guarda los ids en el orden en que se fueron tildando (ese es el orden inicial de la selección).
  */
-export function SelectorObras({ elegidas, onChange }: { elegidas: number[]; onChange: (ids: number[]) => void }) {
+export function SelectorObras({
+  elegidas,
+  onChange,
+  excluir,
+}: {
+  elegidas: number[];
+  onChange: (ids: number[]) => void;
+  /** Al sumar obras a una selección ya guardada: las que ya están, que no se vuelven a ofrecer. */
+  excluir?: number[];
+}) {
   const { context } = useWorkspace();
   const { t } = useLanguage();
-  const [obras, setObras] = useState<ObraRow[]>([]);
+  const [todas, setObras] = useState<ObraRow[]>([]);
+  const obras = excluir ? todas.filter((o) => !excluir.includes(o.id)) : todas;
   const [thumbs, setThumbs] = useState<Record<number, string>>({});
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +108,7 @@ export function SelectorObras({ elegidas, onChange }: { elegidas: number[]; onCh
 
   async function calificar(obraId: number, nueva: number) {
     if (!context) return;
-    const actual = obras.find((o) => o.id === obraId);
+    const actual = todas.find((o) => o.id === obraId);
     const anterior = actual?.calificacion ?? 0;
     setObras((prev) => prev.map((o) => (o.id === obraId ? { ...o, calificacion: nueva } : o)));
     try {
@@ -129,8 +139,8 @@ export function SelectorObras({ elegidas, onChange }: { elegidas: number[]; onCh
 
   return (
     <div className="selector-obras">
-      <h3 className="selector-obras-titulo">{t("selecciones.elegirObras")}</h3>
-      <p className="dossier-nota">{t("selecciones.elegirObrasAyuda")}</p>
+      <h3 className="selector-obras-titulo">{t(excluir ? "selecciones.agregarObras" : "selecciones.elegirObras")}</h3>
+      <p className="dossier-nota">{t(excluir ? "selecciones.agregarObrasAyuda" : "selecciones.elegirObrasAyuda")}</p>
       <div className="obras-toolbar-fila selector-obras-barra">
         <span className="selecciones-contador-grande selector-obras-contador" role="status">
           {t("selecciones.elegirObrasContador", { cantidad: elegidas.length, total: obras.length })}
@@ -151,6 +161,7 @@ export function SelectorObras({ elegidas, onChange }: { elegidas: number[]; onCh
       </div>
       {cargando && <p>{t("common.loading")}</p>}
       {error && <p className="error">{error}</p>}
+      {excluir && !cargando && !error && obras.length === 0 && <p>{t("selecciones.agregarObrasNoQuedan")}</p>}
 
       {vista === "imagenes" && obras.length > 0 && (
         <GrillaImagenes

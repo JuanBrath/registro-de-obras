@@ -188,6 +188,9 @@ export function SeleccionesScreen({
   // Modo "ordenar y quitar": solo mientras está activo se puede arrastrar, mover con flechas y quitar obras, y tocar una
   // obra no abre su ficha (así no se abre por error al arrastrar).
   const [modoOrden, setModoOrden] = useState(false);
+  // "Agregar obras" dentro de una selección abierta: mientras está activo se muestra solo el selector.
+  const [agregando, setAgregando] = useState(false);
+  const [elegidasAgregar, setElegidasAgregar] = useState<number[]>([]);
   // Alto del encabezado fijo: la barra de vista (tarjetas/columnas, ordenar y tamaño) queda fija justo debajo.
   const encabezadoRef = useRef<HTMLDivElement | null>(null);
   const [altoEncabezado, setAltoEncabezado] = useState(0);
@@ -253,6 +256,7 @@ export function SeleccionesScreen({
     setConfirmarEliminar(false);
     setEditando(false);
     setModoOrden(false);
+    setAgregando(false);
     if (activaId === null) {
       setObras([]);
       return;
@@ -451,6 +455,23 @@ export function SeleccionesScreen({
       await quitarObraDeSeleccion(context.db, activaId, obraId);
       await cargarObras(activaId);
       await recargarLista();
+    });
+
+  const empezarAgregar = () => {
+    setElegidasAgregar([]);
+    setModoOrden(false);
+    setEditando(false);
+    setConfirmarEliminar(false);
+    setAgregando(true);
+  };
+
+  const confirmarAgregar = () =>
+    run(async () => {
+      if (!context || activaId === null || elegidasAgregar.length === 0) return;
+      await agregarObrasASeleccion(context.db, activaId, elegidasAgregar);
+      await cargarObras(activaId);
+      await recargarLista();
+      setAgregando(false);
     });
 
   const mover = (indice: number, destino: number) =>
@@ -837,6 +858,22 @@ export function SeleccionesScreen({
             </div>
           )}
 
+          {agregando && (
+            <>
+              <div className="form-actions selecciones-agregar-acciones">
+                <button type="button" className="selecciones-principal" onClick={confirmarAgregar} disabled={elegidasAgregar.length === 0}>
+                  {t("selecciones.agregarSeleccionadas")}
+                </button>
+                <button type="button" onClick={() => setAgregando(false)}>
+                  {t("common.cancel")}
+                </button>
+              </div>
+              <SelectorObras elegidas={elegidasAgregar} onChange={setElegidasAgregar} excluir={obras.map((o) => o.id)} />
+            </>
+          )}
+
+          {!agregando && (
+          <>
           <div className="selecciones-generar">
             <span className="selecciones-generar-titulo">{t("selecciones.generarTitulo")}</span>
             <div className="form-actions">
@@ -857,6 +894,11 @@ export function SeleccionesScreen({
 
           <div className="selecciones-bloque">
 
+          <div className="form-actions selecciones-agregar-entrada">
+            <button type="button" className="selecciones-principal" onClick={empezarAgregar}>
+              {t("selecciones.agregarObras")}
+            </button>
+          </div>
           {obras.length === 0 && <p>{t("selecciones.sinObras")}</p>}
           {obras.length > 0 && (
             <div className="obras-toolbar-fila selecciones-vista-barra" style={{ top: `calc(var(--topbar-height) + ${altoEncabezado}px)` }}>
@@ -1113,6 +1155,8 @@ export function SeleccionesScreen({
             </div>
           )}
           </div>
+          </>
+          )}
         </section>
       )}
       {dossierAbierto && activa && (

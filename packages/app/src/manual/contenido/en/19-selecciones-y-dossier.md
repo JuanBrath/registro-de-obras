@@ -26,7 +26,9 @@ The list of selections shows only two rows; if there are more, click **Show more
 
 ## Add artworks to a selection
 
-There are two ways. The most convenient for many artworks is from **Artworks**:
+Inside an open selection, click **Add artworks** (above its artworks): the ones that are not in it yet are shown. Tick the ones you want to add and click **Add selected** (or **Cancel** to add none).
+
+If you want to use the filters to find them, do it from **Artworks**:
 
 1. Click **Select**. A panel with the **Selection** drop-down appears.
 2. Choose an existing selection or **+ New selection…** (type the name and click **Create**).

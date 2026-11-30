@@ -26,7 +26,9 @@ La lista de selecciones muestra solo dos renglones; si hay más, tocá **Mostrar
 
 ## Agregar obras a una selección
 
-Hay dos formas. La más cómoda para muchas obras es desde **Obras**:
+Dentro de una selección abierta, tocá **Agregar obras** (arriba de sus obras): se muestran las que todavía no están en ella. Tildá las que quieras sumar y tocá **Agregar seleccionadas** (o **Cancelar** para no sumar ninguna).
+
+Si querés usar los filtros para encontrarlas, hacelo desde **Obras**:
 
 1. Tocá **Seleccionar**. Aparece un panel con el desplegable **Selección**.
 2. Elegí una selección ya armada o **+ Nueva selección…** (escribí el nombre y tocá **Crear**).
