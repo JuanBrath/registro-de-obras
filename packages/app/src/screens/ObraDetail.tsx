@@ -2657,23 +2657,26 @@ export function ObraDetail({
               <button type="button" data-recorrido="obra-seleccion" onClick={() => setAgregarSeleccionAbierto(true)}>
                 {t("selecciones.agregarABoton")}
               </button>
-              <button type="button" onClick={handleRehacerImagenes} title={t("obraDetail.rehacerImagenAyuda")}>
-                {t("obraDetail.rehacerImagenBoton")}
+              {!!obra?.ubicacion_fisica_actual && (
+                <button type="button" onClick={handleRehacerImagenes} title={t("obraDetail.rehacerImagenAyuda")}>
+                  {t("obraDetail.rehacerImagenBoton")}
+                </button>
+              )}
+              <button type="button" data-recorrido="obra-eliminar" onClick={() => setConfirmingDelete(true)}>
+                {t("obraDetail.eliminarObra")}
               </button>
-            <button type="button" data-recorrido="obra-eliminar" onClick={() => setConfirmingDelete(true)}>
-              {t("obraDetail.eliminarObra")}
-            </button>
-            {mostrarBotonLightroomVista && (
-              <button
-                type="button"
-                className="link-icon-button link-icon-button-lightroom"
-                data-recorrido="obra-lightroom"
-                onClick={handleAbrirEnLightroomDesdeVista}
-                aria-label={t("filePathField.abrirEnLightroom")}
-                title={t("filePathField.abrirEnLightroom")}
-              >
-                LrC
-              </button>
+              {mostrarBotonLightroomVista && (
+                <button
+                  type="button"
+                  className="link-icon-button link-icon-button-lightroom"
+                  data-recorrido="obra-lightroom"
+                  onClick={handleAbrirEnLightroomDesdeVista}
+                  aria-label={t("filePathField.abrirEnLightroom")}
+                  title={t("filePathField.abrirEnLightroom")}
+                >
+                  LrC
+                </button>
+              )}
               <button
                 type="button"
                 className="link-icon-button link-icon-button-photoshop"
