@@ -4189,3 +4189,18 @@ body.vista-pantalla-completa .obras-list.obras-list-grid-ancho {
 body.vista-pantalla-completa .selecciones-agregar-entrada {
   display: none;
 }
+
+/* Selección abierta: aire parejo alrededor de "Agregar obras" y del aviso de selección vacía. */
+.selecciones-abierta > .selecciones-bloque {
+  margin-top: 0;
+}
+.selecciones-agregar-entrada {
+  margin: 0 0 1.5rem;
+}
+.selecciones-agregar-entrada + p {
+  margin: 0;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--azul-marino-borde);
+  border-radius: 8px;
+  text-align: center;
+}
