@@ -2754,7 +2754,11 @@ export function ObraDetail({
         </div>
       )}
 
-      {obra && !editingObra && ficha && <FichaObraDetalle datos={ficha} etiquetasTitulo={t("obraForm.etiquetasLabel")} />}
+      {obra && !editingObra && ficha && <FichaObraDetalle
+          datos={ficha}
+          etiquetasTitulo={t("obraForm.etiquetasLabel")}
+          tomaTitulo={t("fichaObra.bloqueToma")}
+        />}
 
       {obra && editingObra && (
         <ObraEditForm

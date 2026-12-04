@@ -21,6 +21,8 @@ export interface FichaFila {
 export interface FichaDatos {
   resumen: string;
   bloques: { titulo: string; filas: FichaFila[] }[];
+  /** Datos de la toma (fotografía con datos de cámara): se muestran en una franja a todo el ancho. */
+  toma: FichaFila[];
   textos: { titulo: string; texto: string }[];
   etiquetas: string[];
 }
@@ -246,23 +248,30 @@ export function armarFichaObra(
     fila(pieza, t("obraForm.regimenIngresoLabel"), t(`obraForm.regimenIngreso${obra.regimen_ingreso}` as TranslationKey));
   }
 
-  const captura: FichaFila[] = [];
   const fecha = (valor: unknown) => (texto(valor) ? formatFechaDDMMYYYY(texto(valor)) : "");
-  fila(
-    captura,
-    t(subtipoFoto === "Sintografia" ? "field.fechaCreacion" : "fields.fotografia.fechaCaptura"),
-    fecha(e.fecha_captura),
-  );
+  const etiquetaFecha = t(subtipoFoto === "Sintografia" ? "field.fechaCreacion" : "fields.fotografia.fechaCaptura");
+
+  const camara: FichaFila[] = [];
+  if (esFoto) filasDe(camara, CAMPOS_CAPTURA);
+  const toma: FichaFila[] = [];
+  const captura: FichaFila[] = [];
+  // Con datos de cámara, la fecha encabeza la franja de la toma; sin ellos, queda en el bloque.
+  if (camara.length > 0) {
+    fila(toma, etiquetaFecha, fecha(e.fecha_captura));
+    toma.push(...camara);
+  } else {
+    fila(captura, etiquetaFecha, fecha(e.fecha_captura));
+  }
   fila(captura, t("field.fechaCreacion"), fecha(e.fecha_creacion));
   fila(captura, t("fields.fotografia.anioEdicion"), e.anio_edicion);
-  if (esFoto) filasDe(captura, CAMPOS_CAPTURA);
   if (esRegistroPersonal) fila(captura, t("fields.fotografia.softwareEdicion"), e.software_edicion);
   if (esRegistroPersonal && esDigital && obra.en_lightroom) {
-    fila(captura, t("obraForm.enLightroomLabel"), t(obra.en_lightroom === "si" ? "common.yes" : "common.no"));
+    fila(captura, t("fichaObra.enLightroom"), t(obra.en_lightroom === "si" ? "common.yes" : "common.no"));
   }
 
   const detalle: FichaFila[] = [];
-  filasDe(detalle, camposTecnicos(categoria, e));
+  // En la foto digital los datos del archivo maestro van junto a la edición, sin bloque aparte.
+  filasDe(subtipoFoto === "DigitalFineArt" ? captura : detalle, camposTecnicos(categoria, e));
   if (subtipoFoto === "Fotolibros" && Number(e.incluye_copia_coleccionista) === 1 && !texto(e.detalle_copia_coleccionista)) {
     fila(detalle, t("fields.fotografia.incluyeCopiaColeccionistaLabel"), t("common.yes"));
   }
@@ -282,10 +291,18 @@ export function armarFichaObra(
     },
   ].filter((item) => item.texto);
 
-  return { resumen, bloques, textos, etiquetas: parseTags(obra.tags) };
+  return { resumen, bloques, toma, textos, etiquetas: parseTags(obra.tags) };
 }
 
-export function FichaObraDetalle({ datos, etiquetasTitulo }: { datos: FichaDatos; etiquetasTitulo: string }) {
+export function FichaObraDetalle({
+  datos,
+  etiquetasTitulo,
+  tomaTitulo,
+}: {
+  datos: FichaDatos;
+  etiquetasTitulo: string;
+  tomaTitulo: string;
+}) {
   return (
     <div className="ficha-datos">
       <div className="ficha-bloques">
@@ -303,6 +320,19 @@ export function FichaObraDetalle({ datos, etiquetasTitulo }: { datos: FichaDatos
           </section>
         ))}
       </div>
+      {datos.toma.length > 0 && (
+        <section className="ficha-bloque ficha-toma">
+          <h3>{tomaTitulo}</h3>
+          <dl>
+            {datos.toma.map((f, i) => (
+              <div key={i}>
+                <dt>{f.nombre}</dt>
+                <dd>{f.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {datos.textos.map((item) => (
         <details key={item.titulo} className="ficha-texto">
           <summary>

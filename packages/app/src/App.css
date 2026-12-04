@@ -4355,6 +4355,31 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   overflow-wrap: anywhere;
 }
 
+/* Si los bloques son impares, el último ocupa todo el ancho en vez de dejar un hueco al lado. */
+.ficha-bloques > .ficha-bloque:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Datos de la toma: franja a todo el ancho, cada dato con su nombre arriba. */
+.ficha-toma {
+  margin-top: 1rem;
+}
+
+.ficha-toma dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.ficha-bloque.ficha-toma dl > div {
+  display: block;
+  padding: 0;
+}
+
+.ficha-toma dt {
+  font-size: 0.85rem;
+}
+
 .ficha-texto,
 .ficha-etiquetas {
   border-top: 1px solid var(--border);
