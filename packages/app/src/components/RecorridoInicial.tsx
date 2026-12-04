@@ -12,6 +12,10 @@ export interface PasoRecorrido {
   texto: string;
   /** Se llama antes de ubicar el paso, para mostrar lo que se va a señalar (ej. cambiar de pestaña). */
   antes?: () => void;
+  /** El texto trae marcas propias de i18n (<i>). Solo para textos del programa, nunca para datos cargados. */
+  conFormato?: boolean;
+  /** Ancho de la tarjeta en los pasos centrados, para textos largos. */
+  anchoCentrado?: number;
 }
 
 const MARGEN_RECUADRO_PX = 8;
@@ -177,7 +181,13 @@ export function RecorridoInicial({ pasos, onCerrar }: { pasos: PasoRecorrido[]; 
       estiloTarjeta = { top, left: leftAlineado, width: ANCHO_TARJETA_PX };
     }
   } else {
-    estiloTarjeta = { top: "50%", left: "50%", width: ANCHO_TARJETA_PX, transform: "translate(-50%, -50%)" };
+    estiloTarjeta = {
+      top: "50%",
+      left: "50%",
+      width: paso.anchoCentrado ?? ANCHO_TARJETA_PX,
+      maxWidth: "calc(100vw - 32px)",
+      transform: "translate(-50%, -50%)",
+    };
   }
 
   return createPortal(
@@ -201,7 +211,7 @@ export function RecorridoInicial({ pasos, onCerrar }: { pasos: PasoRecorrido[]; 
       <div className="recorrido-tarjeta" ref={tarjetaRef} style={estiloTarjeta}>
         <p className="recorrido-contador">{t("recorridoInicial.pasoContador", { n: indice + 1, total: pasos.length })}</p>
         <h2>{paso.titulo}</h2>
-        <p>{paso.texto}</p>
+        {paso.conFormato ? <p dangerouslySetInnerHTML={{ __html: paso.texto }} /> : <p>{paso.texto}</p>}
         <div className="recorrido-acciones">
           <button type="button" className="recorrido-saltar" onClick={onCerrar}>
             {t("recorridoInicial.saltar")}

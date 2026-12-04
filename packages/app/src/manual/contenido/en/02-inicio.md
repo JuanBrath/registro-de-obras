@@ -16,7 +16,7 @@ Below them, some thumbnails of your artworks may appear, picked at random, as de
 
 ## The initial tour
 
-The first time you open a set of records, a short tour automatically appears, pointing out these buttons one by one with a brief explanation of each. You can click **Next** to move forward, **Back** to return to the previous step, or **Skip** (or the Esc key) to close it at any time. Once you close it, it won't appear on its own again.
+The first time you open a set of records, a short tour automatically appears: after the welcome it explains **Why Recer?** and then points out these buttons one by one with a brief explanation of each. You can click **Next** to move forward, **Back** to return to the previous step, or **Skip** (or the Esc key) to close it at any time. Once you close it, it won't appear on its own again.
 
 To watch it again whenever you like, click the **View initial tour** button, next to **User manual**.
 

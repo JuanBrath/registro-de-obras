@@ -116,6 +116,7 @@ export function WorkspaceHome({
   // texto de un boton cambia el dia de mañana, el recorrido lo sigue automaticamente.
   const pasosRecorrido: PasoRecorrido[] = [
     { targetSelector: null, titulo: t("recorridoInicial.introTitulo"), texto: t("recorridoInicial.introTexto") },
+    { targetSelector: null, titulo: t("porQueRecer.titulo"), texto: t("porQueRecer.texto"), conFormato: true, anchoCentrado: 460 },
     esRegistroPersonal
       ? { targetSelector: '[data-recorrido="perfil"]', titulo: t("workspaceHome.miPerfil"), texto: t("recorridoInicial.miPerfilTexto") }
       : { targetSelector: '[data-recorrido="perfil"]', titulo: t("galeriaProfile.titulo"), texto: t("recorridoInicial.galeriaPerfilTexto") },

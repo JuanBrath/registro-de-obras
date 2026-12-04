@@ -16,7 +16,7 @@ Debajo pueden aparecer unas miniaturas de tus obras, elegidas al azar, como deco
 
 ## El recorrido inicial
 
-La primera vez que entrás a un registro aparece automáticamente un recorrido corto que va señalando estos botones, uno por uno, con una explicación breve de cada uno. Podés tocar **Siguiente** para avanzar, **Atrás** para volver al paso anterior, o **Saltar** (o la tecla Esc) para cerrarlo en cualquier momento. Una vez que lo cerrás, no vuelve a aparecer solo.
+La primera vez que entrás a un registro aparece automáticamente un recorrido corto: después de la bienvenida explica **¿Por qué Recer?** y luego va señalando estos botones, uno por uno, con una explicación breve de cada uno. Podés tocar **Siguiente** para avanzar, **Atrás** para volver al paso anterior, o **Saltar** (o la tecla Esc) para cerrarlo en cualquier momento. Una vez que lo cerrás, no vuelve a aparecer solo.
 
 Para volver a verlo cuando quieras, tocá el botón **Ver recorrido inicial**, al lado de **Manual del usuario**.
 
