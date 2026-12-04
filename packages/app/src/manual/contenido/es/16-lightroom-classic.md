@@ -33,6 +33,7 @@ Recer Studio funciona solo, sin Lightroom. Si usás Lightroom Classic, podés in
 - **Categoría**: **Fotografía de Autor y Procesos Alternativos**, con el subtipo digital Fine Art (lo podés cambiar).
 - **Fecha de captura**, **Software de edición** (Adobe Lightroom Classic) y los **Datos de captura**: cámara, ISO, velocidad de obturación, diafragma y distancia focal.
 - **Ubicación del archivo original**: la ruta del archivo de Lightroom (no se copia el archivo).
+- **Incluido en Lightroom Classic**: **Sí**.
 - **Etiquetas**: las palabras clave de la foto.
 - **Calificación**: las estrellas de la foto.
 
@@ -56,7 +57,14 @@ También funciona al revés: si una obra tiene cargada su **Ubicación del archi
 
 ## Cuándo aparece el botón LrC
 
-Aparece en las obras que tienen archivo original y cuya foto llegó desde Lightroom, o cuyo **software de edición** menciona Lightroom (ese dato suele venir dentro del propio archivo). En las demás no aparece. Para vincular una obra que ya tenías: en Lightroom seleccioná esa foto y mandala a Recer Studio; si la ubicación del archivo original coincide, se abre su ficha y queda vinculada.
+Depende del campo **Incluido en Lightroom Classic**, que está debajo de **Ubicación del archivo original** (solo registro personal, fotografía digital). El botón aparece cuando el campo está en **Sí** y la obra tiene archivo original.
+
+- Si la obra llega desde Lightroom, el campo se completa solo con **Sí**.
+- Si la cargás de otra forma, arranca vacío (**Elegir…**) y lo completás vos con **Sí** o **No**.
+- Lo podés cambiar cuando quieras desde **Editar obra**.
+- Si mandás desde Lightroom una foto de una obra que ya tenías (misma ubicación del archivo original), se abre su ficha y el campo pasa a **Sí**.
+
+Marcar **Sí** no agrega la foto a Lightroom: solo indica que ya está en tu catálogo.
 
 ## Quitar la conexión
 

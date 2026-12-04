@@ -36,7 +36,7 @@ import {
 } from "./fields/FotografiaFields.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
-import { rutaEnLightroom, SQL_RUTA_LIGHTROOM } from "../utils/rutaEnLightroom.js";
+import { rutaEnLightroom, type EnLightroom } from "../utils/rutaEnLightroom.js";
 import { bytesToObjectUrl } from "../utils/imageObjectUrl.js";
 import { VentaForm, type VentaExistente } from "../components/VentaForm.js";
 import { Modal } from "../components/Modal.js";
@@ -86,7 +86,7 @@ interface ObraRow {
   es_seriada: number;
   sin_limite: number;
   ubicacion_fisica_actual: string | null;
-  ruta_lightroom: string | null;
+  en_lightroom: string | null;
   miniatura_path: string | null;
   imagen_alta_resolucion_path: string | null;
   tags: string | null;
@@ -890,7 +890,7 @@ export function ObraDetail({
     try {
       const obraRows = await context.db.query<ObraRow>(
         `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite,
-                obra.ubicacion_fisica_actual, ${SQL_RUTA_LIGHTROOM}, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
+                obra.ubicacion_fisica_actual, obra.en_lightroom, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
                 obra.artista_id, artista.nombre_completo, obra.subtitulo, obra.codigo_inventario,
                 obra.anio_periodo, obra.regimen_ingreso, obra.historial_procedencia_exhibiciones, obra.notas,
                 obra.statement, obra.calificacion
@@ -1699,6 +1699,7 @@ export function ObraDetail({
     notas: string;
     statement: string;
     ubicacion: string;
+    enLightroom: EnLightroom;
     tags: string[];
     categoria: CategoriaObra;
     ext: ObraExtRow;
@@ -1792,7 +1793,7 @@ export function ObraDetail({
         `UPDATE obra SET
            titulo = ?, categoria_obra = ?, ubicacion_fisica_actual = ?, tags = ?, es_seriada = ?, sin_limite = ?, artista_id = ?,
            subtitulo = ?, codigo_inventario = ?, anio_periodo = ?, regimen_ingreso = ?,
-           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, calificacion = ?
+           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, calificacion = ?, en_lightroom = ?
          WHERE id = ?`,
         [
           fields.titulo,
@@ -1810,6 +1811,7 @@ export function ObraDetail({
           fields.notas || null,
           fields.statement || null,
           fields.calificacion,
+          esRegistroPersonal ? fields.enLightroom || null : obra.en_lightroom,
           obraId,
         ],
       );
@@ -2624,6 +2626,13 @@ export function ObraDetail({
                     })
                   : t("obraDetail.obraUnica")}
             </p>
+            {esRegistroPersonal &&
+              obra.en_lightroom &&
+              (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") && (
+                <p>
+                  {t("obraForm.enLightroomLabel")}: {t(obra.en_lightroom === "si" ? "common.yes" : "common.no")}
+                </p>
+              )}
             {ext?.tecnica_material && (
               <p>{t("obraDetail.tecnica", { valor: t(`fields.pintura.tecnicaMaterial${ext.tecnica_material}` as TranslationKey) })}</p>
             )}
@@ -3194,6 +3203,7 @@ function ObraEditForm({
     notas: string;
     statement: string;
     ubicacion: string;
+    enLightroom: EnLightroom;
     tags: string[];
     categoria: CategoriaObra;
     ext: ObraExtRow;
@@ -3231,6 +3241,7 @@ function ObraEditForm({
   // guarda la que la obra ya tenia (obra.calificacion) sin tocarla.
   const [calificacionDesdeArchivo, setCalificacionDesdeArchivo] = useState<number | null>(null);
   const [ubicacion, setUbicacion] = useState(obra.ubicacion_fisica_actual ?? "");
+  const [enLightroom, setEnLightroom] = useState((obra.en_lightroom ?? "") as EnLightroom);
   const [tags, setTags] = useState<string[]>(parseTags(obra.tags));
   const [categoriaObra, setCategoriaObra] = useState<CategoriaObra>(obra.categoria_obra);
   const [fotografia, setFotografia] = useState<FotografiaFieldsState>({
@@ -3590,6 +3601,7 @@ function ObraEditForm({
         notas,
         statement,
         ubicacion,
+        enLightroom,
         tags,
         categoria: categoriaObra,
         esSeriada: esSeriadaCalculada,
@@ -3821,7 +3833,8 @@ function ObraEditForm({
           mostrarSoftwareEdicion={esRegistroPersonal}
           mostrarEsSeriada={false}
           ubicacion={ubicacion}
-          rutaLightroom={obra.ruta_lightroom}
+          enLightroom={enLightroom}
+          onEnLightroomChange={setEnLightroom}
           onUbicacionChange={setUbicacion}
           onUbicacionMetadata={aplicarMetadataFotografia}
           mostrarUbicacion={esRegistroPersonal}

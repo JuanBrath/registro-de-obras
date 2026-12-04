@@ -1,7 +1,6 @@
 import type { CategoriaObra } from "@registro/core";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { MIN_COLUMNAS_GRID, MAX_COLUMNAS_GRID } from "../utils/columnasGrid.js";
-import { SQL_RUTA_LIGHTROOM } from "../utils/rutaEnLightroom.js";
 
 export interface ObraRow {
   id: number;
@@ -33,8 +32,8 @@ export interface ObraRow {
   tiene_prueba_artista: number;
   calificacion: number;
   ubicacion_fisica_actual: string | null;
-  /** Archivo original que se sabe que está en Lightroom (ver utils/rutaEnLightroom.ts). */
-  ruta_lightroom: string | null;
+  /** Campo "Incluido en Lightroom Classic": "si", "no" o null (sin elegir). */
+  en_lightroom: string | null;
 }
 
 // Los fragmentos que se muestran junto a la fraccion "X/Y disponibles" —
@@ -72,7 +71,7 @@ export function anchoMiniaturaTabla(columnas: number): number {
  */
 export const SQL_OBRA_ROWS = (where = "") => `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite, obra.miniatura_path,
                   obra.codigo_inventario, obra.tags,
-                  obra.calificacion, obra.ubicacion_fisica_actual, ${SQL_RUTA_LIGHTROOM}, obra.artista_id, artista.nombre_completo,
+                  obra.calificacion, obra.ubicacion_fisica_actual, obra.en_lightroom, obra.artista_id, artista.nombre_completo,
                   obra_fotografia.subtipo_fotografia, obra_detalle.subtipo,
                   obra_fotografia.fecha_captura,
                   COUNT(CASE WHEN ejemplar.tipo = 'edicion' THEN ejemplar.id END) as total_ejemplares,

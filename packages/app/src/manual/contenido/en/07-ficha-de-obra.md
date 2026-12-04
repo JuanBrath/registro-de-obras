@@ -15,7 +15,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 - The **Statement** and the **Notes**: the first line is shown; click the field name to see the full text.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
 
-Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. Next to them is the **Ps** button (**Open in Photoshop**) and, if there's an original file loaded and it's your own digital photo, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
+Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. Next to them is the **Ps** button (**Open in Photoshop**) and, if it's your own digital photo with an original file loaded and **Included in Lightroom Classic** set to **Yes**, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
 
 ## Warning about the original file
 

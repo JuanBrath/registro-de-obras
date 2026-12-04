@@ -37,6 +37,7 @@ import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { generarMiniatura } from "../utils/generarMiniatura.js";
 import type { ArchivoMetadata } from "../utils/readImageMetadata.js";
 import type { RecibidoDeLightroom } from "../lightroom/lightroom.js";
+import type { EnLightroom } from "../utils/rutaEnLightroom.js";
 
 export function ObraForm({
   onEditProfile,
@@ -66,6 +67,7 @@ export function ObraForm({
   const [statement, setStatement] = useState("");
   const [selectedArtistaId, setSelectedArtistaId] = useState<number | null>(null);
   const [ubicacion, setUbicacion] = useState("");
+  const [enLightroom, setEnLightroom] = useState<EnLightroom>("");
   const [tags, setTags] = useState<string[]>([]);
   // Sin categoria por defecto: asi el bloque de "informacion de la obra" solo
   // se despliega cuando el usuario efectivamente elige una, en vez de mostrar
@@ -166,6 +168,7 @@ export function ObraForm({
       distanciaFocal: envio.distanciaFocal || prev.distanciaFocal,
     }));
     if (envio.rutaOriginal && esRegistroPersonal) setUbicacion(envio.rutaOriginal);
+    setEnLightroom("si");
     if (envio.palabrasClave.length > 0) setTags(envio.palabrasClave);
     if (envio.calificacion !== null) setCalificacionDesdeArchivo(envio.calificacion);
     if (imagen) handleImageChange(imagen);
@@ -185,6 +188,7 @@ export function ObraForm({
     setStatement("");
     setSelectedArtistaId(null);
     setUbicacion("");
+    setEnLightroom("");
     setTags([]);
     setCategoria(null);
     setFotografia(initialFotografiaFieldsState);
@@ -305,7 +309,7 @@ export function ObraForm({
           `INSERT INTO obra (
              titulo, categoria_obra, artista_id, estado, ubicacion_fisica_actual, es_seriada, sin_limite, tags,
              subtitulo, codigo_inventario, anio_periodo, regimen_ingreso, historial_procedencia_exhibiciones, notas, statement,
-             calificacion, ruta_lightroom
+             calificacion, en_lightroom
            )
            VALUES (?, ?, ?, 'disponible', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
@@ -324,7 +328,7 @@ export function ObraForm({
             notas || null,
             statement || null,
             calificacionDesdeArchivo ?? 0,
-            precarga?.envio.rutaOriginal || null,
+            enLightroom || null,
           ],
         );
         const id = insertObra.lastInsertId;
@@ -730,7 +734,8 @@ export function ObraForm({
               mostrarSoftwareEdicion={esRegistroPersonal}
               mostrarEsSeriada={false}
               ubicacion={ubicacion}
-              rutaLightroom={precarga?.envio.rutaOriginal}
+              enLightroom={enLightroom}
+              onEnLightroomChange={setEnLightroom}
               onUbicacionChange={setUbicacion}
               onUbicacionMetadata={aplicarMetadataFotografia}
               mostrarUbicacion={esRegistroPersonal}

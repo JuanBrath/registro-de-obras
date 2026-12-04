@@ -55,14 +55,14 @@ export function FilePathField({
   value,
   onChange,
   onMetadata,
-  rutaLightroom,
+  enLightroom = false,
 }: {
   value: string;
   onChange: (next: string) => void;
   /** Metadatos (EXIF) leidos del archivo elegido, si se pueden leer. */
   onMetadata?: (metadata: ArchivoMetadata | null) => void;
-  /** Archivo que se sabe que está en Lightroom: solo con ese elegido aparece "LrC". */
-  rutaLightroom?: string | null;
+  /** La obra está marcada como incluida en Lightroom Classic: solo así aparece "LrC". */
+  enLightroom?: boolean;
 }) {
   const { t } = useLanguage();
   const [error, setError] = useState<string | null>(null);
@@ -161,7 +161,7 @@ export function FilePathField({
           📁
         </button>
       )}
-      {value && value === rutaLightroom && (
+      {value && enLightroom && (
         <button
           type="button"
           className="link-icon-button link-icon-button-lightroom"

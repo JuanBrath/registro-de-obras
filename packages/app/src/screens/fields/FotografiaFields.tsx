@@ -11,6 +11,7 @@ import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import { NotasLabel } from "../../components/NotasLabel.js";
 import { useLanguage } from "../../i18n/LanguageContext.js";
 import type { ArchivoMetadata } from "../../utils/readImageMetadata.js";
+import type { EnLightroom } from "../../utils/rutaEnLightroom.js";
 
 export interface FotografiaFieldsState {
   subtipoFotografia: SubtipoFotografia;
@@ -111,7 +112,8 @@ export function FotografiaFields({
   ubicacion,
   onUbicacionChange,
   onUbicacionMetadata,
-  rutaLightroom,
+  enLightroom = "",
+  onEnLightroomChange,
   mostrarUbicacion = false,
   statement,
   onStatementChange,
@@ -124,8 +126,9 @@ export function FotografiaFields({
   onUbicacionChange?: (next: string) => void;
   /** Metadatos (EXIF) leidos del archivo cuando se indica su ubicacion. */
   onUbicacionMetadata?: (metadata: ArchivoMetadata | null) => void;
-  /** Archivo original que se sabe que está en Lightroom. */
-  rutaLightroom?: string | null;
+  /** Campo "Incluido en Lightroom Classic" (vive en la tabla obra, como ubicacion). */
+  enLightroom?: EnLightroom;
+  onEnLightroomChange?: (next: EnLightroom) => void;
   mostrarUbicacion?: boolean;
   /** Campo comun a todas las categorias (vive en la tabla obra, no en
      obra_fotografia): se pasa por prop, igual que ubicacion/onUbicacionChange. */
@@ -171,15 +174,25 @@ export function FotografiaFields({
 
       {mostrarUbicacion &&
         (value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia" ? (
-          <label>
-            {t("obraForm.ubicacionArchivoLabel")} <HelpIcon fieldKey="ubicacion_fisica_archivo" />
-            <FilePathField
-              value={ubicacion ?? ""}
-              onChange={(next) => onUbicacionChange?.(next)}
-              onMetadata={onUbicacionMetadata}
-              rutaLightroom={rutaLightroom}
-            />
-          </label>
+          <>
+            <label>
+              {t("obraForm.ubicacionArchivoLabel")} <HelpIcon fieldKey="ubicacion_fisica_archivo" />
+              <FilePathField
+                value={ubicacion ?? ""}
+                onChange={(next) => onUbicacionChange?.(next)}
+                onMetadata={onUbicacionMetadata}
+                enLightroom={enLightroom === "si"}
+              />
+            </label>
+            <label>
+              {t("obraForm.enLightroomLabel")}
+              <select value={enLightroom} onChange={(e) => onEnLightroomChange?.(e.target.value as EnLightroom)}>
+                <option value="">{t("obraForm.enLightroomSinElegir")}</option>
+                <option value="si">{t("common.yes")}</option>
+                <option value="no">{t("common.no")}</option>
+              </select>
+            </label>
+          </>
         ) : (
           <label>
             {t("obraForm.ubicacionNegativoLabel")} <HelpIcon fieldKey="ubicacion_fisica_archivo" />

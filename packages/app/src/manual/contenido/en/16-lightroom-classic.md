@@ -33,6 +33,7 @@ Recer Studio works on its own, without Lightroom. If you use Lightroom Classic, 
 - **Category**: **Photography and Alternative Processes**, with the digital Fine Art subtype (you can change it).
 - **Capture date**, **Editing software** (Adobe Lightroom Classic) and the **Capture data**: camera, ISO, shutter speed, aperture and focal length.
 - **Original file location**: the path of the Lightroom file (the file is not copied).
+- **Included in Lightroom Classic**: **Yes**.
 - **Tags**: the photo's keywords.
 - **Rating**: the photo's stars.
 
@@ -56,7 +57,14 @@ It also works the other way: if an artwork has its **Original file location** fi
 
 ## When the LrC button appears
 
-It appears for artworks that have an original file and whose photo came from Lightroom, or whose **editing software** mentions Lightroom (that detail usually comes inside the file itself). Otherwise it does not appear. To link an artwork you already had: select that photo in Lightroom and send it to Recer Studio; if the original file location matches, its sheet opens and it is linked.
+It depends on the **Included in Lightroom Classic** field, below **Original file location** (personal registry, digital photography only). The button appears when the field is set to **Yes** and the artwork has an original file.
+
+- If the artwork arrives from Lightroom, the field is filled in with **Yes** automatically.
+- If you add it any other way, it starts empty (**Choose…**) and you set it to **Yes** or **No**.
+- You can change it at any time from **Edit artwork**.
+- If you send from Lightroom the photo of an artwork you already had (same original file location), its sheet opens and the field becomes **Yes**.
+
+Setting **Yes** does not add the photo to Lightroom: it only records that it is already in your catalog.
 
 ## Removing the connection
 

@@ -216,7 +216,21 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0090_obra_sin_limite",
       "0091_seleccion_grupo",
       "0092_obra_ruta_lightroom",
+      "0093_obra_en_lightroom",
     ]);
+  });
+
+  it("0093 marca en Lightroom solo las obras que habían llegado de ahí; el resto queda vacío", async () => {
+    const db = adaptNodeSqlite(new DatabaseSync(":memory:"));
+    const hasta = ALL_MIGRATIONS.findIndex((m) => m.name === "0093_obra_en_lightroom");
+    await applyMigrations(db, ALL_MIGRATIONS.slice(0, hasta));
+    await db.execute("INSERT INTO artista (nombre_completo) VALUES ('A')");
+    await db.execute(
+      "INSERT INTO obra (titulo, categoria_obra, artista_id, ubicacion_fisica_actual, ruta_lightroom) VALUES ('Lr', 'Fotografia', 1, '/a.raw', '/a.raw'), ('Mano', 'Fotografia', 1, '/b.raw', NULL)",
+    );
+    await applyMigrations(db, ALL_MIGRATIONS);
+    const filas = await db.query<{ en_lightroom: string | null }>("SELECT en_lightroom FROM obra ORDER BY id");
+    expect(filas.map((f) => f.en_lightroom)).toEqual(["si", null]);
   });
 
   it("0088 crea selecciones y borrar una selección o una obra limpia seleccion_obra (cascade)", async () => {

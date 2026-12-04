@@ -99,8 +99,8 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
             [ruta],
           );
           if (existentes.length > 0) {
-            // La mandó Lightroom: se anota que está ahí, para ofrecer el acceso "LrC".
-            await context!.db.execute("UPDATE obra SET ruta_lightroom = ? WHERE ubicacion_fisica_actual = ?", [ruta, ruta]);
+            // La mandó Lightroom: se completa "Incluido en Lightroom Classic", que habilita el acceso "LrC".
+            await context!.db.execute("UPDATE obra SET en_lightroom = 'si' WHERE ubicacion_fisica_actual = ?", [ruta]);
             setEnviosVinculados((n) => n + 1);
             setScreen({ name: "obra-detail", obraId: existentes[0].id });
             return;
