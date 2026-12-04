@@ -56,7 +56,7 @@ It also works the other way: if an artwork has its **Original file location** fi
 
 ## When the LrC button appears
 
-It appears only for artworks whose photo came from Lightroom. If you chose the original file by hand (or changed it), it does not appear. To link an artwork you already had: select that photo in Lightroom and send it to Recer Studio; if the original file location matches, its sheet opens and it is linked.
+It appears for artworks that have an original file and whose photo came from Lightroom, or whose **editing software** mentions Lightroom (that detail usually comes inside the file itself). Otherwise it does not appear. To link an artwork you already had: select that photo in Lightroom and send it to Recer Studio; if the original file location matches, its sheet opens and it is linked.
 
 ## Removing the connection
 

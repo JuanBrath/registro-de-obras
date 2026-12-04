@@ -36,7 +36,7 @@ import {
 } from "./fields/FotografiaFields.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
-import { rutaEnLightroom } from "../utils/rutaEnLightroom.js";
+import { rutaEnLightroom, SQL_RUTA_LIGHTROOM } from "../utils/rutaEnLightroom.js";
 import { bytesToObjectUrl } from "../utils/imageObjectUrl.js";
 import { VentaForm, type VentaExistente } from "../components/VentaForm.js";
 import { Modal } from "../components/Modal.js";
@@ -890,7 +890,7 @@ export function ObraDetail({
     try {
       const obraRows = await context.db.query<ObraRow>(
         `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite,
-                obra.ubicacion_fisica_actual, obra.ruta_lightroom, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
+                obra.ubicacion_fisica_actual, ${SQL_RUTA_LIGHTROOM}, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
                 obra.artista_id, artista.nombre_completo, obra.subtitulo, obra.codigo_inventario,
                 obra.anio_periodo, obra.regimen_ingreso, obra.historial_procedencia_exhibiciones, obra.notas,
                 obra.statement, obra.calificacion

@@ -56,7 +56,7 @@ También funciona al revés: si una obra tiene cargada su **Ubicación del archi
 
 ## Cuándo aparece el botón LrC
 
-Aparece solo en las obras cuya foto llegó desde Lightroom. Si el archivo original lo elegiste a mano (o lo cambiaste), no aparece. Para vincular una obra que ya tenías: en Lightroom seleccioná esa foto y mandala a Recer Studio; si la ubicación del archivo original coincide, se abre su ficha y queda vinculada.
+Aparece en las obras que tienen archivo original y cuya foto llegó desde Lightroom, o cuyo **software de edición** menciona Lightroom (ese dato suele venir dentro del propio archivo). En las demás no aparece. Para vincular una obra que ya tenías: en Lightroom seleccioná esa foto y mandala a Recer Studio; si la ubicación del archivo original coincide, se abre su ficha y queda vinculada.
 
 ## Quitar la conexión
 
