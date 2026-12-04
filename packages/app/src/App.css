@@ -4327,7 +4327,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   border-bottom: 1px solid var(--border);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--recer-gold);
+  color: var(--text-h);
 }
 
 .ficha-bloque dl {
@@ -4412,7 +4412,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   cursor: pointer;
   text-align: left;
   font-weight: 600;
-  color: var(--recer-gold);
+  color: var(--text-h);
 }
 
 .seccion-plegable-estado {
@@ -4460,4 +4460,17 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 
 .obra-form-barra .obra-form-saved-actions {
   margin-top: 0;
+}
+
+/* "Incluido en Lightroom Classic": nombre, selector y acceso LrC en un mismo renglón. */
+.campo-lightroom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.campo-lightroom select {
+  flex: 1;
+  min-width: 6rem;
 }

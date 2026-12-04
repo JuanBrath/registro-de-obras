@@ -6,6 +6,7 @@ import type {
   SoporteSalida,
 } from "@registro/core";
 import { HelpIcon } from "../../components/HelpIcon.js";
+import { BotonLightroom } from "../../components/BotonLightroom.js";
 import { FilePathField } from "../../components/FilePathField.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import { NotasLabel } from "../../components/NotasLabel.js";
@@ -181,17 +182,21 @@ export function FotografiaFields({
                 value={ubicacion ?? ""}
                 onChange={(next) => onUbicacionChange?.(next)}
                 onMetadata={onUbicacionMetadata}
-                enLightroom={enLightroom === "si"}
               />
             </label>
-            <label>
-              {t("obraForm.enLightroomLabel")}
-              <select value={enLightroom} onChange={(e) => onEnLightroomChange?.(e.target.value as EnLightroom)}>
+            <div className="campo-lightroom">
+              <span>{t("obraForm.enLightroomLabel")}</span>
+              <select
+                aria-label={t("obraForm.enLightroomLabel")}
+                value={enLightroom}
+                onChange={(e) => onEnLightroomChange?.(e.target.value as EnLightroom)}
+              >
                 <option value="">{t("obraForm.enLightroomSinElegir")}</option>
                 <option value="si">{t("common.yes")}</option>
                 <option value="no">{t("common.no")}</option>
               </select>
-            </label>
+              {enLightroom === "si" && ubicacion && <BotonLightroom ruta={ubicacion} />}
+            </div>
           </>
         ) : (
           <label>

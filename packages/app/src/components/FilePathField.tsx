@@ -3,7 +3,6 @@ import { isTauri } from "../adapters/detectPlatform.js";
 import { pickTauriFilePath, readAbsoluteFileBytes } from "../adapters/tauri/TauriFileSystemAdapter.js";
 import { revealInFileManager } from "../utils/openExternalUrl.js";
 import { readImageMetadata, type ArchivoMetadata } from "../utils/readImageMetadata.js";
-import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { useArchivoOriginal } from "../utils/useArchivoOriginal.js";
@@ -55,14 +54,11 @@ export function FilePathField({
   value,
   onChange,
   onMetadata,
-  enLightroom = false,
 }: {
   value: string;
   onChange: (next: string) => void;
   /** Metadatos (EXIF) leidos del archivo elegido, si se pueden leer. */
   onMetadata?: (metadata: ArchivoMetadata | null) => void;
-  /** La obra está marcada como incluida en Lightroom Classic: solo así aparece "LrC". */
-  enLightroom?: boolean;
 }) {
   const { t } = useLanguage();
   const [error, setError] = useState<string | null>(null);
@@ -107,20 +103,6 @@ export function FilePathField({
     }
   }
 
-  // Trae Lightroom al frente (lo abre si no estaba corriendo) y le pide que
-  // busque y seleccione esta foto en su catalogo actual. Si Lightroom no la
-  // encuentra (se movio de carpeta, o es de otro catalogo), el aviso sale
-  // como un cartel DENTRO de Lightroom (VigilarPedidos.lua) — aca solo puede
-  // fallar el pedido en si (por ejemplo, si no se pudo abrir Lightroom).
-  async function handleAbrirEnLightroom() {
-    setError(null);
-    try {
-      await pedirAbrirEnLightroom(value);
-    } catch {
-      setError(t("filePathField.errorNoSePudoAbrir"));
-    }
-  }
-
   return (
     <div className="file-path-field">
       <input
@@ -159,17 +141,6 @@ export function FilePathField({
           title={t("filePathField.mostrarEnExplorador")}
         >
           📁
-        </button>
-      )}
-      {value && enLightroom && (
-        <button
-          type="button"
-          className="link-icon-button link-icon-button-lightroom"
-          onClick={handleAbrirEnLightroom}
-          aria-label={t("filePathField.abrirEnLightroom")}
-          title={t("filePathField.abrirEnLightroom")}
-        >
-          LrC
         </button>
       )}
       {problema && verProblema && (
