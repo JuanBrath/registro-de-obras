@@ -5,6 +5,15 @@ export default {
   fecha: "4 de diciembre de 2026",
   secciones: [
     {
+      titulo: "Ficha de obra más fácil de leer",
+      items: [
+        "Al ver una obra: un resumen arriba, etiquetas (código de inventario, disponibilidad, En Lightroom) y los datos en recuadros agrupados por tema, con el nombre arriba y el valor abajo.",
+        "Statement y notas quedan plegados: se ve la primera línea y se abren al tocarlos. Agregar a selección, Rehacer imágenes y Eliminar obra están en el botón Más.",
+        "Al editar: el formulario se divide en secciones que se abren y cierran, cada una con el aviso de campos sin completar. Guardar cambios y Cancelar quedan siempre a la vista.",
+        "Incluido en Lightroom Classic y el acceso LrC aparecen en un mismo renglón.",
+      ],
+    },
+    {
       titulo: "Lightroom Classic",
       items: [
         "Campo nuevo en la ficha: Incluido en Lightroom Classic. Se completa solo con Sí cuando la obra llega desde Lightroom; en las demás arranca vacío y elegís Sí o No.",
