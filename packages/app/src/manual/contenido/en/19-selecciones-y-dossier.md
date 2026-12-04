@@ -35,7 +35,7 @@ If you want to use the filters to find them, do it from **Artworks**:
 3. Tick the artworks you want to add, in cards or in columns (you can use the filters to find them). Above, clearly visible, you see how many you have chosen. The ones already in the selection appear marked and cannot be ticked again.
 4. Click **Add selected**. The artworks are added to the selection. When you are done, click **Done selecting**.
 
-The other way is from an artwork's sheet: the **Add to selection…** button lets you choose an existing selection or create a new one. See [Artwork sheet](cap:ficha-de-obra).
+The other way is from an artwork's sheet: **More** → **Add to selection…** lets you choose an existing selection or create a new one. See [Artwork sheet](cap:ficha-de-obra).
 
 ## View and sort a selection
 

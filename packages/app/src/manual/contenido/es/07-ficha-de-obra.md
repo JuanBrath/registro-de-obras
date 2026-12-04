@@ -9,13 +9,13 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 ## Qué muestra la ficha
 
 - La imagen de la obra. Si la tocás, se abre en grande. Con click derecho (en la miniatura o en la vista en grande) aparece un menú con **Exportar imagen…**, **Abrir en Photoshop** y **Abrir en Lightroom**; ver más abajo.
-- El código de inventario, el artista, la categoría y el subtipo.
-- Si es una obra única o seriada (y cuántas ediciones tiene).
-- Los datos principales de la obra: técnica, soporte, dimensiones, peso…
-- El **Statement** y las **Notas**: se muestra la primera línea; tocando el nombre del campo ves el texto completo.
+- Un **resumen** en un renglón: artista, año, categoría y subtipo.
+- **Etiquetas** para leer de un vistazo: el código de inventario, la disponibilidad (cuántas copias quedan disponibles, o el estado si es una obra única) y **En Lightroom** si la obra está incluida en Lightroom Classic.
+- Los datos agrupados en bloques: **La pieza** (edición, técnica, soporte, dimensiones, peso…), **Captura y archivo** en fotografía o **Creación** en las demás categorías (fechas, cámara y datos de la toma, software de edición…) y **Detalle técnico**. Solo aparece lo que está cargado.
+- El **Statement** y las **Notas** plegados: se ve la primera línea y al tocarlos se abre el texto completo. Debajo, las **Etiquetas** de la obra.
 - Más abajo, la lista de **Ejemplares**: las copias de la obra. Ver [Copias y estados](cap:copias).
 
-Debajo de los datos hay cuatro botones: **Editar obra**, **Generar informe**, **Agregar a selección…** (para sumar la obra a una selección; ver [Selecciones y dossier](cap:selecciones-y-dossier)) y **Eliminar obra**. Al lado está el botón **Ps** (**Abrir en Photoshop**) y, si es una foto digital propia con archivo original cargado e **Incluido en Lightroom Classic** en **Sí**, el botón **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)).
+Junto a la imagen están los botones **Editar obra**, **Generar informe**, **Ps** (**Abrir en Photoshop**) y, si es una foto digital propia con archivo original cargado e **Incluido en Lightroom Classic** en **Sí**, **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)). El botón **Más** abre el resto: **Agregar a selección…** (ver [Selecciones y dossier](cap:selecciones-y-dossier)), **Rehacer imágenes** (si hay archivo original cargado) y **Eliminar obra**.
 
 ## Aviso sobre el archivo original
 
@@ -45,7 +45,7 @@ Con click derecho sobre la imagen (la miniatura o la vista en grande) aparece un
 
 ### Rehacer las imágenes desde el archivo original
 
-Con el botón **Rehacer imágenes** (junto a **Eliminar obra**) o con el click derecho sobre la imagen, Recer vuelve a generar la imagen de la ficha y la miniatura a partir del archivo original. Usalo después de editarlo en Lightroom o Photoshop.
+Con **Más** → **Rehacer imágenes** o con el click derecho sobre la imagen, Recer vuelve a generar la imagen de la ficha y la miniatura a partir del archivo original. Usalo después de editarlo en Lightroom o Photoshop.
 
 ### Abrir en Photoshop
 
@@ -91,7 +91,7 @@ Además elegís el idioma, si lleva logo, la fecha en el membrete, si se incluye
 
 ## Eliminar una obra
 
-1. Tocá **Eliminar obra**.
+1. Tocá **Más** y elegí **Eliminar obra**.
 2. Aparece "¿Eliminar esta obra? No se puede deshacer." Confirmá con **Sí, eliminar** o cancelá.
 
 Si la obra tiene ventas registradas, no se puede eliminar, para no perder ese historial. Primero habría que resolver esas ventas (por ejemplo, anulándolas).

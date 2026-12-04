@@ -9,13 +9,13 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 ## What the sheet shows
 
 - The image of the artwork. If you click it, it opens large. Right-clicking it (either the thumbnail or the large view) opens a menu with **Export image…**, **Open in Photoshop** and **Open in Lightroom**; see below.
-- The inventory code, the artist, the category and the subtype.
-- Whether it's a unique artwork or an edition (and how many editions it has).
-- The main details of the artwork: technique, support, dimensions, weight…
-- The **Statement** and the **Notes**: the first line is shown; click the field name to see the full text.
+- A one-line **summary**: artist, year, category and subtype.
+- **Tags** to read at a glance: the inventory code, availability (how many copies are still available, or the status for a unique artwork) and **In Lightroom** if the artwork is included in Lightroom Classic.
+- The details grouped in blocks: **The piece** (edition, technique, support, dimensions, weight…), **Capture and file** for photography or **Creation** for other categories (dates, camera and shooting data, editing software…) and **Technical details**. Only filled fields appear.
+- The **Statement** and the **Notes**, folded: you see the first line and click to open the full text. Below them, the artwork's **Tags**.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
 
-Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. Next to them is the **Ps** button (**Open in Photoshop**) and, if it's your own digital photo with an original file loaded and **Included in Lightroom Classic** set to **Yes**, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
+Next to the image are the **Edit artwork**, **Generate report** and **Ps** (**Open in Photoshop**) buttons and, if it's your own digital photo with an original file loaded and **Included in Lightroom Classic** set to **Yes**, **LrC** (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)). The **More** button opens the rest: **Add to selection…** (see [Selections and dossier](cap:selecciones-y-dossier)), **Rebuild images** (if there is an original file) and **Delete artwork**.
 
 ## Warning about the original file
 
@@ -45,7 +45,7 @@ Right-clicking the image (the thumbnail or the large view) opens a menu with fou
 
 ### Rebuild the images from the original file
 
-With the **Rebuild images** button (next to **Delete artwork**) or the right-click on the image, Recer regenerates the sheet image and the thumbnail from the original file. Use it after editing the file in Lightroom or Photoshop.
+With **More** → **Rebuild images** or the right-click on the image, Recer regenerates the sheet image and the thumbnail from the original file. Use it after editing the file in Lightroom or Photoshop.
 
 ### Open in Photoshop
 
@@ -91,7 +91,7 @@ You also choose the language, whether it carries the logo, the date in the lette
 
 ## Deleting an artwork
 
-1. Click **Delete artwork**.
+1. Click **More** and choose **Delete artwork**.
 2. "Delete this artwork? This can't be undone." appears. Confirm with **Yes, delete** or cancel.
 
 If the artwork has recorded sales, it can't be deleted, so that history isn't lost. You would first have to deal with those sales (for example, by cancelling them).

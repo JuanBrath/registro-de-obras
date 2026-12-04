@@ -57,6 +57,7 @@ import type { ArchivoMetadata } from "../utils/readImageMetadata.js";
 import { drawPdfHeader, drawSignatureBlock, writeWrappedText, type FirmaEleccion } from "../utils/pdfBranding.js";
 import { InformesModal } from "../components/InformesModal.js";
 import { MenuContextual } from "../components/MenuContextual.js";
+import { armarFichaObra, FichaObraDetalle } from "../components/FichaObraDatos.js";
 import { ExportarImagenModal } from "../components/ExportarImagenModal.js";
 import { abrirObraEnPhotoshop } from "../utils/photoshopObra.js";
 import { rehacerImagenesDeObra } from "../utils/rehacerImagenes.js";
@@ -802,6 +803,7 @@ export function ObraDetail({
 
   const [obra, setObra] = useState<ObraRow | null>(null);
   const [ext, setExt] = useState<ObraExtRow | null>(null);
+  const [menuMas, setMenuMas] = useState<{ x: number; y: number } | null>(null);
   const [ejemplares, setEjemplares] = useState<EjemplarRow[]>([]);
   const [ventas, setVentas] = useState<Record<number, VentaRow>>({});
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -2529,15 +2531,38 @@ export function ObraDetail({
     !!obra && !!rutaEnLightroom(obra) &&
     (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia");
 
+  const sinSerie = Number(obra?.sin_limite) === 1;
+  const ficha = obra
+    ? armarFichaObra(
+        {
+          obra,
+          ext,
+          esRegistroPersonal,
+          cantidadEdiciones: edicionesEjemplares.length,
+          copiasSalidasSinSerie: edicionesEjemplares.filter((ej) => ESTADOS_SALIDA_SIN_SERIE.has(ej.estado)).length,
+        },
+        t,
+      )
+    : null;
+  // Etiqueta de disponibilidad: en una serie, cuántas copias quedan disponibles; en una obra única, su estado.
+  const disponibilidad =
+    !obra || sinSerie || edicionesEjemplares.length === 0
+      ? null
+      : Number(obra.es_seriada) === 1
+        ? t("obrasList.fraccionDisponibles", {
+            disponibles: edicionesEjemplares.filter((ej) => ej.estado === "disponible").length,
+            total: edicionesEjemplares.length,
+          })
+        : t(`estado.${edicionesEjemplares[0].estado}` as TranslationKey);
+
   // Recorrido de ayuda de la sección (botón "?" del encabezado).
   const pasosAyuda = [
     pasoAyuda(t, "obra-imagen", "ayudaObra.imagen", t("obraForm.imagenLabel")),
     pasoAyuda(t, "obra-editar", "ayudaObra.editar", t("obraDetail.editarObra")),
     pasoAyuda(t, "obra-informe", "ayudaObra.informe", t("common.generarInforme")),
-    pasoAyuda(t, "obra-seleccion", "ayudaObra.seleccion", t("selecciones.agregarABoton")),
-    pasoAyuda(t, "obra-eliminar", "ayudaObra.eliminar", t("obraDetail.eliminarObra")),
     pasoAyuda(t, "obra-lightroom", "ayudaObra.lightroom", "LrC"),
     pasoAyuda(t, "obra-photoshop", "ayudaObra.photoshop", "Ps"),
+    pasoAyuda(t, "obra-mas", "ayudaObra.mas", t("fichaObra.mas")),
     pasoAyuda(t, "obra-ejemplares", "ayudaObra.ejemplares", t("obraDetail.ejemplares")),
     pasoAyuda(t, "obra-ver-mas", "ayudaObra.verMas", t("obraDetail.verMenosSeries")),
     pasoAyuda(t, "obra-ej-editar", "ayudaObra.ejEditar", t("common.edit")),
@@ -2597,99 +2622,26 @@ export function ObraDetail({
             </button>
           )}
           <div className="obra-detail-info">
-            {obra.codigo_inventario && (
-              <p>{t("obraDetail.codigoInventario", { valor: obra.codigo_inventario })}</p>
-            )}
-            <p>{t("obraDetail.artista", { nombre: obra.nombre_completo })}</p>
-            <p>{t("obraDetail.categoria", { categoria: t(`categoria.${obra.categoria_obra}` as TranslationKey) })}</p>
-            {ext?.subtipo_fotografia && (
-              <p>
-                {t("obraDetail.subtipo", {
-                  subtipo: t(`fields.fotografia.subtipo${ext.subtipo_fotografia}` as TranslationKey),
-                })}
-              </p>
-            )}
-            {ext?.subtipo &&
-              obra.categoria_obra !== "Fotografia" &&
-              (() => {
-                const labelKey = subtipoLabelKey(obra.categoria_obra as CategoriaObraDetalle, ext.subtipo!);
-                return labelKey ? <p>{t("obraDetail.subtipoNoEditable", { subtipo: t(labelKey) })}</p> : null;
-              })()}
-            <p>
-              {Number(obra.sin_limite) === 1
-                ? t("obraDetail.obraSinSerieVendidas", {
-                    n: ejemplares.filter((ej) => ej.tipo === "edicion" && ESTADOS_SALIDA_SIN_SERIE.has(ej.estado)).length,
-                  })
-                : Number(obra.es_seriada) === 1
-                  ? t("obraDetail.obraSeriadaCantidad", {
-                      cantidad: ejemplares.filter((ej) => ej.tipo === "edicion").length,
-                    })
-                  : t("obraDetail.obraUnica")}
-            </p>
-            {esRegistroPersonal &&
-              obra.en_lightroom &&
-              (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") && (
-                <p>
-                  {t("obraForm.enLightroomLabel")}: {t(obra.en_lightroom === "si" ? "common.yes" : "common.no")}
-                </p>
+            <p className="ficha-resumen">{ficha?.resumen}</p>
+            <div className="ficha-chips">
+              {obra.codigo_inventario && (
+                <span className="ficha-chip" title={t("obraForm.codigoInventarioLabel")}>
+                  {obra.codigo_inventario}
+                </span>
               )}
-            {ext?.tecnica_material && (
-              <p>{t("obraDetail.tecnica", { valor: t(`fields.pintura.tecnicaMaterial${ext.tecnica_material}` as TranslationKey) })}</p>
-            )}
-            {ext?.soporte && (
-              <p>{t("obraDetail.soporte", { valor: t(`fields.pintura.soporte${ext.soporte}` as TranslationKey) })}</p>
-            )}
-            {ext?.tecnica && <p>{t("obraDetail.tecnica", { valor: ext.tecnica })}</p>}
-            {Number(obra.es_seriada) === 1 && ext?.escala_por_tamanos === "Si" && (
-              <p>{t("obraDetail.escalaPorTamanos")}</p>
-            )}
-            {Number(obra.es_seriada) === 1 && ext?.escala_por_tamanos !== "Si" && ext?.dimensiones && (
-              <p>{t("obraDetail.dimensiones", { valor: ext.dimensiones })}</p>
-            )}
-            {ext?.peso && <p>{t("obraDetail.peso", { valor: ext.peso })}</p>}
-            {obra.statement &&
-              (() => {
-                const statement = obra.statement!;
-                const primeraLinea = statement.split("\n")[0];
-                const hayMasContenido = statement.length > primeraLinea.length;
-                return (
-                  <p>
-                    <NotasLabel texto={statement}>{t("obraForm.statementLabel")}</NotasLabel>
-                    {": "}
-                    {hayMasContenido ? `${primeraLinea}…` : primeraLinea}
-                  </p>
-                );
-              })()}
-            {obra.notas &&
-              (() => {
-                const notas = obra.notas!;
-                const primeraLinea = notas.split("\n")[0];
-                const hayMasContenido = notas.length > primeraLinea.length;
-                return (
-                  <p>
-                    <NotasLabel texto={notas}>{t("obraForm.notasLabel")}</NotasLabel>
-                    {": "}
-                    {hayMasContenido ? `${primeraLinea}…` : primeraLinea}
-                  </p>
-                );
-              })()}
-            <div className="obra-form-saved-actions">
+              {disponibilidad && <span className="ficha-chip ficha-chip-disponibilidad">{disponibilidad}</span>}
+              {esRegistroPersonal &&
+                obra.en_lightroom === "si" &&
+                (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") && (
+                  <span className="ficha-chip ficha-chip-lightroom">{t("fichaObra.enLightroom")}</span>
+                )}
+            </div>
+            <div className="ficha-acciones">
               <button type="button" data-recorrido="obra-editar" onClick={() => setEditingObra(true)}>
                 {t("obraDetail.editarObra")}
               </button>
               <button type="button" data-recorrido="obra-informe" onClick={handleAbrirInformesMenu} disabled={generandoFichaPdf}>
                 {generandoFichaPdf ? t("common.saving") : t("common.generarInforme")}
-              </button>
-              <button type="button" data-recorrido="obra-seleccion" onClick={() => setAgregarSeleccionAbierto(true)}>
-                {t("selecciones.agregarABoton")}
-              </button>
-              {!!obra?.ubicacion_fisica_actual && (
-                <button type="button" onClick={handleRehacerImagenes} title={t("obraDetail.rehacerImagenAyuda")}>
-                  {t("obraDetail.rehacerImagenBoton")}
-                </button>
-              )}
-              <button type="button" data-recorrido="obra-eliminar" onClick={() => setConfirmingDelete(true)}>
-                {t("obraDetail.eliminarObra")}
               </button>
               {mostrarBotonLightroomVista && (
                 <button
@@ -2713,7 +2665,32 @@ export function ObraDetail({
               >
                 Ps
               </button>
+              <button
+                type="button"
+                data-recorrido="obra-mas"
+                aria-haspopup="menu"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setMenuMas({ x: r.left, y: r.bottom + 4 });
+                }}
+              >
+                {t("fichaObra.mas")}
+              </button>
             </div>
+            {menuMas && (
+              <MenuContextual
+                x={menuMas.x}
+                y={menuMas.y}
+                onClose={() => setMenuMas(null)}
+                items={[
+                  { label: t("selecciones.agregarABoton"), onClick: () => setAgregarSeleccionAbierto(true) },
+                  ...(obra.ubicacion_fisica_actual
+                    ? [{ label: t("obraDetail.rehacerImagenBoton"), onClick: () => void handleRehacerImagenes() }]
+                    : []),
+                  { label: t("obraDetail.eliminarObra"), onClick: () => setConfirmingDelete(true) },
+                ]}
+              />
+            )}
             {agregarSeleccionAbierto && (
               <AgregarASeleccionModal
                 obraIds={[obraId]}
@@ -2776,6 +2753,8 @@ export function ObraDetail({
           </div>
         </div>
       )}
+
+      {obra && !editingObra && ficha && <FichaObraDetalle datos={ficha} etiquetasTitulo={t("obraForm.etiquetasLabel")} />}
 
       {obra && editingObra && (
         <ObraEditForm

@@ -35,7 +35,7 @@ Si querés usar los filtros para encontrarlas, hacelo desde **Obras**:
 3. Tildá las obras que querés sumar, en tarjetas o en columnas (podés usar los filtros para encontrarlas). Arriba, bien visible, ves cuántas llevás elegidas. Las que ya están en la selección aparecen marcadas y no se pueden volver a tildar.
 4. Tocá **Agregar seleccionadas**. Las obras se suman a la selección. Cuando termines, tocá **Terminar selección**.
 
-La otra forma es desde la ficha de una obra: el botón **Agregar a selección…** te deja elegir una selección existente o crear una nueva. Ver [Ficha de la obra](cap:ficha-de-obra).
+La otra forma es desde la ficha de una obra: **Más** → **Agregar a selección…** te deja elegir una selección existente o crear una nueva. Ver [Ficha de la obra](cap:ficha-de-obra).
 
 ## Ver y ordenar una selección
 
