@@ -29,7 +29,7 @@ Controla cómo se comportan las miniaturas decorativas de las pantallas de prese
 
 ## Carpeta de datos
 
-Es la carpeta donde Recer guarda tu base de datos y tus fotos. Hay dos maneras de cambiarla:
+Es la carpeta donde Recer guarda tu base de datos y tus fotos. El apartado está disponible dentro de un registro y también desde la pantalla de presentación (si tenés las dos ediciones, ahí elegís de qué registro). Hay dos maneras de cambiarla:
 
 ### Cambiar carpeta…
 

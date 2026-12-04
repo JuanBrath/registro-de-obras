@@ -29,7 +29,7 @@ Controls how the decorative thumbnails on the welcome and home screens behave:
 
 ## Data folder
 
-This is the folder where Recer keeps your database and your photos. There are two ways to change it:
+This is the folder where Recer keeps your database and your photos. The section is available inside a set of records and also from the splash screen (if you have both editions, you choose which records there). There are two ways to change it:
 
 ### Change folder…
 

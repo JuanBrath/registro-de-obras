@@ -46,6 +46,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   ];
   const [workspaceBackupElegido, setWorkspaceBackupElegido] = useState<WorkspaceId | null>(null);
   const workspaceBackup = workspaceBackupElegido ?? context?.workspace ?? workspacesDisponibles[0] ?? null;
+  // Carpeta de datos: dentro de un registro es la de ese registro; desde la pantalla de presentacion se elige cual.
+  const [workspaceCarpetaElegido, setWorkspaceCarpetaElegido] = useState<WorkspaceId | null>(null);
+  const workspaceCarpeta = context?.workspace ?? workspaceCarpetaElegido ?? workspacesDisponibles[0] ?? null;
   const [confirmandoReset, setConfirmandoReset] = useState(false);
   const [reseteando, setReseteando] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
@@ -73,31 +76,36 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   // Se lee apenas se abre Ajustes (no hace falta esperar a tocar nada): es
   // una lectura simple del store, no dispara ningun selector de carpeta.
   useEffect(() => {
-    if (!isTauri() || !context) return;
+    if (!isTauri() || !workspaceCarpeta) return;
     let cancelado = false;
+    setRutaActual(null);
     import("../adapters/tauri/tauriAdapterFactory.js").then(({ getTauriWorkspaceRoot }) =>
-      getTauriWorkspaceRoot(context.workspace).then((ruta) => {
+      getTauriWorkspaceRoot(workspaceCarpeta).then((ruta) => {
         if (!cancelado) setRutaActual(ruta);
       }),
     );
     return () => {
       cancelado = true;
     };
-  }, [context]);
+  }, [workspaceCarpeta]);
 
   // Fuerza a elegir una carpeta nueva para este workspace (aunque la actual
   // siga siendo valida) y vuelve a la pantalla de inicio para reabrir el
   // registro ya apuntando ahi: evita dejar pantallas con datos de la carpeta
   // vieja todavia cargados en memoria despues de cambiar la fuente de datos.
   async function handleCambiarCarpeta() {
-    if (!context) return;
+    if (!workspaceCarpeta) return;
     setCambiandoCarpeta(true);
     setErrorCambioCarpeta(null);
     try {
       const { changeTauriWorkspaceRoot } = await import("../adapters/tauri/tauriAdapterFactory.js");
-      await changeTauriWorkspaceRoot(context.workspace);
-      await close();
-      onClose();
+      const nueva = await changeTauriWorkspaceRoot(workspaceCarpeta);
+      if (context) {
+        await close();
+        onClose();
+      } else {
+        setRutaActual(nueva);
+      }
     } catch (err) {
       setErrorCambioCarpeta(err instanceof Error ? err.message : String(err));
     } finally {
@@ -111,14 +119,14 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   // Finder. Termina en un cartel de exito que recien ahi ofrece borrar la
   // carpeta vieja, nunca antes de confirmar que la nueva quedo funcionando.
   async function handleMoverCarpeta() {
-    if (!context) return;
+    if (!workspaceCarpeta) return;
     setMoviendoCarpeta(true);
     setErrorMudanza(null);
     setProgresoCopia(null);
     setResultadoMudanza(null);
     try {
       const { moverTauriWorkspaceRoot } = await import("../adapters/tauri/tauriAdapterFactory.js");
-      const resultado = await moverTauriWorkspaceRoot(context.workspace, context.db, (copiados, total) =>
+      const resultado = await moverTauriWorkspaceRoot(workspaceCarpeta, context?.db ?? null, (copiados, total) =>
         setProgresoCopia({ copiados, total }),
       );
       setResultadoMudanza(resultado);
@@ -145,8 +153,14 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   }
 
   async function terminarMudanza() {
-    await close();
-    onClose();
+    if (context) {
+      await close();
+      onClose();
+    } else {
+      // Desde la pantalla de presentacion no hay nada que reabrir: se muestra la carpeta nueva.
+      setRutaActual(resultadoMudanza?.nuevaRuta ?? rutaActual);
+      setResultadoMudanza(null);
+    }
   }
 
   // Copia completa del workspace elegido (base, obras, certificados) a una
@@ -376,9 +390,32 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
       {isTauri() && <LightroomSettings />}
 
-      {isTauri() && context && (
+      {isTauri() && workspaceCarpeta && (
         <fieldset className="settings-idioma-fieldset">
           <legend>{t("settings.carpetaDatos")}</legend>
+
+          {!context && workspacesDisponibles.length > 1 && (
+            <div className="settings-backup-workspace">
+              <span className="field-note">{t("settings.backupWorkspaceLabel")}</span>
+              {workspacesDisponibles.map((ws) => (
+                <label key={ws}>
+                  <input
+                    type="radio"
+                    name="carpetaWorkspace"
+                    checked={workspaceCarpeta === ws}
+                    disabled={cambiandoCarpeta || moviendoCarpeta || resultadoMudanza !== null}
+                    onChange={() => {
+                      setWorkspaceCarpetaElegido(ws);
+                      setErrorVerCarpeta(null);
+                      setErrorCambioCarpeta(null);
+                      setErrorMudanza(null);
+                    }}
+                  />
+                  {ws === "personal" ? t("workspacePicker.personal") : t("workspacePicker.galeria")}
+                </label>
+              ))}
+            </div>
+          )}
 
           {rutaActual && <p className="field-note">{t("settings.carpetaActualNota", { ruta: rutaActual })}</p>}
           {errorVerCarpeta && (
@@ -439,7 +476,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 : t("common.loading")}
             </p>
           ) : (
-            <button type="button" onClick={handleMoverCarpeta} disabled={cambiandoCarpeta}>
+            <button type="button" onClick={handleMoverCarpeta} disabled={cambiandoCarpeta || !rutaActual}>
               {t("settings.moverCarpetaBoton")}
             </button>
           )}

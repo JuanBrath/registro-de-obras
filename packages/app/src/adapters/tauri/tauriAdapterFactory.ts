@@ -147,7 +147,7 @@ export interface ResultadoMudanzaCarpeta {
  */
 export async function moverTauriWorkspaceRoot(
   workspace: WorkspaceId,
-  dbActual: DatabaseAdapter,
+  dbActual: DatabaseAdapter | null,
   onProgreso: (copiados: number, total: number) => void,
 ): Promise<ResultadoMudanzaCarpeta> {
   const store = await Store.load(STORE_FILE);
@@ -158,7 +158,8 @@ export async function moverTauriWorkspaceRoot(
 
   const destino = await pickFolderAvoidingCloud("Se necesita elegir una carpeta destino para mover los datos");
 
-  await dbActual.close();
+  // null: se mueve desde la pantalla de presentacion, sin conexion abierta.
+  if (dbActual) await dbActual.close();
 
   const unlisten = await listen<{ copiados: number; total: number }>("carpeta-copiando-progreso", (event) => {
     onProgreso(event.payload.copiados, event.payload.total);
