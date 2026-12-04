@@ -26,7 +26,7 @@ Al abrir la ficha, el programa comprueba la **ubicación del archivo original**.
 
 Podés seguir usando la ficha: cerrá el aviso con **Esc** o con la **✕**. Al elegir el archivo te quedás en el mismo lugar.
 
-Hasta que se resuelva, el campo **Ubicación del archivo original** queda marcado en amarillo (en la ficha y al editar la obra). Tocá el símbolo ⚠️ para volver a ver el mensaje. Para resolverlo, tocá **Elegir archivo…** en el mismo aviso (o conectá el disco). Esta comprobación se hace en Recer Studio.
+Hasta que se resuelva, al **editar la obra** el campo **Ubicación del archivo original** aparece marcado en amarillo. Tocá el símbolo ⚠️ para volver a ver el mensaje. Para resolverlo, tocá **Elegir archivo…** en el mismo aviso (o conectá el disco). Esta comprobación se hace en Recer Studio.
 
 ## El menú del click derecho sobre la imagen
 

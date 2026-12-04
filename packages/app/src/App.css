@@ -4251,20 +4251,6 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   background: var(--aviso-fondo);
 }
 
-.campo-original-pendiente {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 0.4rem 0.75rem;
-  border: 2px solid var(--aviso-borde);
-  border-radius: 8px;
-  background: var(--aviso-fondo);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
 .boton-advertencia {
   flex: none;
   padding: 0.2rem 0.5rem;

@@ -43,27 +43,7 @@ export function AvisoArchivoOriginal({
     window.addEventListener("keydown", alPulsar, true);
     return () => window.removeEventListener("keydown", alPulsar, true);
   }, [cerrableConEsc]);
-  if (problema === null) return null;
-
-  // Cerrada la advertencia, el campo queda marcado hasta que se resuelva; el símbolo vuelve a mostrar el mensaje.
-  if (cerrado) {
-    return (
-      <div className="campo-original-pendiente">
-        <span>
-          <strong>{t("obraForm.ubicacionArchivoLabel")}:</strong> {ruta ?? t("filePathField.ningunoSeleccionado")}
-        </span>
-        <button
-          type="button"
-          className="boton-advertencia"
-          onClick={() => setCerrado(false)}
-          aria-label={t("filePathField.verAdvertencia")}
-          title={t("filePathField.verAdvertencia")}
-        >
-          ⚠️
-        </button>
-      </div>
-    );
-  }
+  if (!visible) return null;
 
   async function elegir() {
     if (!context) return;
