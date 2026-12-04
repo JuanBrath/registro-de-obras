@@ -11,7 +11,7 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 - La imagen de la obra. Si la tocás, se abre en grande. Con click derecho (en la miniatura o en la vista en grande) aparece un menú con **Exportar imagen…**, **Abrir en Photoshop** y **Abrir en Lightroom**; ver más abajo.
 - Un **resumen** en un renglón: artista, año, categoría y subtipo.
 - **Etiquetas** para leer de un vistazo: el código de inventario, la disponibilidad (cuántas copias quedan disponibles, o el estado si es una obra única) y **En Lightroom** si la obra está incluida en Lightroom Classic.
-- Los datos agrupados en bloques: **La pieza** (edición, técnica, soporte, dimensiones, peso…), **Edición y archivo** en fotografía o **Creación** en las demás categorías (año, software de edición, datos del archivo…) y **Detalle técnico**. Debajo, en fotografía, la franja **Datos de la toma** (fecha de captura, cámara, ISO, velocidad, diafragma y distancia focal). Solo aparece lo que está cargado.
+- Los datos agrupados en bloques, cada uno en su recuadro con el nombre arriba y el valor abajo: **La pieza** (edición, técnica, soporte, dimensiones, peso…), **Edición y archivo** en fotografía o **Creación** en las demás categorías (año, software de edición, datos del archivo…) y **Detalle técnico**. Debajo, en fotografía, la franja **Datos de la toma** (fecha de captura, cámara, ISO, velocidad, diafragma y distancia focal). Solo aparece lo que está cargado.
 - El **Statement** y las **Notas** plegados: se ve la primera línea y al tocarlos se abre el texto completo. Debajo, las **Etiquetas** de la obra.
 - Más abajo, la lista de **Ejemplares**: las copias de la obra. Ver [Copias y estados](cap:copias).
 

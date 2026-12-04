@@ -265,8 +265,9 @@ export function armarFichaObra(
   fila(captura, t("field.fechaCreacion"), fecha(e.fecha_creacion));
   fila(captura, t("fields.fotografia.anioEdicion"), e.anio_edicion);
   if (esRegistroPersonal) fila(captura, t("fields.fotografia.softwareEdicion"), e.software_edicion);
-  if (esRegistroPersonal && esDigital && obra.en_lightroom) {
-    fila(captura, t("fichaObra.enLightroom"), t(obra.en_lightroom === "si" ? "common.yes" : "common.no"));
+  // El "Sí" ya se ve en la etiqueta "En Lightroom" de arriba: acá solo hace falta aclarar el "No".
+  if (esRegistroPersonal && esDigital && obra.en_lightroom === "no") {
+    fila(captura, t("fichaObra.enLightroom"), t("common.no"));
   }
 
   const detalle: FichaFila[] = [];
@@ -305,8 +306,8 @@ export function FichaObraDetalle({
 }) {
   return (
     <div className="ficha-datos">
-      <div className="ficha-bloques">
-        {datos.bloques.map((bloque) => (
+      {[...datos.bloques, ...(datos.toma.length > 0 ? [{ titulo: tomaTitulo, filas: datos.toma }] : [])].map(
+        (bloque) => (
           <section key={bloque.titulo} className="ficha-bloque">
             <h3>{bloque.titulo}</h3>
             <dl>
@@ -318,20 +319,7 @@ export function FichaObraDetalle({
               ))}
             </dl>
           </section>
-        ))}
-      </div>
-      {datos.toma.length > 0 && (
-        <section className="ficha-bloque ficha-toma">
-          <h3>{tomaTitulo}</h3>
-          <dl>
-            {datos.toma.map((f, i) => (
-              <div key={i}>
-                <dt>{f.nombre}</dt>
-                <dd>{f.valor}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        ),
       )}
       {datos.textos.map((item) => (
         <details key={item.titulo} className="ficha-texto">

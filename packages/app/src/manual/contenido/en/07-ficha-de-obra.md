@@ -11,7 +11,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 - The image of the artwork. If you click it, it opens large. Right-clicking it (either the thumbnail or the large view) opens a menu with **Export image…**, **Open in Photoshop** and **Open in Lightroom**; see below.
 - A one-line **summary**: artist, year, category and subtype.
 - **Tags** to read at a glance: the inventory code, availability (how many copies are still available, or the status for a unique artwork) and **In Lightroom** if the artwork is included in Lightroom Classic.
-- The details grouped in blocks: **The piece** (edition, technique, support, dimensions, weight…), **Editing and file** for photography or **Creation** for other categories (year, editing software, file details…) and **Technical details**. Below them, for photography, the **Shooting data** strip (capture date, camera, ISO, shutter speed, aperture and focal length). Only filled fields appear.
+- The details grouped in blocks, each one in its own box with the name above and the value below: **The piece** (edition, technique, support, dimensions, weight…), **Editing and file** for photography or **Creation** for other categories (year, editing software, file details…) and **Technical details**. Below them, for photography, the **Shooting data** strip (capture date, camera, ISO, shutter speed, aperture and focal length). Only filled fields appear.
 - The **Statement** and the **Notes**, folded: you see the first line and click to open the full text. Below them, the artwork's **Tags**.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
 

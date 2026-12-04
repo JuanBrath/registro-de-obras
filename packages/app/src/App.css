@@ -4314,70 +4314,56 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   margin-top: 1.5rem;
 }
 
-.ficha-bloques {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 1rem 2rem;
-  align-items: start;
-}
-
+/* Cada bloque ocupa todo el ancho y cada dato va en su propio recuadro: el nombre chico y
+   apagado arriba, el valor grande y destacado abajo, para que no se confundan. */
 .ficha-bloque {
-  border-top: 1px solid var(--border);
-  padding-top: 0.75rem;
+  margin-top: 1.5rem;
   min-width: 0;
 }
 
 .ficha-bloque h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
   font-size: 1rem;
+  font-weight: 600;
+  color: var(--recer-gold);
 }
 
 .ficha-bloque dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
   margin: 0;
 }
 
 .ficha-bloque dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 0.75rem;
-  padding: 0.2rem 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  min-width: 0;
 }
 
-.ficha-bloque dt,
-.ficha-texto-adelanto {
+.ficha-bloque dt {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
 .ficha-bloque dd {
-  margin: 0;
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--text-h);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Si los bloques son impares, el último ocupa todo el ancho en vez de dejar un hueco al lado. */
-.ficha-bloques > .ficha-bloque:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-/* Datos de la toma: franja a todo el ancho, cada dato con su nombre arriba. */
-.ficha-toma {
-  margin-top: 1rem;
-}
-
-.ficha-toma dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.75rem 1.5rem;
-}
-
-.ficha-bloque.ficha-toma dl > div {
-  display: block;
-  padding: 0;
-}
-
-.ficha-toma dt {
-  font-size: 0.85rem;
+.ficha-texto-adelanto {
+  color: var(--text);
 }
 
 .ficha-texto,
