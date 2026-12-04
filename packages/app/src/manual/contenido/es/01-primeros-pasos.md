@@ -30,7 +30,7 @@ En esa carpeta Recer guarda la base de datos con toda tu información, las fotos
 - **No elijas una carpeta que esté dentro de iCloud Drive, Dropbox, Google Drive ni OneDrive.** Esos servicios sincronizan los archivos en segundo plano, y si lo hacen mientras Recer escribe, la base de datos se puede dañar y perderse información. Si elegís una carpeta de ese tipo, el programa te avisa y te deja elegir otra.
 - Anotá dónde quedó la carpeta: es lo más valioso que tenés en el programa.
 
-> Consejo: hacé una copia de esa carpeta de vez en cuando (por ejemplo, en un disco externo). El programa no hace copias de seguridad por su cuenta.
+> Consejo: hacé una copia de esa carpeta de vez en cuando (por ejemplo, en un disco externo). El programa no hace copias de seguridad solo: hacelas desde **Configuración**.
 
 ## Si el programa no encuentra la carpeta
 

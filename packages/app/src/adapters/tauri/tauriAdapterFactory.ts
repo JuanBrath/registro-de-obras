@@ -195,10 +195,42 @@ function nombreCarpetaBackup(etiqueta: string): string {
   return `${etiqueta} - copia de seguridad ${fecha}`;
 }
 
+/** Clave (en el mismo store de las carpetas de datos) de la carpeta fija donde van las copias de seguridad. */
+const CLAVE_CARPETA_BACKUPS = "carpetaBackups";
+
+export async function obtenerCarpetaBackups(): Promise<string | null> {
+  const store = await Store.load(STORE_FILE);
+  return (await store.get<string>(CLAVE_CARPETA_BACKUPS)) ?? null;
+}
+
+/** Elige y deja guardada la carpeta de las copias de seguridad. Devuelve null si se cancela (queda la anterior). */
+export async function elegirCarpetaBackups(): Promise<string | null> {
+  const elegida = await pickTauriRootDirectory();
+  if (!elegida) return null;
+  const store = await Store.load(STORE_FILE);
+  for (const workspace of ["personal", "galeria"] as const) {
+    const raiz = await store.get<string>(workspace);
+    if (raiz && estaDentroDe(elegida, raiz)) {
+      throw new Error(MENSAJE_CARPETA_DENTRO_DEL_REGISTRO);
+    }
+  }
+  await store.set(CLAVE_CARPETA_BACKUPS, elegida);
+  await store.save();
+  return elegida;
+}
+
+const MENSAJE_CARPETA_DENTRO_DEL_REGISTRO =
+  "Elegí una carpeta distinta a la de los datos del registro (o de sus subcarpetas) para guardar las copias de seguridad.";
+
+function estaDentroDe(carpeta: string, raiz: string): boolean {
+  const base = raiz.replace(/\/+$/, "");
+  return carpeta === base || carpeta.startsWith(`${base}/`);
+}
+
 /**
  * Copia de seguridad completa del workspace (base de datos, obras,
  * certificados) en una subcarpeta nueva, con fecha y hora, dentro de la
- * carpeta que elija el usuario. El workspace actual no cambia de lugar.
+ * carpeta fija de copias (si todavia no hay una, se pide elegirla). El workspace actual no cambia de lugar.
  *
  * `dbActual` es la conexion en uso, SI el workspace ya esta abierto en la
  * sesion actual (null si se hace desde la pantalla de presentacion, antes
@@ -222,18 +254,19 @@ export async function hacerBackupTauriWorkspace(
     throw new Error(`No hay una carpeta actual para el registro "${workspace}"`);
   }
 
-  const carpetaElegida = await pickTauriRootDirectory();
+  const guardada = await obtenerCarpetaBackups();
+  // Si el disco donde esta no esta conectado, se avisa en vez de crear la carpeta en otro lado.
+  if (guardada && !(await raizExiste(guardada))) {
+    throw new Error(`No se encuentra la carpeta de copias de seguridad (${guardada}). Conectá el disco donde está, o elegí otra carpeta.`);
+  }
+  const carpetaElegida = guardada ?? (await elegirCarpetaBackups());
   if (!carpetaElegida) {
     throw new Error("Se necesita elegir una carpeta donde guardar la copia de seguridad");
   }
-  // Si la carpeta elegida fuera la actual (o estuviera adentro de ella), la
-  // copia terminaria adentro de si misma: fs_copiar_carpeta solo rechaza que
-  // el destino sea EXACTAMENTE el origen, y encima ese chequeo no aplica
-  // aca porque el destino (una subcarpeta nueva, con fecha) todavia no
-  // existe cuando se hace. Se corta antes de intentarlo.
-  const raizNormalizada = raiz.replace(/\/+$/, "");
-  if (carpetaElegida === raizNormalizada || carpetaElegida.startsWith(`${raizNormalizada}/`)) {
-    throw new Error("Elegí una carpeta distinta a la del registro actual (o una de sus subcarpetas) para guardar la copia de seguridad.");
+  // Si la carpeta fuera la de los datos (o estuviera adentro), la copia terminaria adentro de si misma. Se revisa
+  // tambien aca porque la carpeta de datos puede haber cambiado despues de elegir la de copias.
+  if (estaDentroDe(carpetaElegida, raiz)) {
+    throw new Error(MENSAJE_CARPETA_DENTRO_DEL_REGISTRO);
   }
   const destino = `${carpetaElegida}/${nombreCarpetaBackup(etiqueta)}`;
 

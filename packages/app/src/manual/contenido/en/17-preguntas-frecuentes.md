@@ -62,7 +62,7 @@ That data comes from your records. You can correct it with **Correct records** o
 
 ## Where is my data and how do I make a backup?
 
-It's in the data folder you chose the first time. To make a backup, copy that whole folder to another place (for example, an external drive). See [Settings](cap:configuracion) to learn how to change or move it.
+It's in the data folder you chose the first time. To make a backup, use **Back up now** in the settings. See [Settings](cap:configuracion) to learn how to change or move it.
 
 ## Can I sync my data with iCloud, Dropbox or Google Drive?
 

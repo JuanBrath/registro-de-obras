@@ -58,6 +58,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [borrandoCarpetaVieja, setBorrandoCarpetaVieja] = useState(false);
   const [errorMudanza, setErrorMudanza] = useState<string | null>(null);
   const [haciendoBackup, setHaciendoBackup] = useState(false);
+  const [carpetaBackups, setCarpetaBackups] = useState<string | null>(null);
   const [progresoBackup, setProgresoBackup] = useState<{ copiados: number; total: number } | null>(null);
   const [resultadoBackup, setResultadoBackup] = useState<string | null>(null);
   const [errorBackup, setErrorBackup] = useState<string | null>(null);
@@ -154,6 +155,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   // terminar sigue usandose (con una conexion nueva, ver
   // hacerBackupTauriWorkspace); si se hizo desde la pantalla de presentacion
   // (sin haber entrado a ningun registro), no hay ninguna conexion que tocar.
+  async function handleElegirCarpetaBackups() {
+    setErrorBackup(null);
+    setResultadoBackup(null);
+    try {
+      const { elegirCarpetaBackups } = await import("../adapters/tauri/tauriAdapterFactory.js");
+      const elegida = await elegirCarpetaBackups();
+      if (elegida) setCarpetaBackups(elegida);
+    } catch (err) {
+      setErrorBackup(describirErrorMudanza(err, t));
+    }
+  }
+
   async function handleHacerBackup() {
     if (!workspaceBackup) return;
     setHaciendoBackup(true);
@@ -169,6 +182,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       );
       if (dbNueva) setDb(dbNueva);
       setResultadoBackup(destino);
+      // La primera copia pide la carpeta y la deja fija: se muestra apenas queda guardada.
+      setCarpetaBackups(destino.slice(0, destino.lastIndexOf("/")));
     } catch (err) {
       setErrorBackup(describirErrorMudanza(err, t));
     } finally {
@@ -227,6 +242,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       setReseteando(false);
     }
   }
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    import("../adapters/tauri/tauriAdapterFactory.js")
+      .then(({ obtenerCarpetaBackups }) => obtenerCarpetaBackups())
+      .then(setCarpetaBackups)
+      .catch((err) => setErrorBackup(describirErrorMudanza(err, t)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Mientras se copia o se borra la carpeta vieja, no se deja cerrar el
   // modal: la conexion actual ya esta cerrada para poder copiar el archivo
@@ -451,6 +475,12 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           )}
 
           <p className="field-note">{t("settings.backupNota")}</p>
+          <p className="field-note">
+            {carpetaBackups ? t("settings.backupCarpetaActual", { carpeta: carpetaBackups }) : t("settings.backupSinCarpeta")}
+          </p>
+          <button type="button" onClick={handleElegirCarpetaBackups} disabled={haciendoBackup || restaurando}>
+            {t(carpetaBackups ? "settings.backupCambiarCarpeta" : "settings.backupElegirCarpeta")}
+          </button>
           {errorBackup && (
             <p className="error" role="alert">
               ⚠️ {errorBackup}

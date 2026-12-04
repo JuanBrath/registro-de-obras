@@ -297,8 +297,12 @@ export const es = {
   "settings.backupTitulo": "Copia de seguridad",
   "settings.backupWorkspaceLabel": "¿De qué registro?",
   "settings.backupNota":
-    "Guarda una copia completa de este registro (base de datos, fotos y certificados) en una carpeta nueva, con la fecha y la hora, dentro de donde elijas. Podés guardarla en un disco externo o en una carpeta de Dropbox/iCloud/Google Drive: a diferencia de usar esa carpeta para el registro en uso, una copia de seguridad no tiene ese riesgo. El registro que estás usando ahora sigue igual, sin cambios.",
-  "settings.backupBoton": "Hacer copia de seguridad ahora…",
+    "Guarda una copia completa de este registro (base de datos, fotos y certificados) en una carpeta nueva, con la fecha y la hora, dentro de la carpeta de copias que elijas. Esa carpeta queda fija hasta que la cambies. Puede estar en un disco externo o en Dropbox/iCloud/Google Drive: a diferencia de usar esa carpeta para el registro en uso, una copia de seguridad no tiene ese riesgo. El registro que estás usando sigue igual, sin cambios.",
+  "settings.backupBoton": "Hacer copia de seguridad ahora",
+  "settings.backupCarpetaActual": "Carpeta de copias: {{carpeta}}",
+  "settings.backupSinCarpeta": "Todavía no elegiste la carpeta de copias.",
+  "settings.backupElegirCarpeta": "Elegir carpeta de copias…",
+  "settings.backupCambiarCarpeta": "Cambiar carpeta de copias…",
   "settings.backupExito": "Copia de seguridad guardada en: {{destino}}",
   "settings.restaurarNota":
     "Reemplaza TODOS los datos de este registro por los de una copia de seguridad que elijas (de las hechas con el botón de arriba, o movida a mano). Se pierde todo lo cargado después de esa copia.",

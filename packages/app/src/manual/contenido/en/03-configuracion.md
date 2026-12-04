@@ -4,7 +4,7 @@ Language, appearance, font size, thumbnails, automatic numbering and the data fo
 
 ## Opening the settings
 
-Click the gear **⚙** at the top right. The **Settings** window opens. It closes with its **✕** or with **Esc**.
+Click the gear **⚙** at the top right, or choose **Settings → Open Settings…** in the computer's top menu. The **Settings** window opens. It closes with its **✕** or with **Esc**.
 
 ## Language
 
@@ -52,6 +52,14 @@ This is for those who prefer the program to move everything on its own.
 ### If macOS blocks access to a folder
 
 This happens often with external drives. To fix it: open **System Settings → Privacy & Security → Files and Folders**, find Recer and enable the permission for **Removable Volumes** (if that option isn't listed, try granting it **Full Disk Access**). Another way out is to copy the folder yourself in the Finder and then use **Change folder…** to point to the copy.
+
+## Backup
+
+1. Under **Backup**, click **Choose backup folder…** and pick where to keep the copies. It stays set until you change it with **Change backup folder…**.
+2. Click **Back up now**. A new folder named with the date and time is created inside it, without asking where.
+3. To recover one, click **Restore from a backup…**, confirm and choose the folder of that copy. All current data of those records is replaced.
+
+If the backup folder is on an external drive, connect it before backing up.
 
 ## Automatic numbering
 

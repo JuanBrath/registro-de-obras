@@ -20,6 +20,7 @@ import { ObraDetail } from "./screens/ObraDetail.js";
 import { PersonalProfileForm } from "./screens/PersonalProfileForm.js";
 import { SeleccionesScreen } from "./screens/SeleccionesScreen.js";
 import { ArtistasScreen } from "./screens/ArtistasScreen.js";
+import { listen } from "@tauri-apps/api/event";
 import { SettingsModal } from "./screens/SettingsModal.js";
 import { VentasReport } from "./screens/VentasReport.js";
 import { GaleriaProfileForm } from "./screens/GaleriaProfileForm.js";
@@ -239,6 +240,15 @@ function AppShell() {
   const [bienvenidaVista, setBienvenidaVista] = useState(bienvenidaYaVista);
   useForceReflowOnResize();
   useAutoScrollToAlerts();
+
+  // "Configuración > Abrir configuración…" en el menú superior de la computadora (ver menu.rs).
+  useEffect(() => {
+    if (!isTauri()) return;
+    const unlisten = listen("open-settings", () => setShowSettings(true));
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, []);
 
   // El botón "?" de cada sección puede pedir abrir el manual (ver AyudaSeccion).
   useEffect(() => {

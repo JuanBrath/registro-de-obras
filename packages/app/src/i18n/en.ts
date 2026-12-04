@@ -298,8 +298,12 @@ export const en: Record<keyof typeof es, string> = {
   "settings.backupTitulo": "Backup",
   "settings.backupWorkspaceLabel": "Which record?",
   "settings.backupNota":
-    "Saves a full copy of this record (database, photos and certificates) into a new folder, with the date and time, inside wherever you choose. You can save it to an external drive or to a Dropbox/iCloud/Google Drive folder: unlike using that kind of folder for the record you're actively working in, a backup doesn't carry that risk. The record you're using now stays exactly as it was.",
-  "settings.backupBoton": "Back up now…",
+    "Saves a complete copy of these records (database, photos and certificates) in a new folder, named with the date and time, inside the backup folder you choose. That folder stays set until you change it. It can be on an external drive or in Dropbox/iCloud/Google Drive: unlike using such a folder for the records in use, a backup does not carry that risk. The records you are using stay as they are.",
+  "settings.backupBoton": "Back up now",
+  "settings.backupCarpetaActual": "Backup folder: {{carpeta}}",
+  "settings.backupSinCarpeta": "You haven't chosen the backup folder yet.",
+  "settings.backupElegirCarpeta": "Choose backup folder…",
+  "settings.backupCambiarCarpeta": "Change backup folder…",
   "settings.backupExito": "Backup saved to: {{destino}}",
   "settings.restaurarNota":
     "Replaces ALL the data in this record with the data from a backup you choose (one made with the button above, or moved there by hand). Everything loaded after that backup is lost.",

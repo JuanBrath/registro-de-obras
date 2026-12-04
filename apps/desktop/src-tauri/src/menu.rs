@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, PredefinedMenuItem, SubmenuBuilder};
+use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
 use tauri::{AppHandle, Manager, Runtime, State};
 
 pub const LANG_ES_ID: &str = "lang-es";
@@ -9,6 +9,8 @@ pub const LANG_EN_ID: &str = "lang-en";
 pub const EDICION_PERSONAL_ID: &str = "edicion-personal";
 pub const EDICION_GALERIA_ID: &str = "edicion-galeria";
 pub const EDICION_PERSONAL_GALERIA_ID: &str = "edicion-personal-galeria";
+
+pub const ABRIR_CONFIGURACION_ID: &str = "abrir-configuracion";
 
 pub const TEMA_CLARO_ID: &str = "tema-claro";
 pub const TEMA_OSCURO_ID: &str = "tema-oscuro";
@@ -115,6 +117,19 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>, lang: &str, _edicion: &str, te
         )?)
         .build()?;
 
+    // Segunda forma de abrir la ventana de Configuracion, ademas del engranaje. En macOS un titulo de la barra no
+    // puede ser un boton: tiene que desplegar al menos una opcion.
+    let config_menu = SubmenuBuilder::new(app, if es { "Configuración" } else { "Settings" })
+        .item(
+            &MenuItemBuilder::with_id(
+                ABRIR_CONFIGURACION_ID,
+                if es { "Abrir configuración…" } else { "Open Settings…" },
+            )
+            .accelerator("CmdOrCtrl+,")
+            .build(app)?,
+        )
+        .build()?;
+
     let lang_menu = SubmenuBuilder::new(app, if es { "Idioma" } else { "Language" })
         .item(
             &CheckMenuItemBuilder::with_id(LANG_ES_ID, "🇦🇷 Español")
@@ -179,7 +194,7 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>, lang: &str, _edicion: &str, te
         .build()?;
 
     MenuBuilder::new(app)
-        .items(&[&app_menu, &edit_menu, &lang_menu, &tema_menu, &window_menu])
+        .items(&[&app_menu, &edit_menu, &config_menu, &lang_menu, &tema_menu, &window_menu])
         .build()
 }
 

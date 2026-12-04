@@ -30,7 +30,7 @@ In that folder Recer saves the database with all your information, the photos of
 - **Don't choose a folder inside iCloud Drive, Dropbox, Google Drive or OneDrive.** Those services sync files in the background, and if they do it while Recer is writing, the database can be damaged and information lost. If you pick a folder of that kind, the program warns you and lets you pick another one.
 - Write down where the folder is: it's the most valuable thing you have in the program.
 
-> Tip: make a copy of that folder from time to time (for example, on an external drive). The program doesn't make backups on its own.
+> Tip: make a copy of that folder from time to time (for example, on an external drive). The program doesn't make backups on its own: make them from **Settings**.
 
 ## If the program can't find the folder
 

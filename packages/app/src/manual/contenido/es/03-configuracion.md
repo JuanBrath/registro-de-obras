@@ -4,7 +4,7 @@ Idioma, apariencia, tamaño de letra, miniaturas, numeradores y carpeta de datos
 
 ## Abrir la configuración
 
-Tocá el engranaje **⚙** de arriba a la derecha. Se abre la ventana **Configuración**. Se cierra con su **✕** o con **Esc**.
+Tocá el engranaje **⚙** de arriba a la derecha, o elegí **Configuración → Abrir configuración…** en el menú superior de la computadora. Se abre la ventana **Configuración**. Se cierra con su **✕** o con **Esc**.
 
 ## Idioma
 
@@ -52,6 +52,14 @@ Es para quien prefiere que el programa mueva todo por su cuenta.
 ### Si macOS bloquea el acceso a una carpeta
 
 Pasa seguido con discos externos. Para solucionarlo: abrí **Ajustes del Sistema → Privacidad y Seguridad → Archivos y Carpetas**, buscá Recer y activá el permiso para **Volúmenes extraíbles** (si esa opción no aparece, probá dándole **Acceso total al disco**). Otra salida es copiar la carpeta vos mismo desde el Finder y después usar **Cambiar carpeta…** para apuntar a la copia.
+
+## Copia de seguridad
+
+1. En **Copia de seguridad**, tocá **Elegir carpeta de copias…** y elegí dónde guardarlas. Queda fija hasta que la cambies con **Cambiar carpeta de copias…**.
+2. Tocá **Hacer copia de seguridad ahora**. Se crea adentro una carpeta nueva, con la fecha y la hora, sin preguntar dónde.
+3. Para recuperar una, tocá **Restaurar desde una copia de seguridad…**, confirmá y elegí la carpeta de esa copia. Se reemplazan todos los datos actuales de ese registro.
+
+Si la carpeta de copias está en un disco externo, tenés que conectarlo antes de hacer la copia.
 
 ## Numeradores automáticos
 

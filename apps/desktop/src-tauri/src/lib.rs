@@ -80,6 +80,9 @@ pub fn run() {
           menu::EDICION_PERSONAL_GALERIA_ID => {
             let _ = app_handle.emit("set-edicion", "personal_galeria");
           }
+          menu::ABRIR_CONFIGURACION_ID => {
+            let _ = app_handle.emit("open-settings", ());
+          }
           menu::TEMA_CLARO_ID => {
             let _ = app_handle.emit("set-tema", "claro");
           }

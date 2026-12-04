@@ -62,7 +62,7 @@ Ese dato viene de tu registro. Podés corregirlo con **Corregir datos del regist
 
 ## ¿Dónde están mis datos y cómo hago una copia de seguridad?
 
-Están en la carpeta de datos que elegiste la primera vez. Para hacer una copia de seguridad, copiá esa carpeta completa a otro lugar (por ejemplo, un disco externo). Ver [Configuración](cap:configuracion) para saber cómo cambiarla o moverla.
+Están en la carpeta de datos que elegiste la primera vez. Para hacer una copia de seguridad, usá **Hacer copia de seguridad ahora** en la configuración. Ver [Configuración](cap:configuracion) para saber cómo cambiarla o moverla.
 
 ## ¿Puedo sincronizar mis datos con iCloud, Dropbox o Google Drive?
 
