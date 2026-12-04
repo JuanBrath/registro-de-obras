@@ -6,6 +6,7 @@ import { readImageMetadata, type ArchivoMetadata } from "../utils/readImageMetad
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
+import { useArchivoOriginal } from "../utils/useArchivoOriginal.js";
 
 // Formatos que readImageMetadata sabe interpretar. Se chequea la extension
 // ANTES de leer el archivo para no cargar en memoria (via IPC) archivos
@@ -63,6 +64,9 @@ export function FilePathField({
   const { t } = useLanguage();
   const [error, setError] = useState<string | null>(null);
   useEscapeToDismiss(error, setError);
+  const problema = useArchivoOriginal(value || null, true);
+  const [verProblema, setVerProblema] = useState(false);
+  useEscapeToDismiss(verProblema && problema !== null, () => setVerProblema(false));
 
   if (!isTauri()) {
     // No hay navegación de archivos del sistema fuera de desktop (sandbox de mobile).
@@ -116,7 +120,25 @@ export function FilePathField({
 
   return (
     <div className="file-path-field">
-      <input type="text" value={value} readOnly placeholder={t("filePathField.ningunoSeleccionado")} />
+      <input
+        type="text"
+        className={problema ? "con-advertencia" : undefined}
+        value={value}
+        readOnly
+        placeholder={t("filePathField.ningunoSeleccionado")}
+      />
+      {problema && (
+        <button
+          type="button"
+          className="boton-advertencia"
+          onClick={() => setVerProblema((v) => !v)}
+          aria-expanded={verProblema}
+          aria-label={t("filePathField.verAdvertencia")}
+          title={t("filePathField.verAdvertencia")}
+        >
+          ⚠️
+        </button>
+      )}
       <button type="button" onClick={handlePick}>
         {t("filePathField.elegirArchivo")}
       </button>
@@ -146,6 +168,12 @@ export function FilePathField({
         >
           LrC
         </button>
+      )}
+      {problema && verProblema && (
+        // El preventDefault evita que, al estar dentro de la etiqueta del campo, un clic en el texto active otro control.
+        <span className="warning file-path-field-error" role="alert" onClick={(e) => e.preventDefault()}>
+          ⚠️ {problema}
+        </span>
       )}
       {error && (
         <p className="error file-path-field-error" role="alert">

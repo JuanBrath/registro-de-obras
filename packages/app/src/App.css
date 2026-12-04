@@ -4211,23 +4211,23 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
    amarillo (.warning) = advertencia, se puede seguir usando el programa;
    rojo (.error) = hay que resolverlo para continuar. */
 :root {
-  --aviso-texto: #6d4c00;
-  --aviso-fondo: #fff8e1;
-  --aviso-borde: #f2a900;
+  --aviso-texto: #5c5136;
+  --aviso-fondo: #f7f3e8;
+  --aviso-borde: #bfa66a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --aviso-texto: #ffe082;
-    --aviso-fondo: rgba(242, 169, 0, 0.16);
-    --aviso-borde: #fbc02d;
+    --aviso-texto: #d3c59c;
+    --aviso-fondo: rgba(176, 152, 92, 0.12);
+    --aviso-borde: #8d7c4f;
   }
 }
 
 :root[data-theme="dark"] {
-  --aviso-texto: #ffe082;
-  --aviso-fondo: rgba(242, 169, 0, 0.16);
-  --aviso-borde: #fbc02d;
+  --aviso-texto: #d3c59c;
+  --aviso-fondo: rgba(176, 152, 92, 0.12);
+  --aviso-borde: #8d7c4f;
 }
 
 .warning {
@@ -4243,4 +4243,33 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 
 .warning button {
   margin-left: 0.75rem;
+}
+
+/* Campo "ubicación del archivo original" mientras haya algo que resolver. */
+.file-path-field input.con-advertencia {
+  border: 2px solid var(--aviso-borde);
+  background: var(--aviso-fondo);
+}
+
+.campo-original-pendiente {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--aviso-borde);
+  border-radius: 8px;
+  background: var(--aviso-fondo);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.boton-advertencia {
+  flex: none;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--aviso-borde);
+  border-radius: 6px;
+  background: var(--aviso-fondo);
+  cursor: pointer;
 }

@@ -787,6 +787,7 @@ export const en: Record<keyof typeof es, string> = {
   "tagPicker.quitarEtiqueta": "Remove tag {{tag}}",
 
   // FilePathField
+  "filePathField.verAdvertencia": "Show warning",
   "filePathField.elegirArchivo": "Choose file…",
   "filePathField.ningunoSeleccionado": "No file selected",
   "filePathField.mostrarEnExplorador": "Show in file browser",

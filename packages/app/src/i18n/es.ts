@@ -786,6 +786,7 @@ export const es = {
   "tagPicker.quitarEtiqueta": "Quitar etiqueta {{tag}}",
 
   // FilePathField
+  "filePathField.verAdvertencia": "Ver advertencia",
   "filePathField.elegirArchivo": "Elegir archivo…",
   "filePathField.ningunoSeleccionado": "Ningún archivo seleccionado",
   "filePathField.mostrarEnExplorador": "Mostrar en el explorador de archivos",

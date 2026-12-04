@@ -24,7 +24,9 @@ When you open the sheet, the program checks the **original file location**. If t
 - **Not set**: shown for digital photographs and synthographs that don't have it yet.
 - **File not found**: it was moved or renamed, or the drive where it lives isn't connected.
 
-You can keep using the sheet: close the warning with **Esc** or the **✕**. After choosing the file you stay in the same place. To solve it, click **Choose file…** in the warning itself (or connect the drive). This check happens in Recer Studio.
+You can keep using the sheet: close the warning with **Esc** or the **✕**. After choosing the file you stay in the same place.
+
+Until it is solved, the **Original file location** field stays marked in yellow (on the sheet and while editing the artwork). Click the ⚠️ symbol to see the message again. To solve it, click **Choose file…** in the warning itself (or connect the drive). This check happens in Recer Studio.
 
 ## The right-click menu on the image
 

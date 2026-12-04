@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { isTauri } from "../adapters/detectPlatform.js";
+import { useArchivoOriginal } from "../utils/useArchivoOriginal.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
@@ -27,33 +26,12 @@ export function AvisoArchivoOriginal({
 }) {
   const { context } = useWorkspace();
   const { t } = useLanguage();
-  const [noEncontrado, setNoEncontrado] = useState(false);
+  const problema = useArchivoOriginal(ruta, requerido);
   const [error, setError] = useState<string | null>(null);
   const [cerrado, setCerrado] = useState(false);
   useEscapeToDismiss(error, setError);
 
-  useEffect(() => {
-    let vigente = true;
-    setNoEncontrado(false);
-    if (!ruta || !isTauri()) return;
-    async function comprobar() {
-      try {
-        const existe = await invoke<boolean>("fs_existe_absoluta", { path: ruta });
-        if (vigente) setNoEncontrado(!existe);
-      } catch {
-        // Si no se pudo comprobar, no se avisa nada: mejor callar que dar una falsa alarma.
-      }
-    }
-    void comprobar();
-    window.addEventListener("focus", comprobar);
-    return () => {
-      vigente = false;
-      window.removeEventListener("focus", comprobar);
-    };
-  }, [ruta]);
-
-  const sinCargar = !ruta && requerido;
-  const visible = isTauri() && !cerrado && (sinCargar || noEncontrado);
+  const visible = problema !== null && !cerrado;
   const cerrableConEsc = visible && !error;
   useEffect(() => {
     if (!cerrableConEsc) return;
@@ -65,7 +43,27 @@ export function AvisoArchivoOriginal({
     window.addEventListener("keydown", alPulsar, true);
     return () => window.removeEventListener("keydown", alPulsar, true);
   }, [cerrableConEsc]);
-  if (!visible) return null;
+  if (problema === null) return null;
+
+  // Cerrada la advertencia, el campo queda marcado hasta que se resuelva; el símbolo vuelve a mostrar el mensaje.
+  if (cerrado) {
+    return (
+      <div className="campo-original-pendiente">
+        <span>
+          <strong>{t("obraForm.ubicacionArchivoLabel")}:</strong> {ruta ?? t("filePathField.ningunoSeleccionado")}
+        </span>
+        <button
+          type="button"
+          className="boton-advertencia"
+          onClick={() => setCerrado(false)}
+          aria-label={t("filePathField.verAdvertencia")}
+          title={t("filePathField.verAdvertencia")}
+        >
+          ⚠️
+        </button>
+      </div>
+    );
+  }
 
   async function elegir() {
     if (!context) return;
@@ -87,7 +85,7 @@ export function AvisoArchivoOriginal({
   return (
     <>
       <div className="warning" role="alert">
-        ⚠️ {sinCargar ? t("obraDetail.avisoOriginalSinCargar") : t("obraDetail.avisoOriginalNoEncontrado", { ruta: ruta ?? "" })}
+        ⚠️ {problema}
         <button type="button" onClick={elegir}>
           {t("filePathField.elegirArchivo")}
         </button>
