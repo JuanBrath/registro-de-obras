@@ -200,26 +200,27 @@ export function FotografiaFields({
           </label>
         ))}
 
-      <label>
-        {value.subtipoFotografia === "Sintografia" ? t("field.fechaCreacion") : t("fields.fotografia.fechaCaptura")}{" "}
-        <BotonCalendario valorIso={value.fechaCaptura} onChangeIso={(iso) => onChange({ ...value, fechaCaptura: iso })} />
-        <CampoFecha
-          valorIso={value.fechaCaptura}
-          onChangeIso={(iso) => onChange({ ...value, fechaCaptura: iso })}
-        />
-      </label>
-
-      <label>
-        {t("fields.fotografia.anioEdicion")}
-        <input
-          type="text"
-          inputMode="numeric"
-          placeholder="AAAA"
-          maxLength={4}
-          value={value.anioEdicion}
-          onChange={(e) => onChange({ ...value, anioEdicion: e.target.value.replace(/\D/g, "").slice(0, 4) })}
-        />
-      </label>
+      <div className="venta-form-row-2 fila-alineada-abajo">
+        <label>
+          {value.subtipoFotografia === "Sintografia" ? t("field.fechaCreacion") : t("fields.fotografia.fechaCaptura")}{" "}
+          <BotonCalendario valorIso={value.fechaCaptura} onChangeIso={(iso) => onChange({ ...value, fechaCaptura: iso })} />
+          <CampoFecha
+            valorIso={value.fechaCaptura}
+            onChangeIso={(iso) => onChange({ ...value, fechaCaptura: iso })}
+          />
+        </label>
+        <label>
+          {t("fields.fotografia.anioEdicion")}
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="AAAA"
+            maxLength={4}
+            value={value.anioEdicion}
+            onChange={(e) => onChange({ ...value, anioEdicion: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+          />
+        </label>
+      </div>
 
       {value.subtipoFotografia !== "Sintografia" && (
         <fieldset>

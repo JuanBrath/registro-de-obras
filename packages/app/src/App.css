@@ -1741,6 +1741,11 @@ input[type="date"] {
   min-width: 0;
 }
 
+/* Para filas donde un nombre lleva un ícono (más alto que el texto solo): así los dos campos quedan a la misma altura. */
+.venta-form-row-2.fila-alineada-abajo {
+  align-items: flex-end;
+}
+
 .artista-selector-row {
   display: flex;
   align-items: center;
