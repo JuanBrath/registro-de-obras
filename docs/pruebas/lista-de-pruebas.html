@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recer Studio: lista de pruebas</title>
+<style>
+  :root { color-scheme: light dark; --linea: #6b7fa3; }
+  body { font: 16px/1.5 -apple-system, sans-serif; max-width: 820px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { margin-bottom: 0; }
+  h2 { margin-top: 2.2em; border-bottom: 1px solid var(--linea); padding-bottom: 4px; }
+  .aviso { border: 2px solid var(--linea); border-radius: 8px; padding: 4px 16px; }
+  .prueba { border-bottom: 1px solid rgba(128,128,128,.3); padding: 10px 0; }
+  .hacer { font-weight: 600; }
+  .esperado { opacity: .75; }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  select, input, button, textarea { font: inherit; }
+  input[type=text] { flex: 1 1 260px; }
+  .prueba[data-estado=ok] { background: rgba(46,125,50,.14); }
+  .prueba[data-estado=mal] { background: rgba(198,40,40,.16); }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: Canvas; border-top: 1px solid var(--linea); padding: 10px 16px; display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  textarea { width: 100%; height: 220px; display: none; margin-top: 16px; box-sizing: border-box; }
+  @media print { .barra { display: none; } }
+</style>
+</head>
+<body>
+<h1>Recer Studio: lista de pruebas</h1>
+<p>Marcá cada prueba como <b>Anda</b> o <b>Falla</b>. Si falla, anotá qué viste. Lo que marques queda guardado en este navegador.</p>
+
+<div class="aviso">
+<p><b>Antes de empezar, para no tocar tus datos reales:</b></p>
+<ol>
+  <li>Hacé una copia de seguridad: engranaje ⚙ → <b>Copia de seguridad</b> → <b>Hacer copia de seguridad ahora…</b></li>
+  <li>Anotá dónde está hoy tu carpeta de datos.</li>
+  <li>Creá una carpeta vacía llamada <b>Recer pruebas</b> (fuera de iCloud, Dropbox o Google Drive) y elegila con ⚙ → <b>Cambiar carpeta…</b></li>
+  <li>Usá <b>copias</b> de fotos, nunca los originales: la calificación con estrellas se escribe en el archivo.</li>
+  <li>Al terminar, volvé a tu carpeta real con <b>Cambiar carpeta…</b></li>
+</ol>
+</div>
+
+<div id="lista"></div>
+<textarea id="salida" readonly></textarea>
+<div class="barra"><span id="cuenta"></span><button id="copiar">Copiar las fallas</button></div>
+
+<script>
+const grupos = [
+["1. Primer arranque", [
+ ["Entrar a Recer Studio con la carpeta vacía y completar Mis datos, con logo y firma", "No deja seguir sin guardar los datos; después llega a la pantalla de inicio"],
+ ["Mirar el recorrido inicial (o tocar Ver recorrido inicial)", "Primero la bienvenida, después ¿Por qué Recer?, y luego señala los botones"],
+ ["En Configuración, cambiar Idioma, Apariencia y Tamaño de letra", "Todo se lee bien en las dos apariencias y con letra Grande"],
+ ["Cerrar el programa y volver a abrirlo", "Recuerda los datos y las preferencias"]]],
+["2. Cargar obras", [
+ ["Nueva obra: foto JPG, fotografía digital, obra seriada de 5 con 1 prueba de autor", "Crea las copias 1/5 a 5/5 y la PA"],
+ ["Cargar una obra única y otra Sin serie", "Cada una muestra sus copias correctamente"],
+ ["Cargar una obra que no sea fotografía (por ejemplo, Pintura)", "Aparecen los campos de esa categoría"],
+ ["Cargar una imagen PSD o TIFF", "Genera la imagen y avisa las medidas"],
+ ["Elegir Ubicación del archivo original en una foto digital", "Completa fecha, datos de cámara y etiquetas"],
+ ["Intentar guardar sin título o sin categoría", "Avisa qué falta, sin perder lo escrito"],
+ ["Editar una obra y cambiar la imagen", "Se actualiza la ficha y la miniatura"]]],
+["3. Obras: buscar y ver", [
+ ["Buscar por título y combinar filtros y etiquetas", "Muestra lo correcto y se pueden quitar los filtros"],
+ ["Alternar Columnas, Tarjetas e Imágenes y cambiar el tamaño", "Las fotos se ven nítidas y nada se sale de la pantalla"],
+ ["Pantalla completa, y salir con Salir y con Esc", "Quedan solo las obras y vuelve como estaba"],
+ ["Calificar con estrellas", "Queda guardada"],
+ ["Activar Accesos en las fotos y tocar Ps en una obra con archivo", "Abre el archivo en Photoshop"],
+ ["Tocar Ps en una obra sin archivo cargado", "Pide elegir el archivo; la segunda vez abre directo"],
+ ["Abrir la ficha de una obra sin archivo y de otra con archivo", "Ps aparece en las dos; LrC solo donde corresponde"]]],
+["4. Selecciones y dossier", [
+ ["Crear una selección tildando obras antes de Guardar", "Se abre con esas obras"],
+ ["Pantalla completa mientras se eligen obras; probar también ⤢", "Pantalla completa oculta los menús; ⤢ amplía una foto"],
+ ["Crear una selección vacía y usar Agregar obras", "Se ve bien el aviso; solo ofrece las que faltan"],
+ ["Ordenar y quitar en Columnas, Tarjetas e Imágenes (arrastrar y flechas)", "El orden se mantiene al salir y volver a entrar"],
+ ["Crear un grupo de selecciones, agregar y quitar", "Las selecciones no se borran"],
+ ["Generar un dossier cambiando colores, tipografía y datos", "El PDF respeta lo elegido y el orden"],
+ ["Exportar fotos y generar informes de la selección", "Los archivos se abren bien"]]],
+["5. Clientes, ventas y certificados", [
+ ["Crear, buscar y editar un cliente", "Se guarda todo"],
+ ["Intentar vender una copia sin fecha de impresión ni soporte", "Avisa qué falta"],
+ ["Reservar una copia con seña y después Confirmar venta", "Cambia de Reservada a Vendida"],
+ ["Vender escribiendo un comprador nuevo", "El cliente se crea solo"],
+ ["Registrar una donación y anular una venta", "Los estados de las copias quedan correctos"],
+ ["Generar presupuesto, comprobante, remito y contrato", "Datos, logo y firma correctos"],
+ ["Generar un certificado en español y en inglés, y guardar el PDF", "No se corta ningún texto; número y copia correctos"],
+ ["Ventas: buscar por fechas, Generar PDF y Generar planilla", "Los totales coinciden con lo vendido"],
+ ["Intentar eliminar una obra o un cliente con ventas", "No lo permite y explica por qué"]]],
+["6. Lightroom (si lo usás)", [
+ ["Instalar o actualizar el complemento y reiniciar Lightroom", "Aparece el menú"],
+ ["Cargar obra en Recer Studio desde Lightroom", "Abre Nueva obra con imagen y datos"],
+ ["Tocar LrC desde la ficha", "Lightroom selecciona esa misma foto"]]],
+["7. Copia de seguridad y restauración (muy importante)", [
+ ["Con la carpeta de pruebas, Hacer copia de seguridad ahora…", "Crea una carpeta con fecha que contiene registro.db y las obras"],
+ ["Borrar una obra de prueba y usar Restaurar desde una copia de seguridad…", "La obra vuelve, con imágenes, ventas y certificados"],
+ ["Cerrar, abrir el programa y revisar después de restaurar", "Todo sigue funcionando y se puede cargar una obra nueva"],
+ ["Probar Mover carpeta automáticamente… y dejar la anterior", "Los datos aparecen completos en la carpeta nueva"]]],
+["8. Instalación (con el instalador nuevo, en otra Mac)", [
+ ["Instalar siguiendo la guía en una Mac que nunca tuvo Recer", "Se puede instalar sin ayuda"],
+ ["Activar la licencia desde un archivo", "Se activa y muestra solo lo que corresponde a la edición"],
+ ["Usar el programa sin internet", "Funciona igual"],
+ ["Revisar el Manual del usuario, el buscador y Generar PDF", "Se entiende y coincide con las pantallas"]]]
+];
+const CLAVE = "recer-pruebas";
+let datos = {};
+try { datos = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) {}
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} contar(); };
+const todas = [];
+const lista = document.getElementById("lista");
+grupos.forEach(([titulo, pruebas]) => {
+  lista.insertAdjacentHTML("beforeend", "<h2>" + titulo + "</h2>");
+  pruebas.forEach(([hacer, esperado], i) => {
+    const id = titulo[0] + "." + (i + 1);
+    todas.push({ id, hacer });
+    const d = datos[id] || (datos[id] = { estado: "", nota: "" });
+    const div = document.createElement("div");
+    div.className = "prueba"; div.dataset.estado = d.estado;
+    div.innerHTML = '<div class="hacer">' + id + "  " + hacer + '</div><div class="esperado">Tiene que pasar: ' + esperado +
+      '</div><div class="fila"><select aria-label="Resultado"><option value="">Sin probar</option><option value="ok">Anda</option><option value="mal">Falla</option></select><input type="text" placeholder="Qué viste" aria-label="Observaciones"></div>';
+    const s = div.querySelector("select"), n = div.querySelector("input");
+    s.value = d.estado; n.value = d.nota;
+    s.onchange = () => { d.estado = div.dataset.estado = s.value; guardar(); };
+    n.oninput = () => { d.nota = n.value; guardar(); };
+    lista.appendChild(div);
+  });
+});
+function contar() {
+  const v = todas.map(t => datos[t.id].estado);
+  document.getElementById("cuenta").textContent = v.filter(Boolean).length + " de " + todas.length + " probadas · " + v.filter(x => x === "mal").length + " fallas";
+}
+document.getElementById("copiar").onclick = () => {
+  const fallas = todas.filter(t => datos[t.id].estado === "mal" || datos[t.id].nota)
+    .map(t => t.id + " " + t.hacer + " | " + (datos[t.id].estado === "mal" ? "FALLA" : "nota") + ": " + datos[t.id].nota);
+  const a = document.getElementById("salida");
+  a.value = fallas.join("\n") || "No hay fallas ni notas.";
+  a.style.display = "block"; a.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  a.scrollIntoView();
+};
+contar();
+</script>
+</body>
+</html>
