@@ -878,7 +878,7 @@ export function ObraForm({
           )}
 
           {esSeriada !== null && excedePruebaAutor && (
-            <p className="error" role="alert">
+            <p className="warning" role="alert">
               ⚠️ {t("obraForm.advertenciaPruebaAutor")}
             </p>
           )}

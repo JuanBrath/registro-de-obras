@@ -1074,6 +1074,9 @@ export const en: Record<keyof typeof es, string> = {
   "obraDetail.imagenRehecha": "Done: the image and the thumbnail were rebuilt from the original file.",
   "obraDetail.errorRehacerSinArchivo": "Couldn't rebuild: the work has no image file registered or it isn't on this computer.",
   "obraDetail.errorRehacer": "Couldn't rebuild the image from the original file.",
+  "obraDetail.avisoOriginalSinCargar": "This artwork has no original file location yet.",
+  "obraDetail.avisoOriginalNoEncontrado":
+    "The original file can't be found at {{ruta}}. It may have been moved or renamed, or the drive may not be connected.",
   "obraDetail.elegirOriginalPhotoshop": "Choose the original file for “{{titulo}}”",
   "obraDetail.abrirEnPhotoshop": "Open in Photoshop",
   "obraDetail.errorAbrirPhotoshopSinArchivo":

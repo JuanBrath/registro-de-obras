@@ -1073,6 +1073,9 @@ export const es = {
   "obraDetail.imagenRehecha": "Listo: se rehicieron la imagen y la miniatura a partir del archivo original.",
   "obraDetail.errorRehacerSinArchivo": "No se pudo rehacer: la obra no tiene un archivo de imagen registrado o no se encuentra en este equipo.",
   "obraDetail.errorRehacer": "No se pudo rehacer la imagen a partir del archivo original.",
+  "obraDetail.avisoOriginalSinCargar": "Esta obra todavía no tiene cargada la ubicación de su archivo original.",
+  "obraDetail.avisoOriginalNoEncontrado":
+    "No se encuentra el archivo original en {{ruta}}. Puede que se haya movido o cambiado de nombre, o que el disco no esté conectado.",
   "obraDetail.elegirOriginalPhotoshop": "Elegí el archivo original de «{{titulo}}»",
   "obraDetail.abrirEnPhotoshop": "Abrir en Photoshop",
   "obraDetail.errorAbrirPhotoshopSinArchivo":

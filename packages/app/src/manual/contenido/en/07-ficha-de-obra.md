@@ -17,6 +17,15 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 
 Below the details there are four buttons: **Edit artwork**, **Generate report**, **Add to selection…** (to add the artwork to a selection; see [Selections and dossier](cap:selecciones-y-dossier)) and **Delete artwork**. Next to them is the **Ps** button (**Open in Photoshop**) and, if there's an original file loaded and it's your own digital photo, the **LrC** button (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)).
 
+## Warning about the original file
+
+When you open the sheet, the program checks the **original file location**. If there is a problem, it shows a yellow warning:
+
+- **Not set**: shown for digital photographs and synthographs that don't have it yet.
+- **File not found**: it was moved or renamed, or the drive where it lives isn't connected.
+
+You can keep using the sheet. To solve it, click **Choose file…** in the warning itself (or connect the drive). This check happens in Recer Studio.
+
 ## The right-click menu on the image
 
 Right-clicking the image (the thumbnail or the large view) opens a menu with four options.

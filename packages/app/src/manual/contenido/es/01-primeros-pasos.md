@@ -43,6 +43,12 @@ Puede pasar si guardaste los datos en un disco externo y no está conectado, o s
 
 Se hace desde la configuración. Ver [Configuración](cap:configuracion).
 
+## Los colores de los mensajes
+
+- **Verde**: la acción salió bien.
+- **Amarillo**: es una advertencia o una confirmación. Conviene leerla, pero podés seguir usando el programa.
+- **Rojo**: algo falló o falta, y hay que resolverlo para poder continuar con esa acción.
+
 ## Cerrar el registro y volver a la presentación
 
 Tocando el logo **Recer** de arriba a la izquierda volvés a la pantalla de presentación. Tus datos siguen guardados; para seguir trabajando tocás de nuevo **Recer Studio**.

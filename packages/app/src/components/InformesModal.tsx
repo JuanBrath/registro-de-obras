@@ -42,6 +42,7 @@ export function InformesModal({
   generando,
   disabled,
   mensaje,
+  error,
   onClose,
 }: {
   titulo: string;
@@ -70,6 +71,7 @@ export function InformesModal({
   disabled?: boolean;
   /** Confirmacion tras generar un informe: se muestra dentro de la ventana sin cerrarla, para poder generar otro sin volver a abrir el menu. */
   mensaje?: string | null;
+  error?: string | null;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
@@ -235,6 +237,12 @@ export function InformesModal({
           </label>
         </div>
       </fieldset>
+
+      {error && (
+        <p className="error" role="alert">
+          ⚠️ {error}
+        </p>
+      )}
 
       {mensaje && (
         <p className="success" role="status">

@@ -52,6 +52,7 @@ export function InformeListadoObrasModal({ obras, onClose }: { obras: InformeObr
   const [firmaBytesDisponibles, setFirmaBytesDisponibles] = useState<Uint8Array | null>(null);
   const [generando, setGenerando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!context) return;
@@ -83,6 +84,7 @@ export function InformeListadoObrasModal({ obras, onClose }: { obras: InformeObr
     const conImagen = informeSeleccionId === "resumido_con_imagen";
     setGenerando(true);
     setMensaje(null);
+    setError(null);
     try {
       const tr = (key: TranslationKey, vars?: Record<string, string | number>) => tInforme(informeIdioma, key, vars);
       const primeraSerieLibre = await cargarPrimeraSerieLibre(obras.map((o) => o.id));
@@ -140,7 +142,7 @@ export function InformeListadoObrasModal({ obras, onClose }: { obras: InformeObr
       const guardado = await savePdfWithDialog(bytes, `listado_obras${sufijo}.pdf`);
       if (guardado) setMensaje(t("informesObras.informeGenerado"));
     } catch (err) {
-      setMensaje(`⚠️ ${err instanceof Error ? err.message : String(err)}`);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setGenerando(false);
     }
@@ -169,6 +171,7 @@ export function InformeListadoObrasModal({ obras, onClose }: { obras: InformeObr
       onGenerar={generar}
       generando={generando}
       mensaje={mensaje}
+      error={error}
       onClose={onClose}
     />
   );

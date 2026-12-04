@@ -291,7 +291,7 @@ export function ImageFileField({
       )}
       {avisoConversion && !error && !avisoPsd && <p className="field-note image-file-field-error">{avisoConversion}</p>}
       {avisoPsd && !error && (
-        <p className="error image-file-field-error" role="alert">
+        <p className="warning image-file-field-error" role="alert">
           ⚠️ {t("imageFileField.avisoPsd")}
         </p>
       )}

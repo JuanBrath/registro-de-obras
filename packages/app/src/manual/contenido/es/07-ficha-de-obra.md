@@ -17,6 +17,15 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 
 Debajo de los datos hay cuatro botones: **Editar obra**, **Generar informe**, **Agregar a selección…** (para sumar la obra a una selección; ver [Selecciones y dossier](cap:selecciones-y-dossier)) y **Eliminar obra**. Al lado está el botón **Ps** (**Abrir en Photoshop**) y, si hay un archivo original cargado y es una foto digital propia, el botón **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)).
 
+## Aviso sobre el archivo original
+
+Al abrir la ficha, el programa comprueba la **ubicación del archivo original**. Si hay un problema, muestra un aviso amarillo:
+
+- **No está cargada**: aparece en las fotografías digitales y sintografías que todavía no la tienen.
+- **No se encuentra el archivo**: se movió, cambió de nombre o el disco donde está no está conectado.
+
+Podés seguir usando la ficha. Para resolverlo, tocá **Elegir archivo…** en el mismo aviso (o conectá el disco). Esta comprobación se hace en Recer Studio.
+
 ## El menú del click derecho sobre la imagen
 
 Con click derecho sobre la imagen (la miniatura o la vista en grande) aparece un menú con cuatro opciones.

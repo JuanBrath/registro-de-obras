@@ -125,7 +125,7 @@ export function ExportarSeleccionModal({
           <div role="status">
             <p className="success">✅ {t("exportarSeleccion.listo", { cantidad: resultado.exportadas, carpeta: resultado.carpeta })}</p>
             {resultado.sinArchivo.length > 0 && (
-              <p className="dossier-nota">
+              <p className="warning">
                 {t("exportarSeleccion.sinArchivo", { obras: resultado.sinArchivo.join(", ") })}
               </p>
             )}

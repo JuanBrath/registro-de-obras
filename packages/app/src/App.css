@@ -1761,7 +1761,7 @@ input[type="date"] {
 .confirm-box {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #c62828;
+  border: 1px solid var(--aviso-borde);
   border-radius: 8px;
   background: var(--bg-panel);
   display: flex;
@@ -2421,10 +2421,11 @@ input[type="date"] {
 .certificado-aviso {
   margin: 0.75rem 0;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--recer-gold);
+  border: 1px solid var(--aviso-borde);
   border-left-width: 4px;
   border-radius: 6px;
-  background: var(--bg-panel);
+  color: var(--aviso-texto);
+  background: var(--aviso-fondo);
 }
 
 .certificado-aviso p {
@@ -3145,7 +3146,7 @@ button:not(:disabled):hover {
 }
 
 .selecciones-confirmar-eliminar .selecciones-aviso-dossiers {
-  color: #c62828;
+  color: var(--aviso-texto);
 }
 
 /* Panel del modo Seleccionar: más aire respecto de los botones de arriba y los filtros de abajo. */
@@ -4203,4 +4204,43 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   border: 1px dashed var(--azul-marino-borde);
   border-radius: 8px;
   text-align: center;
+}
+
+/* Colores de los mensajes:
+   verde (.success) = la operación salió bien;
+   amarillo (.warning) = advertencia, se puede seguir usando el programa;
+   rojo (.error) = hay que resolverlo para continuar. */
+:root {
+  --aviso-texto: #6d4c00;
+  --aviso-fondo: #fff8e1;
+  --aviso-borde: #f2a900;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --aviso-texto: #ffe082;
+    --aviso-fondo: rgba(242, 169, 0, 0.16);
+    --aviso-borde: #fbc02d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --aviso-texto: #ffe082;
+  --aviso-fondo: rgba(242, 169, 0, 0.16);
+  --aviso-borde: #fbc02d;
+}
+
+.warning {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 1rem;
+  color: var(--aviso-texto);
+  background: var(--aviso-fondo);
+  border: 1px solid var(--aviso-borde);
+  overflow-wrap: anywhere;
+}
+
+.warning button {
+  margin-left: 0.75rem;
 }

@@ -40,6 +40,7 @@ import { bytesToObjectUrl } from "../utils/imageObjectUrl.js";
 import { VentaForm, type VentaExistente } from "../components/VentaForm.js";
 import { Modal } from "../components/Modal.js";
 import { TagPicker } from "../components/TagPicker.js";
+import { AvisoArchivoOriginal } from "../components/AvisoArchivoOriginal.js";
 import { ArtistaSelector } from "../components/ArtistaSelector.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
@@ -2563,6 +2564,16 @@ export function ObraDetail({
         </p>
       )}
 
+      {obra && !editingObra && !loading && esRegistroPersonal && (
+        <AvisoArchivoOriginal
+          obraId={obra.id}
+          titulo={obra.titulo}
+          ruta={obra.ubicacion_fisica_actual}
+          requerido={ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia"}
+          onElegido={reload}
+        />
+      )}
+
       {obra && !editingObra && (
         <div className="obra-detail-header">
           {thumbnailUrl && (
@@ -3864,7 +3875,7 @@ function ObraEditForm({
                 </label>
               )}
               {excedePruebaAutor && (
-                <p className="error" role="alert">
+                <p className="warning" role="alert">
                   ⚠️ {t("obraForm.advertenciaPruebaAutor")}
                 </p>
               )}
@@ -4054,7 +4065,7 @@ function ObraEditForm({
                 </label>
               )}
               {excedePruebaAutor && (
-                <p className="error" role="alert">
+                <p className="warning" role="alert">
                   ⚠️ {t("obraForm.advertenciaPruebaAutor")}
                 </p>
               )}
@@ -4144,7 +4155,7 @@ function ObraEditForm({
 
       {confirmandoSalir ? (
         <>
-          <p className="error" role="alert">
+          <p className="warning" role="alert">
             ⚠️ {t("obraDetail.confirmarSalirPregunta")}
           </p>
           <div className="obra-form-saved-actions">
