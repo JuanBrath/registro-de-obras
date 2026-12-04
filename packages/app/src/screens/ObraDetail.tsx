@@ -820,9 +820,12 @@ export function ObraDetail({
   const [menuImagenPos, setMenuImagenPos] = useState<{ x: number; y: number } | null>(null);
   const [exportarImagenAbierto, setExportarImagenAbierto] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  useEscapeToDismiss(confirmingDelete, () => setConfirmingDelete(false));
   // Obra sin serie: copia nueva en blanco que quedo de mas porque otra copia volvio a estar ofrecible.
   const [copiaAEliminar, setCopiaAEliminar] = useState<{ id: number; numero: string } | null>(null);
+  useEscapeToDismiss(copiaAEliminar, setCopiaAEliminar);
   const [copiaSobrante, setCopiaSobrante] = useState<{ id: number; numero: string; restaurada: string } | null>(null);
+  useEscapeToDismiss(copiaSobrante, setCopiaSobrante);
   const [deleting, setDeleting] = useState(false);
   const [anulandoVenta, setAnulandoVenta] = useState(false);
   const [generandoFichaPdf, setGenerandoFichaPdf] = useState(false);
@@ -1046,7 +1049,7 @@ export function ObraDetail({
     setError(null);
     try {
       const abierta = await abrirObraEnPhotoshop(context.db, obra, t("obraDetail.elegirOriginalPhotoshop", { titulo: obra.titulo }));
-      if (abierta && !obra.ubicacion_fisica_actual) await reload();
+      if (abierta) setObra((previa) => previa && { ...previa, ubicacion_fisica_actual: abierta });
     } catch {
       setError(t("obraDetail.errorAbrirPhotoshop"));
     }
@@ -2566,11 +2569,12 @@ export function ObraDetail({
 
       {obra && !editingObra && !loading && esRegistroPersonal && (
         <AvisoArchivoOriginal
+          key={obra.id}
           obraId={obra.id}
           titulo={obra.titulo}
           ruta={obra.ubicacion_fisica_actual}
           requerido={ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia"}
-          onElegido={reload}
+          onElegido={(elegida) => setObra((previa) => previa && { ...previa, ubicacion_fisica_actual: elegida })}
         />
       )}
 
@@ -3483,6 +3487,7 @@ function ObraEditForm({
     hayPruebaAutor &&
     cantidadPruebaAutorNum > nuevaCantidadEdicionesNum * 0.1 &&
     !advertenciaPruebaAutorVista;
+  useEscapeToDismiss(excedePruebaAutor, () => setAdvertenciaPruebaAutorVista(true));
   const mantieneSinLimite = eraSinLimite && sinLimite && !esSeriadaCalculada;
   // Seriada que se pasa a sin serie: las pruebas de autor se pueden cambiar en el mismo paso.
   const aSinSerieConPruebas = eraSeriada && sinLimite && !esSeriadaCalculada;
@@ -4320,6 +4325,7 @@ function EjemplarRowView({
   const [ventaBloqueada, setVentaBloqueada] = useState<string | null>(null);
   useEscapeToDismiss(ventaBloqueada, setVentaBloqueada);
   const [confirmingAnular, setConfirmingAnular] = useState(false);
+  useEscapeToDismiss(confirmingAnular, () => setConfirmingAnular(false));
 
   function handleVenderClick() {
     const faltantes: string[] = [];

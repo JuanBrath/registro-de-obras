@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { InformeListadoObrasModal, SQL_INFORME_OBRAS, type InformeObraRow } from "../components/InformeListadoObrasModal.js";
 import { NotasLabel } from "../components/NotasLabel.js";
 import { SelectorObras } from "../components/SelectorObras.js";
@@ -163,6 +164,7 @@ export function SeleccionesScreen({
   const [grupoId, setGrupoId] = useState<number | null>(null);
   const [nombreGrupo, setNombreGrupo] = useState("");
   const [confirmarEliminarGrupo, setConfirmarEliminarGrupo] = useState(false);
+  useEscapeToDismiss(confirmarEliminarGrupo, () => setConfirmarEliminarGrupo(false));
   const [activaId, setActivaId] = useState<number | null>(seleccionInicialId ?? null);
   const [obras, setObras] = useState<ObraRow[]>([]);
   const [vista, setVista] = useState<Vista>(cargarVista);
@@ -176,6 +178,7 @@ export function SeleccionesScreen({
   // Obras tildadas al crear una selección nueva (se muestran todas, sin filtros).
   const [elegidasNueva, setElegidasNueva] = useState<number[]>([]);
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  useEscapeToDismiss(confirmarEliminar, () => setConfirmarEliminar(false));
   // Con una selección abierta, nombre, grupo y notas se muestran como texto; los campos aparecen con "Editar datos".
   const [editando, setEditando] = useState(false);
   const [error, setError] = useState<string | null>(null);

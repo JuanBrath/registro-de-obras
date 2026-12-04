@@ -46,7 +46,7 @@ Se hace desde la configuración. Ver [Configuración](cap:configuracion).
 ## Los colores de los mensajes
 
 - **Verde**: la acción salió bien.
-- **Amarillo**: es una advertencia o una confirmación. Conviene leerla, pero podés seguir usando el programa.
+- **Amarillo**: es una advertencia o una confirmación. Conviene leerla, pero podés seguir usando el programa. **Esc** cierra la advertencia o cancela la confirmación.
 - **Rojo**: algo falló o falta, y hay que resolverlo para poder continuar con esa acción.
 
 ## Cerrar el registro y volver a la presentación

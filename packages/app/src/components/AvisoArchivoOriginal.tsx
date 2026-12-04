@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { isTauri } from "../adapters/detectPlatform.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 
 /**
  * Advertencia (amarilla) de la ficha de una obra: comprueba que la "ubicación del archivo original" lleve de verdad a
@@ -22,12 +23,14 @@ export function AvisoArchivoOriginal({
   ruta: string | null;
   /** La obra tiene que tener archivo original (fotografía digital o sintografía). */
   requerido: boolean;
-  onElegido: () => void;
+  onElegido: (ruta: string) => void;
 }) {
   const { context } = useWorkspace();
   const { t } = useLanguage();
   const [noEncontrado, setNoEncontrado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cerrado, setCerrado] = useState(false);
+  useEscapeToDismiss(error, setError);
 
   useEffect(() => {
     let vigente = true;
@@ -50,7 +53,19 @@ export function AvisoArchivoOriginal({
   }, [ruta]);
 
   const sinCargar = !ruta && requerido;
-  if (!isTauri() || (!sinCargar && !noEncontrado)) return null;
+  const visible = isTauri() && !cerrado && (sinCargar || noEncontrado);
+  const cerrableConEsc = visible && !error;
+  useEffect(() => {
+    if (!cerrableConEsc) return;
+    function alPulsar(e: KeyboardEvent) {
+      // Si hay una ventana o ayuda encima de la ficha, Esc le corresponde a esa y la advertencia queda.
+      if (e.key !== "Escape" || document.querySelector(".modal-backdrop, .lightbox-content, .recorrido-fondo, .menu-contextual")) return;
+      setCerrado(true);
+    }
+    window.addEventListener("keydown", alPulsar, true);
+    return () => window.removeEventListener("keydown", alPulsar, true);
+  }, [cerrableConEsc]);
+  if (!visible) return null;
 
   async function elegir() {
     if (!context) return;
@@ -63,7 +78,7 @@ export function AvisoArchivoOriginal({
       });
       if (typeof elegida !== "string") return;
       await context.db.execute("UPDATE obra SET ubicacion_fisica_actual = ? WHERE id = ?", [elegida, obraId]);
-      onElegido();
+      onElegido(elegida);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -75,6 +90,9 @@ export function AvisoArchivoOriginal({
         ⚠️ {sinCargar ? t("obraDetail.avisoOriginalSinCargar") : t("obraDetail.avisoOriginalNoEncontrado", { ruta: ruta ?? "" })}
         <button type="button" onClick={elegir}>
           {t("filePathField.elegirArchivo")}
+        </button>
+        <button type="button" onClick={() => setCerrado(true)} aria-label={t("common.close")} title={t("common.close")}>
+          ✕
         </button>
       </div>
       {error && (

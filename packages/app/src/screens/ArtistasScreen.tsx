@@ -1046,6 +1046,7 @@ function ArtistaRowView({
   const { context, personalArtista, galeriaPerfil } = useWorkspace();
   const { t, idioma } = useLanguage();
   const [confirming, setConfirming] = useState(false);
+  useEscapeToDismiss(confirming, () => setConfirming(false));
   const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

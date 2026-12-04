@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import {
   DESTINO_CORRECCION,
   camposConCambios,
@@ -109,9 +110,11 @@ export function CertificadoEditor({
   const [datosBase, setDatosBase] = useState(datos);
   const [correcciones, setCorrecciones] = useState<CorreccionesRegistro>({});
   const [modoRegistro, setModoRegistro] = useState<"cerrado" | "aviso" | "editando">("cerrado");
+  useEscapeToDismiss(modoRegistro === "aviso", () => setModoRegistro("cerrado"));
   const [guardandoRegistro, setGuardandoRegistro] = useState(false);
   const [errorRegistro, setErrorRegistro] = useState<string | null>(null);
   const [confirmandoSalida, setConfirmandoSalida] = useState(false);
+  useEscapeToDismiss(confirmandoSalida, () => setConfirmandoSalida(false));
 
   const modelo: Modelo = formato === "fichaSinGaleria" ? "ficha" : formato;
   const sinFirmaGaleria = formato === "fichaSinGaleria";
@@ -507,7 +510,7 @@ export function CertificadoEditor({
             </div>
 
             {modoRegistro === "aviso" && (
-              <div className="certificado-aviso" role="alert">
+              <div className="certificado-aviso" role="alert" data-esc-propio>
                 <strong>{t("certificado.avisoTitulo")}</strong>
                 <p>{t("certificado.avisoTexto")}</p>
                 <div className="certificado-acciones-registro">
@@ -639,7 +642,7 @@ export function CertificadoEditor({
             <p className="certificado-ayuda">{t("certificado.armandoVistaPrevia")}</p>
           )}
           {confirmandoSalida && (
-            <div className="certificado-aviso" role="alert">
+            <div className="certificado-aviso" role="alert" data-esc-propio>
               <strong>{t("certificado.salirSinGuardar")}</strong>
               <p>
                 {t("certificado.cambiosPendientes", {

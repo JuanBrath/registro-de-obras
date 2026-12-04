@@ -46,7 +46,7 @@ This is done from the settings. See [Settings](cap:configuracion).
 ## Message colors
 
 - **Green**: the action succeeded.
-- **Yellow**: a warning or a confirmation. Read it, but you can keep using the program.
+- **Yellow**: a warning or a confirmation. Read it, but you can keep using the program. **Esc** closes the warning or cancels the confirmation.
 - **Red**: something failed or is missing, and you need to solve it to continue with that action.
 
 ## Closing your records and going back to the welcome screen

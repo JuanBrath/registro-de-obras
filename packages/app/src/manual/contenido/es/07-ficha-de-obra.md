@@ -24,7 +24,7 @@ Al abrir la ficha, el programa comprueba la **ubicación del archivo original**.
 - **No está cargada**: aparece en las fotografías digitales y sintografías que todavía no la tienen.
 - **No se encuentra el archivo**: se movió, cambió de nombre o el disco donde está no está conectado.
 
-Podés seguir usando la ficha. Para resolverlo, tocá **Elegir archivo…** en el mismo aviso (o conectá el disco). Esta comprobación se hace en Recer Studio.
+Podés seguir usando la ficha: cerrá el aviso con **Esc** o con la **✕**. Al elegir el archivo te quedás en el mismo lugar. Para resolverlo, tocá **Elegir archivo…** en el mismo aviso (o conectá el disco). Esta comprobación se hace en Recer Studio.
 
 ## El menú del click derecho sobre la imagen
 

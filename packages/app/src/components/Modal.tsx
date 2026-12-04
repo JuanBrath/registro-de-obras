@@ -49,6 +49,8 @@ export function Modal({
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || capaSuperior !== fondoRef.current) return;
+      // Una advertencia abierta dentro de la ventana se cierra primero (la cierra su propio oyente).
+      if (fondoRef.current?.querySelector("[data-esc-propio]")) return;
       e.stopPropagation();
       onClose();
     };

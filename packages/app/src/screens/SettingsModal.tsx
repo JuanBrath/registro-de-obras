@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { edicionIncluyeGaleria, edicionIncluyePersonal, type WorkspaceId } from "@registro/core";
 import { Modal } from "../components/Modal.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
@@ -50,6 +51,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [workspaceCarpetaElegido, setWorkspaceCarpetaElegido] = useState<WorkspaceId | null>(null);
   const workspaceCarpeta = context?.workspace ?? workspaceCarpetaElegido ?? workspacesDisponibles[0] ?? null;
   const [confirmandoReset, setConfirmandoReset] = useState(false);
+  useEscapeToDismiss(confirmandoReset, () => setConfirmandoReset(false));
   const [reseteando, setReseteando] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [resetExito, setResetExito] = useState(false);
@@ -66,6 +68,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [resultadoBackup, setResultadoBackup] = useState<string | null>(null);
   const [errorBackup, setErrorBackup] = useState<string | null>(null);
   const [confirmandoRestaurar, setConfirmandoRestaurar] = useState(false);
+  useEscapeToDismiss(confirmandoRestaurar, () => setConfirmandoRestaurar(false));
   const [restaurando, setRestaurando] = useState(false);
   const [progresoRestaurar, setProgresoRestaurar] = useState<{ copiados: number; total: number } | null>(null);
   const [errorRestaurar, setErrorRestaurar] = useState<string | null>(null);
@@ -364,7 +367,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           </p>
         )}
         {confirmandoReset ? (
-          <div className="confirm-box">
+          <div className="confirm-box" data-esc-propio>
             <p>{t("settings.resetearNumeradoresAdvertencia")}</p>
             <div className="obra-form-saved-actions">
               <button type="button" onClick={handleResetearNumeradores} disabled={reseteando}>
@@ -552,7 +555,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </p>
           )}
           {confirmandoRestaurar ? (
-            <div className="confirm-box">
+            <div className="confirm-box" data-esc-propio>
               <p>{t("settings.restaurarAdvertencia")}</p>
               <div className="obra-form-saved-actions">
                 <button type="button" onClick={handleRestaurar} disabled={restaurando}>
