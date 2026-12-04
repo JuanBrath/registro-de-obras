@@ -4394,3 +4394,70 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   overflow-wrap: anywhere;
   margin: 0.5rem 0 0;
 }
+
+/* Formulario de edición de la obra: secciones que se abren y cierran, y botones siempre a la vista. */
+.seccion-plegable {
+  border-bottom: 1px solid var(--border);
+}
+
+.seccion-plegable-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+  color: var(--recer-gold);
+}
+
+.seccion-plegable-estado {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.seccion-plegable-estado.completo {
+  color: #2e9e63;
+}
+
+.seccion-plegable-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 0 1.25rem;
+}
+
+.seccion-plegable-cuerpo[hidden] {
+  display: none;
+}
+
+/* El título de la sección ya dice la categoría: el recuadro de adentro no hace falta. */
+.obra-form .seccion-plegable-cuerpo > fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.seccion-plegable-cuerpo > fieldset > legend {
+  display: none;
+}
+
+.obra-form-barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 0.75rem 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.obra-form-barra .obra-form-saved-actions {
+  margin-top: 0;
+}

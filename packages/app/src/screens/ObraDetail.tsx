@@ -46,6 +46,7 @@ import { ArtistaSelector } from "../components/ArtistaSelector.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { NotasLabel } from "../components/NotasLabel.js";
+import { SeccionPlegable } from "../components/SeccionPlegable.js";
 import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
@@ -3214,6 +3215,7 @@ function ObraEditForm({
   const [statement, setStatement] = useState(obra.statement ?? "");
   const [artistaId, setArtistaId] = useState<number | null>(obra.artista_id);
   const tituloInputRef = useRef<HTMLInputElement>(null);
+  const [secciones, setSecciones] = useState({ identificacion: true, categoria: false, edicion: false, textos: false });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const imagePreviewUrlRef = useRef<string | null>(null);
@@ -3568,6 +3570,7 @@ function ObraEditForm({
 
   async function handleSubmit() {
     if (!titulo.trim()) {
+      setSecciones((previo) => ({ ...previo, identificacion: true }));
       setError(t("obraForm.errorTituloRequerido"));
       return;
     }
@@ -3700,6 +3703,11 @@ function ObraEditForm({
 
   return (
     <div className="obra-form" onKeyDown={focusNextOnEnter}>
+      <SeccionPlegable
+        titulo={t("seccion.identificacion")}
+        abierta={secciones.identificacion}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, identificacion: abierta }))}
+      >
       <label>
         {imagePreviewUrl ? (
           <img src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />
@@ -3745,15 +3753,17 @@ function ObraEditForm({
         <input ref={tituloInputRef} type="text" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       </label>
 
-      <label>
-        {t("obraForm.subtituloLabel")} <HelpIcon fieldKey="subtitulo" />
-        <input type="text" value={subtitulo} onChange={(e) => setSubtitulo(e.target.value)} />
-      </label>
+      <div className="venta-form-row-2 fila-alineada-abajo">
+        <label>
+          {t("obraForm.subtituloLabel")} <HelpIcon fieldKey="subtitulo" />
+          <input type="text" value={subtitulo} onChange={(e) => setSubtitulo(e.target.value)} />
+        </label>
 
-      <label>
-        {t("obraForm.anioPeriodoLabel")} <HelpIcon fieldKey="anio_periodo" />
-        <input type="text" value={anioPeriodo} onChange={(e) => setAnioPeriodo(e.target.value)} />
-      </label>
+        <label>
+          {t("obraForm.anioPeriodoLabel")} <HelpIcon fieldKey="anio_periodo" />
+          <input type="text" value={anioPeriodo} onChange={(e) => setAnioPeriodo(e.target.value)} />
+        </label>
+      </div>
 
       {!esRegistroPersonal && (
         <label>
@@ -3768,26 +3778,6 @@ function ObraEditForm({
           </select>
         </label>
       )}
-
-      {!esRegistroPersonal && (
-        <label>
-          {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}
-          <HelpIcon fieldKey="historial_procedencia_exhibiciones" />
-          <textarea
-            rows={3}
-            value={historialProcedenciaExhibiciones}
-            onChange={(e) => setHistorialProcedenciaExhibiciones(e.target.value)}
-          />
-        </label>
-      )}
-
-      <label>
-        <NotasLabel texto={notas} onChange={setNotas}>
-          {t("obraForm.notasLabel")}
-        </NotasLabel>{" "}
-        <HelpIcon fieldKey="notas_obra" />
-        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
-      </label>
 
       {!esRegistroPersonal && (
         <label>
@@ -3809,6 +3799,13 @@ function ObraEditForm({
         </select>
       </label>
 
+      </SeccionPlegable>
+
+      <SeccionPlegable
+        titulo={t(`fields.${categoriaObra.charAt(0).toLowerCase()}${categoriaObra.slice(1)}.legend` as TranslationKey)}
+        abierta={secciones.categoria}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, categoria: abierta }))}
+      >
       {categoriaObra === "Fotografia" ? (
         <FotografiaFields
           value={fotografia}
@@ -3835,6 +3832,13 @@ function ObraEditForm({
         />
       )}
 
+      </SeccionPlegable>
+
+      <SeccionPlegable
+        titulo={t("seccion.edicion")}
+        abierta={secciones.edicion}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, edicion: abierta }))}
+      >
       {categoriaObra === "ObraGrafica" && (
         <>
           {eraSeriada && !esSeriadaCalculada && !puedeDesconvertir && (
@@ -4150,13 +4154,42 @@ function ObraEditForm({
           />
         </label>
       )}
+      </SeccionPlegable>
+
+      <SeccionPlegable
+        titulo={t(esRegistroPersonal ? "seccion.textos" : "seccion.textosGaleria")}
+        abierta={secciones.textos}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, textos: abierta }))}
+      >
+      {!esRegistroPersonal && (
+        <label>
+          {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}
+          <HelpIcon fieldKey="historial_procedencia_exhibiciones" />
+          <textarea
+            rows={3}
+            value={historialProcedenciaExhibiciones}
+            onChange={(e) => setHistorialProcedenciaExhibiciones(e.target.value)}
+          />
+        </label>
+      )}
+
+      <label>
+        <NotasLabel texto={notas} onChange={setNotas}>
+          {t("obraForm.notasLabel")}
+        </NotasLabel>{" "}
+        <HelpIcon fieldKey="notas_obra" />
+        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+      </label>
 
       <div className="campo-con-ayuda">
         {t("obraForm.etiquetasLabel")} <HelpIcon fieldKey="etiquetas_obra" />
-        <TagPicker value={tags} onChange={setTags} />
+        <div data-sin-conteo>
+          <TagPicker value={tags} onChange={setTags} />
+        </div>
       </div>
+      </SeccionPlegable>
 
-
+      <div className="obra-form-barra">
       {confirmandoSalir ? (
         <>
           <p className="warning" role="alert">
@@ -4187,6 +4220,7 @@ function ObraEditForm({
           ⚠️ {t("obraForm.errorNoSePudoGuardar", { error })}
         </p>
       )}
+      </div>
     </div>
   );
 }
