@@ -111,6 +111,7 @@ export function FotografiaFields({
   ubicacion,
   onUbicacionChange,
   onUbicacionMetadata,
+  rutaLightroom,
   mostrarUbicacion = false,
   statement,
   onStatementChange,
@@ -123,6 +124,8 @@ export function FotografiaFields({
   onUbicacionChange?: (next: string) => void;
   /** Metadatos (EXIF) leidos del archivo cuando se indica su ubicacion. */
   onUbicacionMetadata?: (metadata: ArchivoMetadata | null) => void;
+  /** Archivo original que se sabe que está en Lightroom. */
+  rutaLightroom?: string | null;
   mostrarUbicacion?: boolean;
   /** Campo comun a todas las categorias (vive en la tabla obra, no en
      obra_fotografia): se pasa por prop, igual que ubicacion/onUbicacionChange. */
@@ -174,6 +177,7 @@ export function FotografiaFields({
               value={ubicacion ?? ""}
               onChange={(next) => onUbicacionChange?.(next)}
               onMetadata={onUbicacionMetadata}
+              rutaLightroom={rutaLightroom}
             />
           </label>
         ) : (

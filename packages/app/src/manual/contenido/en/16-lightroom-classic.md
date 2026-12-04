@@ -54,6 +54,10 @@ It also works the other way: if an artwork has its **Original file location** fi
 - If Recer Studio opens but **New artwork** doesn't appear, check that **My info** is already filled in: you can't continue without it.
 - If something went wrong, close Recer Studio and send the photo again from Lightroom.
 
+## When the LrC button appears
+
+It appears only for artworks whose photo came from Lightroom. If you chose the original file by hand (or changed it), it does not appear. To link an artwork you already had: select that photo in Lightroom and send it to Recer Studio; if the original file location matches, its sheet opens and it is linked.
+
 ## Removing the connection
 
 1. In Recer Studio, click the gear ⚙ and, under **Lightroom Classic**, click **Remove plug-in**.

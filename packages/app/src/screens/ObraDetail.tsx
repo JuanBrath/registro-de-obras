@@ -36,6 +36,7 @@ import {
 } from "./fields/FotografiaFields.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
+import { rutaEnLightroom } from "../utils/rutaEnLightroom.js";
 import { bytesToObjectUrl } from "../utils/imageObjectUrl.js";
 import { VentaForm, type VentaExistente } from "../components/VentaForm.js";
 import { Modal } from "../components/Modal.js";
@@ -85,6 +86,7 @@ interface ObraRow {
   es_seriada: number;
   sin_limite: number;
   ubicacion_fisica_actual: string | null;
+  ruta_lightroom: string | null;
   miniatura_path: string | null;
   imagen_alta_resolucion_path: string | null;
   tags: string | null;
@@ -888,7 +890,7 @@ export function ObraDetail({
     try {
       const obraRows = await context.db.query<ObraRow>(
         `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite,
-                obra.ubicacion_fisica_actual, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
+                obra.ubicacion_fisica_actual, obra.ruta_lightroom, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
                 obra.artista_id, artista.nombre_completo, obra.subtitulo, obra.codigo_inventario,
                 obra.anio_periodo, obra.regimen_ingreso, obra.historial_procedencia_exhibiciones, obra.notas,
                 obra.statement, obra.calificacion
@@ -2522,7 +2524,7 @@ export function ObraDetail({
   // sin master digital propio).
   const mostrarBotonLightroomVista =
     esRegistroPersonal &&
-    !!obra?.ubicacion_fisica_actual &&
+    !!obra && !!rutaEnLightroom(obra) &&
     (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia");
 
   // Recorrido de ayuda de la sección (botón "?" del encabezado).
@@ -3146,7 +3148,7 @@ export function ObraDetail({
           items={[
             { label: t("obraDetail.exportarImagen"), onClick: handleExportarImagenClick },
             { label: t("obraDetail.abrirEnPhotoshop"), onClick: handleAbrirEnPhotoshopClick },
-            { label: t("obraDetail.abrirEnLightroom"), onClick: handleAbrirEnLightroomDesdeVista },
+            ...(mostrarBotonLightroomVista ? [{ label: t("obraDetail.abrirEnLightroom"), onClick: handleAbrirEnLightroomDesdeVista }] : []),
             { label: t("obraDetail.rehacerImagen"), onClick: handleRehacerImagenes },
           ]}
         />
@@ -3819,6 +3821,7 @@ function ObraEditForm({
           mostrarSoftwareEdicion={esRegistroPersonal}
           mostrarEsSeriada={false}
           ubicacion={ubicacion}
+          rutaLightroom={obra.ruta_lightroom}
           onUbicacionChange={setUbicacion}
           onUbicacionMetadata={aplicarMetadataFotografia}
           mostrarUbicacion={esRegistroPersonal}

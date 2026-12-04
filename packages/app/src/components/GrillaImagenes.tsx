@@ -4,6 +4,7 @@ import { useMasonryGrid } from "../utils/useMasonryGrid.js";
 import { marcarSiMiniaturaMuyVertical } from "../utils/miniaturaVertical.js";
 import { abrirEnPhotoshop } from "../utils/photoshop.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
+import { rutaEnLightroom } from "../utils/rutaEnLightroom.js";
 import { AccesosEditores, type EditoresActivos } from "./AccesosEditores.js";
 import { CalificacionCompacta } from "./CalificacionCompacta.js";
 import { MenuContextual } from "./MenuContextual.js";
@@ -221,13 +222,16 @@ export function GrillaImagenes({
                   abrirEnPhotoshop(menu.obra.ubicacion_fisica_actual!).catch(() => onError(t("obraDetail.errorAbrirPhotoshop")));
                 }),
             },
-            {
-              label: t("obraDetail.abrirEnLightroom"),
-              onClick: () =>
-                conArchivo(menu.obra, t("obraDetail.errorAbrirLightroomSinArchivo"), () => {
-                  pedirAbrirEnLightroom(menu.obra.ubicacion_fisica_actual!).catch(() => onError(t("filePathField.errorNoSePudoAbrir")));
-                }),
-            },
+            ...(rutaEnLightroom(menu.obra)
+              ? [
+                  {
+                    label: t("obraDetail.abrirEnLightroom"),
+                    onClick: () => {
+                      pedirAbrirEnLightroom(rutaEnLightroom(menu.obra)!).catch(() => onError(t("filePathField.errorNoSePudoAbrir")));
+                    },
+                  },
+                ]
+              : []),
           ]}
         />
       )}

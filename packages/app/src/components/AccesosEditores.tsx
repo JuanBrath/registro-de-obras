@@ -2,6 +2,7 @@ import { useLanguage } from "../i18n/LanguageContext.js";
 import { abrirObraEnPhotoshop } from "../utils/photoshopObra.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
+import { rutaEnLightroom } from "../utils/rutaEnLightroom.js";
 import type { ObraRow } from "./ObraVista.js";
 
 export interface EditoresActivos {
@@ -11,14 +12,14 @@ export interface EditoresActivos {
 
 /**
  * Accesos directos sobre la miniatura (aparecen al pasar el cursor): "LrC" en el ángulo izquierdo y "Ps" en el derecho,
- * según los botones habilitados en Obras. Va dentro de un contenedor con la clase "con-accesos". Las obras sin archivo
- * original cargado muestran solo "Ps", que la primera vez pide elegir el archivo.
+ * según los botones habilitados en Obras. Va dentro de un contenedor con la clase "con-accesos". "LrC" aparece solo si la foto está en
+ * Lightroom; "Ps" aparece siempre y, sin archivo original cargado, la primera vez pide elegirlo.
  */
 export function AccesosEditores({ obra, activos, onError }: { obra: ObraRow; activos: EditoresActivos; onError: (mensaje: string) => void }) {
   const { t } = useLanguage();
   const { context } = useWorkspace();
-  const ruta = obra.ubicacion_fisica_actual;
-  const conLightroom = activos.lightroom && !!ruta;
+  const enLightroom = rutaEnLightroom(obra);
+  const conLightroom = activos.lightroom && !!enLightroom;
   if (!conLightroom && !activos.photoshop) return null;
 
   const boton = (clase: string, texto: string, nombre: string, abrir: () => Promise<unknown>, mensajeError: string) => (
@@ -44,7 +45,7 @@ export function AccesosEditores({ obra, activos, onError }: { obra: ObraRow; act
           "link-icon-button-lightroom acceso-izquierdo",
           "LrC",
           t("obraDetail.abrirEnLightroom"),
-          () => pedirAbrirEnLightroom(ruta!),
+          () => pedirAbrirEnLightroom(enLightroom!),
           t("filePathField.errorNoSePudoAbrir"),
         )}
       {activos.photoshop &&

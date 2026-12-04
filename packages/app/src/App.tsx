@@ -55,6 +55,8 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   const pantallaActual = useRef(screen.name);
   pantallaActual.current = screen.name;
   const revisandoLightroom = useRef(false);
+  // Cambia cuando Lightroom manda una obra ya cargada, para que su ficha se vuelva a leer aunque esté abierta.
+  const [enviosVinculados, setEnviosVinculados] = useState(0);
 
   // Al salir de "Nueva obra" se olvida la precarga, para que no se vuelva a cargar al abrirla de nuevo a mano.
   useEffect(() => {
@@ -97,6 +99,9 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
             [ruta],
           );
           if (existentes.length > 0) {
+            // La mandó Lightroom: se anota que está ahí, para ofrecer el acceso "LrC".
+            await context!.db.execute("UPDATE obra SET ruta_lightroom = ? WHERE ubicacion_fisica_actual = ?", [ruta, ruta]);
+            setEnviosVinculados((n) => n + 1);
             setScreen({ name: "obra-detail", obraId: existentes[0].id });
             return;
           }
@@ -190,6 +195,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
     case "obra-detail":
       content = (
         <ObraDetail
+          key={enviosVinculados}
           obraId={activeScreen.obraId}
           onBack={() => setScreen(activeScreen.volverA ?? { name: "obras" })}
           volverALabel={

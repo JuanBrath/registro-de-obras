@@ -305,9 +305,9 @@ export function ObraForm({
           `INSERT INTO obra (
              titulo, categoria_obra, artista_id, estado, ubicacion_fisica_actual, es_seriada, sin_limite, tags,
              subtitulo, codigo_inventario, anio_periodo, regimen_ingreso, historial_procedencia_exhibiciones, notas, statement,
-             calificacion
+             calificacion, ruta_lightroom
            )
-           VALUES (?, ?, ?, 'disponible', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, 'disponible', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             titulo,
             categoria,
@@ -324,6 +324,7 @@ export function ObraForm({
             notas || null,
             statement || null,
             calificacionDesdeArchivo ?? 0,
+            precarga?.envio.rutaOriginal || null,
           ],
         );
         const id = insertObra.lastInsertId;
@@ -729,6 +730,7 @@ export function ObraForm({
               mostrarSoftwareEdicion={esRegistroPersonal}
               mostrarEsSeriada={false}
               ubicacion={ubicacion}
+              rutaLightroom={precarga?.envio.rutaOriginal}
               onUbicacionChange={setUbicacion}
               onUbicacionMetadata={aplicarMetadataFotografia}
               mostrarUbicacion={esRegistroPersonal}

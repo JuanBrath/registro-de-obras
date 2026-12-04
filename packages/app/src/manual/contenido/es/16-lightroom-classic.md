@@ -54,6 +54,10 @@ También funciona al revés: si una obra tiene cargada su **Ubicación del archi
 - Si Recer Studio se abre pero no aparece **Nueva obra**, revisá que ya tengas completo **Mis datos**: sin eso no se puede seguir.
 - Si algo salió mal, cerrá Recer Studio y volvé a mandar la foto desde Lightroom.
 
+## Cuándo aparece el botón LrC
+
+Aparece solo en las obras cuya foto llegó desde Lightroom. Si el archivo original lo elegiste a mano (o lo cambiaste), no aparece. Para vincular una obra que ya tenías: en Lightroom seleccioná esa foto y mandala a Recer Studio; si la ubicación del archivo original coincide, se abre su ficha y queda vinculada.
+
 ## Quitar la conexión
 
 1. En Recer Studio, tocá el engranaje ⚙ y, en **Lightroom Classic**, tocá **Quitar complemento**.
