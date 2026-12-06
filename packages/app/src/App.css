@@ -4587,3 +4587,18 @@ button {
 .obra-edit-imagen-controles .image-file-field-name:empty {
   display: none;
 }
+
+/* Imagen de la obra: el rótulo con aire sobre el primer botón y los dos botones del mismo ancho. */
+.obra-edit-imagen-controles .image-file-field-row {
+  align-items: stretch;
+}
+
+.obra-edit-imagen-controles .image-file-field-row > span {
+  margin-bottom: 0.9rem;
+}
+
+.obra-edit-imagen-controles .image-file-field,
+.obra-edit-imagen-controles .image-file-field > button,
+.obra-edit-imagen-controles .image-file-field-row > button {
+  width: 100%;
+}
