@@ -4324,7 +4324,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 .ficha-bloque h3 {
   margin: 0 0 0.6rem;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--azul-marino-borde);
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-h);
@@ -4397,7 +4397,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 
 /* Formulario de edición de la obra: secciones que se abren y cierran, y botones siempre a la vista. */
 .seccion-plegable {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--azul-marino-borde);
 }
 
 .seccion-plegable-titulo {
@@ -4455,7 +4455,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   z-index: 5;
   padding: 0.75rem 0;
   background: var(--bg);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--azul-marino-borde);
 }
 
 .obra-form-barra .obra-form-saved-actions {
