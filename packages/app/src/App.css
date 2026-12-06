@@ -4532,7 +4532,6 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   border-radius: 8px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--azul-marino-borde);
-  font-size: 1.2em;
 }
 
 /* La línea divisoria va debajo del título (abierta o cerrada), no al final de la sección. */
