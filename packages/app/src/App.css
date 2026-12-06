@@ -4547,3 +4547,43 @@ button {
   color: var(--boton-texto);
   border: 1px solid transparent;
 }
+
+/* Cabecera de la edición de la obra: la miniatura a la izquierda, a su lado los botones de la
+   imagen apilados y, a la derecha y abajo, Plegar/Desplegar todo. */
+.obra-edit-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.obra-form .obra-edit-cabecera > label.obra-edit-imagen {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  flex: 1 1 auto;
+}
+
+.obra-edit-imagen .obra-edit-imagen-actual {
+  margin-bottom: 0;
+}
+
+.obra-form .obra-edit-imagen > .obra-edit-imagen-controles {
+  flex: 0 1 auto !important;
+}
+
+.obra-edit-imagen-controles .image-file-field-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.obra-edit-cabecera .seccion-plegable-acciones {
+  margin-bottom: 0;
+}
+
+.obra-edit-imagen-controles .image-file-field-name:empty {
+  display: none;
+}

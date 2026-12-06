@@ -3757,7 +3757,8 @@ function ObraEditForm({
 
   return (
     <div className="obra-form" onKeyDown={focusNextOnEnter}>
-      <label>
+      <div className="obra-edit-cabecera">
+      <label className="obra-edit-imagen">
         {imagePreviewUrl ? (
           <img src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />
         ) : (
@@ -3773,6 +3774,7 @@ function ObraEditForm({
             </button>
           )
         )}
+        <div className="obra-edit-imagen-controles">
         {removerImagen && <p className="field-note">{t("obraDetail.imagenSeEliminara")}</p>}
         <div className="image-file-field-row">
           <span>
@@ -3789,6 +3791,7 @@ function ObraEditForm({
                 {t("obraDetail.deshacerQuitarImagen")}
               </button>
             ))}
+        </div>
         </div>
       </label>
 
@@ -3810,6 +3813,7 @@ function ObraEditForm({
         >
           {Object.values(secciones).every(Boolean) ? t("seccion.plegarTodo") : t("seccion.desplegarTodo")}
         </button>
+      </div>
       </div>
       <SeccionPlegable
         titulo={t("seccion.identificacion")}
