@@ -38,6 +38,10 @@ Solo se puede si las copias no tienen historial propio. Si alguna tiene un estad
 
 Puede ser que el programa esté apuntando a otra carpeta de datos, o que un disco externo no esté conectado. Ver [Primeros pasos](cap:primeros-pasos) y [Configuración](cap:configuracion).
 
+## Windows no me deja instalar el programa
+
+Como el programa todavía no está firmado con un certificado de Microsoft, Windows puede mostrar el aviso azul **Windows protegió tu PC** al abrir el instalador. Tocá **Más información** y después **Ejecutar de todas formas**. Se hace una sola vez.
+
 ## macOS no me deja abrir el programa
 
 Como el programa todavía no está aprobado por Apple (no está firmado con una cuenta de desarrollador), macOS puede bloquear la primera apertura. Con el programa ya copiado en **Aplicaciones**:

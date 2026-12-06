@@ -11,7 +11,7 @@ Recer Studio works on its own, without Lightroom. If you use Lightroom Classic, 
 1. In Recer Studio, click the gear ⚙ (**Settings**) and find the **Lightroom Classic** group.
 2. Click **Install plug-in**. The notice "Done. Quit and reopen Lightroom Classic for the menu to appear." shows up.
 3. Quit Lightroom Classic and open it again.
-4. If the menu doesn't appear: in Lightroom, **File › Plug-in Manager…**, click **Add** and choose the `RecerStudio.lrplugin` folder, which is in `~/Library/Application Support/Adobe/Lightroom/Modules/`.
+4. If the menu doesn't appear: in Lightroom, **File › Plug-in Manager…**, click **Add** and choose the `RecerStudio.lrplugin` folder, which is in `~/Library/Application Support/Adobe/Lightroom/Modules/` (on a Mac) or in `%APPDATA%\Adobe\Lightroom\Modules\` (on Windows).
 
 ## Adding an artwork from Lightroom
 

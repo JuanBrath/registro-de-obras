@@ -11,7 +11,7 @@ Recer Studio funciona solo, sin Lightroom. Si usás Lightroom Classic, podés in
 1. En Recer Studio, tocá el engranaje ⚙ (**Configuración**) y buscá el grupo **Lightroom Classic**.
 2. Tocá **Instalar complemento**. Aparece el aviso "Listo. Cerrá y volvé a abrir Lightroom Classic para que aparezca el menú."
 3. Cerrá Lightroom Classic y volvé a abrirlo.
-4. Si el menú no aparece: en Lightroom, **Archivo › Administrador de plug-ins…**, tocá **Agregar** y elegí la carpeta `RecerStudio.lrplugin` que está en `~/Library/Application Support/Adobe/Lightroom/Modules/`.
+4. Si el menú no aparece: en Lightroom, **Archivo › Administrador de plug-ins…**, tocá **Agregar** y elegí la carpeta `RecerStudio.lrplugin` que está en `~/Library/Application Support/Adobe/Lightroom/Modules/` (en Mac) o en `%APPDATA%\Adobe\Lightroom\Modules\` (en Windows).
 
 ## Cargar una obra desde Lightroom
 

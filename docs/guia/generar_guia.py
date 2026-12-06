@@ -54,20 +54,24 @@ def build(out,titulo,subtitulo,detalle,logo,blocks,pie):
     doc.build(S)
 
 VERSION,salida=sys.argv[1],sys.argv[2]
-PERM=("SI macOS BLOQUEA EL ARCHIVO DE LICENCIA","Pasa seguido con las carpetas Escritorio, Documentos o Descargas. Tenés dos salidas: (a) abrir <b>Ajustes del Sistema → Privacidad y Seguridad → Archivos y Carpetas</b>, buscar Recer y activar el permiso para esa carpeta; o (b) mover el archivo de licencia a otra carpeta (por ejemplo, tu carpeta de Usuario) y elegirlo desde ahí.")
-build(salida,"RECER STUDIO","GUÍA DE INSTALACIÓN","Versión "+VERSION+"  ·  macOS (Intel y Apple Silicon)",str(RAIZ/"apps/desktop/src-tauri/icons/icon.png"),[
+PERM=("SI macOS BLOQUEA ALGUNA CARPETA","Pasa seguido con las carpetas Escritorio, Documentos o Descargas. Abrí <b>Ajustes del Sistema → Privacidad y Seguridad → Archivos y Carpetas</b>, buscá Recer y activá el permiso para esa carpeta.")
+build(salida,"RECER STUDIO","GUÍA DE INSTALACIÓN","Versión "+VERSION+"  ·  macOS (Intel y Apple Silicon) y Windows 10 / 11",str(RAIZ/"apps/desktop/src-tauri/icons/icon.png"),[
  ("box",)+POR_QUE,
  ("h","Antes de empezar"),
- ("p","Vas a necesitar una Mac (con procesador Intel o con chip Apple Silicon: el mismo instalador sirve para las dos), el archivo de instalación <b>Recer Studio_"+VERSION+"_universal.dmg</b> y el <b>archivo de licencia</b> que recibiste al comprar el programa. No hace falta internet para usar Recer: todo lo que cargues queda guardado en tu computadora."),
- ("h","1. Instalar el programa"),
- ("steps",["Hacé doble clic en el archivo <b>.dmg</b>. Se abre una ventana con el ícono de Recer y la carpeta Aplicaciones.","Arrastrá <b>Recer</b> a la carpeta <b>Aplicaciones</b>.","Cuando termine de copiar, cerrá la ventana y expulsá el disco de instalación desde el Finder (el botón de expulsar, al lado de su nombre)."]),
- ("h","2. Abrirlo por primera vez"),
+ ("p","Vas a necesitar el instalador para tu sistema y los datos de tu compra: el <b>mail</b> con el que compraste y la <b>clave</b> que te llegó por correo (tiene la forma RECER-XXXX-XXXX). Tu licencia sirve para <b>2 computadoras</b>, de cualquier mezcla entre Mac y Windows. Hace falta internet para activar y, de vez en cuando, para que el programa verifique la licencia; para trabajar no: todo lo que cargues queda guardado en tu computadora."),
+ ("h","1. Instalar en Mac"),
+ ("steps",["Hacé doble clic en el archivo <b>Recer Studio_"+VERSION+"_universal.dmg</b>. Sirve para Macs con procesador Intel y con chip de Apple. Se abre una ventana con el ícono de Recer y la carpeta Aplicaciones.","Arrastrá <b>Recer</b> a la carpeta <b>Aplicaciones</b>.","Cuando termine de copiar, cerrá la ventana y expulsá el disco de instalación desde el Finder."]),
  ("p","Por ahora el programa no está firmado con una cuenta de desarrollador de Apple, así que macOS muestra un aviso la primera vez. Es normal y se resuelve una sola vez:"),
  ("steps",['Abrí <b>Aplicaciones</b> y abrí <b>Recer</b> con doble clic. En el aviso tocá <b>Listo</b> (no <i>Trasladar a la papelera</i>).', 'Enseguida andá a <b>Ajustes del Sistema → Privacidad y seguridad</b> y bajá hasta <b>Seguridad</b>. El botón aparece solo después de haber intentado abrir el programa, y dura alrededor de una hora.', 'Tocá <b>Abrir igualmente</b> al lado del aviso sobre Recer y poné la contraseña de tu Mac.']),
  ('box2', 'SI NO APARECE «ABRIR IGUALMENTE»', 'Abrí la aplicación <b>Terminal</b>, pegá esta línea y apretá Enter:<br/><br/><font name="Courier" size="9.5">xattr -dr com.apple.quarantine /Applications/Recer.app</font><br/><br/>Después abrí el programa normalmente. Esa línea le quita a este programa la marca de archivo descargado y saltea el control de Apple: usala solo con un instalador que hayas recibido directamente de quien te vendió Recer.'),
+ ("h","2. Instalar en Windows"),
+ ("steps",["Hacé doble clic en el instalador <b>Recer Studio_"+VERSION+"_x64-setup.exe</b>.","Si aparece el aviso azul <b>Windows protegió tu PC</b>, tocá <b>Más información</b> y después <b>Ejecutar de todas formas</b>. Aparece porque el programa todavía no está firmado con un certificado de Microsoft.","Seguí los pasos del instalador. Al terminar, Recer queda en el menú Inicio."]),
  ("h","3. Activar la licencia"),
- ("p","Para usar Recer hace falta una licencia activa. Al abrir el programa por primera vez aparece la pantalla <b>Activar licencia</b>:"),
- ("steps",["Tocá <b>Cargar licencia…</b> y elegí el archivo de licencia que recibiste.","Si todo sale bien, aparece <i>Licencia activada correctamente</i> y se abre el programa. La licencia define qué módulos tenés: <b>Recer Studio</b> (registro personal), <b>Recer Space</b> (galería) o la <b>Suite</b> (ambos)."]),
+ ("p","Al abrir el programa por primera vez aparece la pantalla <b>Activar licencia</b>:"),
+ ("steps",["Escribí el <b>mail</b> de tu compra y la <b>clave</b> que recibiste, y tocá <b>Activar</b>.","Si todo sale bien, aparece <i>Licencia activada</i> y se abre el programa. La licencia define qué módulos tenés: <b>Recer Studio</b> (registro personal), <b>Recer Space</b> (galería) o la <b>Suite</b> (ambos)."]),
+ ("box2","TU LICENCIA, EN 2 COMPUTADORAS","Cada computadora donde actives ocupa un lugar. Si cambiás de computadora, primero tocá <b>Desactivar esta computadora</b> en <b>Configuración → Licencia</b> y después activá en la nueva. Cada tanto el programa verifica la licencia por su cuenta; si pasa más de un mes sin conexión, te pide conectarte (<b>Verificar ahora</b>) y unos días antes te avisa."),
+ ("box2","SI EL ABONO VENCE","Con el abono anual vencido el programa queda en <b>modo solo lectura</b>: podés ver y exportar todo lo que cargaste, pero no agregar cosas nuevas. Tus datos nunca se pierden; al renovar vuelve todo a la normalidad."),
+ ("p","Si tenés una licencia del formato anterior (un archivo), tocá <b>Tengo un archivo de licencia (formato anterior)</b> y elegilo."),
  ("box2",)+PERM,
  ("h","4. Primer uso"),
  ("steps",["En la pantalla de presentación, tocá <b>Recer Studio</b> (o <b>Recer Space</b>, según tu licencia).","La primera vez, el programa te pide elegir una <b>carpeta de datos</b>: ahí se guardan la base de datos, las fotos de las obras y los archivos que genera.","Completá <b>Mis datos</b> (tu perfil como titular). Es obligatorio para poder seguir."]),

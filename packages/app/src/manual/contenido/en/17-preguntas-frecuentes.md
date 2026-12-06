@@ -38,6 +38,10 @@ This is only possible if the copies have no history of their own. If any of them
 
 The program may be pointing to another data folder, or an external drive may not be connected. See [Getting started](cap:primeros-pasos) and [Settings](cap:configuracion).
 
+## Windows won't let me install the program
+
+Since the program isn't signed with a Microsoft certificate yet, Windows may show the blue **Windows protected your PC** warning when you open the installer. Click **More info** and then **Run anyway**. You only do this once.
+
 ## macOS won't let me open the program
 
 Since the program isn't approved by Apple yet (it isn't signed with a developer account), macOS may block the first opening. With the program already copied to **Applications**:
