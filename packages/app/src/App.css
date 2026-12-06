@@ -4543,4 +4543,7 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 /* Todos los botones con las puntas redondeadas (los que tienen un radio propio lo conservan). */
 button {
   border-radius: 6px;
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+  border: 1px solid transparent;
 }

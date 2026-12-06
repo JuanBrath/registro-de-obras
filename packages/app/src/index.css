@@ -1,4 +1,6 @@
 :root {
+  --boton-fondo: #efefef;
+  --boton-texto: #101010;
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -57,6 +59,8 @@ optgroup {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --boton-fondo: #333333;
+    --boton-texto: #f2f2f2;
     --text: #9ca3af;
     --text-h: #c3c6cf;
     --bg: #16171d;
@@ -99,6 +103,8 @@ optgroup {
 }
 
 :root[data-theme="dark"] {
+  --boton-fondo: #333333;
+  --boton-texto: #f2f2f2;
   --azul-marino: #26354f;
   --azul-marino-borde: #6b7fa3;
   --azul-resalte: #7f95bd;
