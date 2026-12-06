@@ -56,7 +56,7 @@ import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { generarMiniatura } from "../utils/generarMiniatura.js";
 import type { ArchivoMetadata } from "../utils/readImageMetadata.js";
-import { drawPdfHeader, drawSignatureBlock, writeWrappedText, type FirmaEleccion } from "../utils/pdfBranding.js";
+import { drawPdfHeader, drawSignatureBlock, type FirmaEleccion } from "../utils/pdfBranding.js";
 import { InformesModal } from "../components/InformesModal.js";
 import { MenuContextual } from "../components/MenuContextual.js";
 import { armarFichaObra, FichaObraDetalle } from "../components/FichaObraDatos.js";
@@ -66,6 +66,7 @@ import { rehacerImagenesDeObra } from "../utils/rehacerImagenes.js";
 import { tInforme, type InformeIdioma } from "../reports/informeIdioma.js";
 import { resolveFirmaBytes, resolveMembreteLogoBytes, resolveLocalidad } from "../reports/reportBranding.js";
 import { buildObraSeriesDetalladoPdfBytes, type ObraEjemplarDetalle } from "../reports/obraReports.js";
+import { aplanarLineas, dibujarObraEnPdf, limpiarGruposVacios, MARCA_GRUPO, MARCA_TEXTO } from "../utils/pdfObraDescripcion.js";
 import { resolveObraImagenParaPdf } from "../utils/resolveObraImagenPdf.js";
 import { CertificadoEditor } from "../certificados/CertificadoEditor.js";
 import type { DatosStudioCertificado, FormatoCertificado } from "../certificados/datosStudio.js";
@@ -463,7 +464,7 @@ function buildObraDescripcionLineas(
   // para el informe: el idioma del informe solo cambia los titulos/etiquetas
   // del template (ver tInforme(idioma, ...) via el parametro `t`).
   const tEs = (key: TranslationKey, vars?: Record<string, string | number>) => tInforme("es", key, vars);
-  const lineas: string[] = [];
+  const lineas: string[] = [MARCA_GRUPO + t("fichaObra.bloquePieza")];
   if (obra.subtitulo) lineas.push(t("obraForm.subtituloLabel") + ": " + obra.subtitulo);
   if (obra.codigo_inventario) lineas.push(t("obraForm.codigoInventarioLabel") + ": " + obra.codigo_inventario);
   lineas.push(t("obraDetail.artista", { nombre: obra.nombre_completo }));
@@ -503,6 +504,12 @@ function buildObraDescripcionLineas(
     }
   }
   if (ext?.peso) lineas.push(t("obraDetail.peso", { valor: ext.peso }));
+  if (
+    incluirDetalleTecnico &&
+    (ext?.fecha_captura || ext?.anio_edicion || ext?.fecha_creacion || (incluirSoftwareEdicion && esRegistroPersonal && ext?.software_edicion))
+  ) {
+    lineas.push(MARCA_GRUPO + t(obra.categoria_obra === "Fotografia" ? "fichaObra.bloqueCaptura" : "fichaObra.bloqueCreacion"));
+  }
   if (incluirDetalleTecnico && ext?.fecha_captura) {
     lineas.push(`${t("fields.fotografia.fechaCaptura")}: ${formatFechaDDMMYYYY(ext.fecha_captura)}`);
   }
@@ -516,6 +523,7 @@ function buildObraDescripcionLineas(
     lineas.push(`${t("field.fechaCreacion")}: ${formatFechaDDMMYYYY(ext.fecha_creacion)}`);
   }
   if (incluirDetalleTecnico && obra.anio_periodo) lineas.push(`${t("obraForm.anioPeriodoLabel")}: ${obra.anio_periodo}`);
+  if (incluirDetalleTecnico) lineas.push(MARCA_GRUPO + t("fichaObra.bloqueDetalle"));
   if (incluirDetalleTecnico && obra.categoria_obra === "Pintura") {
     if (ext?.materiales_mixtura) {
       lineas.push(`${t("fields.pintura.materialesMixturaLabel")}: ${ext.materiales_mixtura}`);
@@ -672,9 +680,6 @@ function buildObraDescripcionLineas(
       }
     }
   }
-  if (incluirInfoComercial && incluirStatement && obra.statement) {
-    lineas.push(`${t("obraForm.statementLabel")}: ${obra.statement}`);
-  }
   if (incluirDetalleTecnico && obra.categoria_obra === "Fotografia") {
     if (ext?.serie_proyecto) lineas.push(`${t("fields.fotografia.serieProyectoLabel")}: ${ext.serie_proyecto}`);
     if (ext?.subtipo_fotografia === "AnalogicaClasica") {
@@ -769,19 +774,24 @@ function buildObraDescripcionLineas(
       `${t("obraForm.regimenIngresoLabel")}: ${tEs(`obraForm.regimenIngreso${obra.regimen_ingreso}` as TranslationKey)}`,
     );
   }
+  // Los textos largos van al final, cada uno con su titulo, igual que en la ficha en pantalla.
+  if (incluirInfoComercial && incluirStatement && obra.statement) {
+    lineas.push(MARCA_GRUPO + t("obraForm.statementLabel"), MARCA_TEXTO + obra.statement);
+  }
   if (incluirInfoComercial && !esRegistroPersonal && obra.historial_procedencia_exhibiciones) {
     lineas.push(
-      `${t("obraForm.historialProcedenciaExhibicionesLabel")}: ${obra.historial_procedencia_exhibiciones}`,
+      MARCA_GRUPO + t("obraForm.historialProcedenciaExhibicionesLabel"),
+      MARCA_TEXTO + obra.historial_procedencia_exhibiciones,
     );
   }
   if (incluirInfoComercial && incluirNotas && obra.notas) {
-    lineas.push(`${t("obraForm.notasLabel")}: ${obra.notas}`);
+    lineas.push(MARCA_GRUPO + t("obraForm.notasLabel"), MARCA_TEXTO + obra.notas);
   }
   if (incluirTags) {
     const tags = parseTags(obra.tags);
-    if (tags.length > 0) lineas.push(`${t("obraForm.etiquetasLabel")}: ${tags.join(", ")}`);
+    if (tags.length > 0) lineas.push(MARCA_GRUPO + t("obraForm.etiquetasLabel"), MARCA_TEXTO + tags.join(", "));
   }
-  return lineas;
+  return limpiarGruposVacios(lineas);
 }
 
 // La ficha con firma de la galeria es la de galeria (representa a un artista distinto de quien firma como galeria): en registro personal solo se ofrece la ficha sin esa firma.
@@ -1233,52 +1243,21 @@ export function ObraDetail({
         localidad,
         incluirFecha: informeIncluirFecha,
       });
-      // La foto queda pegada al membrete como antes; solo el texto de datos
-      // gana mas aire respecto de la linea dorada del encabezado.
-      const textStartY = startY + 10;
-      const imageBoxSize = 70;
-      let textX = marginLeft;
-      let imageBottom = startY;
-
       const imagenResuelta = await resolveObraImagenParaPdf(context, obra);
-      if (imagenResuelta) {
-        try {
-          const { bytes: imgBytes, formato } = imagenResuelta;
-          const blob = new Blob([imgBytes as BlobPart]);
-          const bitmap = await createImageBitmap(blob);
-          let displayW = imageBoxSize;
-          let displayH = imageBoxSize / (bitmap.width / bitmap.height);
-          if (displayH > imageBoxSize) {
-            displayH = imageBoxSize;
-            displayW = imageBoxSize * (bitmap.width / bitmap.height);
-          }
-          bitmap.close();
-          doc.addImage(imgBytes, formato, marginLeft, startY, displayW, displayH);
-          imageBottom = startY + displayH;
-          // La columna de texto arranca despues del recuadro maximo de la
-          // imagen (no del ancho real, que varia con el aspect ratio), asi
-          // el texto siempre alinea igual sin importar la proporcion de la foto.
-          textX = marginLeft + imageBoxSize + 8;
-        } catch {
-          // Los bytes pasaron la deteccion de formato pero no se pudieron
-          // decodificar (archivo corrupto): la ficha se genera sin imagen.
-        }
-      }
-
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const textWidth = pageWidth - textX - marginLeft;
-
       const lineas = buildObraDescripcionLineas(obra, ext, esRegistroPersonal, (key, vars) => tInforme(informeIdioma, key, vars), {
         incluirNotas: informeIncluirNotas,
         incluirStatement: informeIncluirStatement,
       });
+      // Imagen centrada y datos a todo el ancho, agrupados con los titulos de la ficha en pantalla.
+      const descripcionFinY = await dibujarObraEnPdf(doc, {
+        imgBytes: imagenResuelta?.bytes ?? null,
+        formato: imagenResuelta?.formato ?? null,
+        lineas,
+        marginLeft,
+        startY,
+      });
 
-      let textY = textStartY;
-      for (const linea of lineas) {
-        textY = writeWrappedText(doc, linea, textX, textY, textWidth, { lineHeight: 6 });
-      }
-
-      const tableStartY = Math.max(imageBottom, textY) + 8;
+      const tableStartY = descripcionFinY + 6;
 
       autoTable(doc, {
         startY: tableStartY,
@@ -1463,21 +1442,25 @@ export function ObraDetail({
       };
       const base = `${obra.titulo.replace(/[^a-zA-Z0-9]+/g, "_")}_${ejemplar.numero.replace(/[^a-zA-Z0-9]+/g, "_")}`;
 
+      const descripcionAgrupada = buildObraDescripcionLineas(obra, ext, esRegistroPersonal, tr, {
+        incluirSoftwareEdicion: false,
+        incluirInfoComercial: false,
+        // El comprobante de venta es el unico documento que se recorta a
+        // los datos basicos de identificacion: sin fechas/detalle tecnico
+        // de produccion ni etiquetas internas.
+        ...(ventaInformeSeleccionId === "comprobante"
+          ? { incluirDetalleTecnico: false, incluirDatosTecnicosArchivo: false, incluirTags: false, incluirDimensionesObra: false }
+          : {}),
+      });
+
       const obraDatos = {
         titulo: obra.titulo,
         autor: obra.nombre_completo,
         codigoInventario: obra.codigo_inventario ?? "",
         informeConservacion: ejemplar.informe_conservacion ?? "",
-        descripcionLineas: buildObraDescripcionLineas(obra, ext, esRegistroPersonal, tr, {
-          incluirSoftwareEdicion: false,
-          incluirInfoComercial: false,
-          // El comprobante de venta es el unico documento que se recorta a
-          // los datos basicos de identificacion: sin fechas/detalle tecnico
-          // de produccion ni etiquetas internas.
-          ...(ventaInformeSeleccionId === "comprobante"
-            ? { incluirDetalleTecnico: false, incluirDatosTecnicosArchivo: false, incluirTags: false, incluirDimensionesObra: false }
-            : {}),
-        }),
+        // Texto corrido para comprobante, remito y contrato; el presupuesto usa la version agrupada.
+        descripcionLineas: aplanarLineas(descripcionAgrupada),
+        descripcionAgrupada,
         serie: {
           numero: ejemplar.numero,
           precioVenta: ejemplar.precio_venta,

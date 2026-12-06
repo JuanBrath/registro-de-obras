@@ -3,6 +3,7 @@ import { tInforme, type InformeIdioma } from "./informeIdioma.js";
 import { detectImageFormat } from "../utils/detectImageFormat.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
 import { drawSignatureBlock, fittedImageSize, writeWrappedText } from "../utils/pdfBranding.js";
+import { dibujarObraEnPdf, MARCA_GRUPO } from "../utils/pdfObraDescripcion.js";
 import { nuevoDocConMembrete, type InformeBrandingOpts } from "./reportPdfBase.js";
 
 /** Detalle propio de la serie/ejemplar vendido (distinto del detalle general de la obra). */
@@ -42,6 +43,8 @@ export interface VentaReporteObraDatos {
   codigoInventario: string;
   informeConservacion: string;
   descripcionLineas: string[];
+  /** La misma descripcion con marcas de grupo (titulos), para los documentos que la dibujan agrupada (presupuesto). */
+  descripcionAgrupada?: string[];
   serie: VentaReporteSerieDatos;
 }
 
@@ -144,37 +147,21 @@ export async function buildPresupuestoPdfBytes(
     tInforme(opts.idioma, "obraDetail.presupuestoTitulo", { titulo: obra.titulo }),
     opts,
   );
-  const imageBoxSize = 70;
-  let textX = marginLeft;
-  let imageBottom = startY;
-
-  if (imgBytes) {
-    const formato = detectImageFormat(imgBytes);
-    if (formato) {
-      const { width, height } = await fittedImageSize(imgBytes, imageBoxSize);
-      doc.addImage(imgBytes, formato, marginLeft, startY, width, height);
-      imageBottom = startY + height;
-      textX = marginLeft + imageBoxSize + 8;
-    }
-  }
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const textWidth = pageWidth - textX - marginLeft;
-  let textY = startY;
-  for (const linea of obra.descripcionLineas) {
-    textY = writeWrappedText(doc, linea, textX, textY, textWidth, { lineHeight: 6 });
-  }
-
-  let bottomY = Math.max(imageBottom, textY) + 8;
-  doc.setFont("Inter", "medium");
-  bottomY = writeWrappedText(doc, tInforme(opts.idioma, "obraDetail.presupuestoSerieSubtitulo"), marginLeft, bottomY, pageWidth - marginLeft * 2, {
-    lineHeight: 6,
+  // Imagen centrada y datos de la obra a todo el ancho, agrupados como en la ficha.
+  let bottomY =
+    (await dibujarObraEnPdf(doc, {
+      imgBytes,
+      lineas: obra.descripcionAgrupada ?? obra.descripcionLineas,
+      marginLeft,
+      startY,
+    })) + 8;
+  // El detalle de la serie cotizada, con el mismo estilo de grupo.
+  bottomY = await dibujarObraEnPdf(doc, {
+    imgBytes: null,
+    lineas: [MARCA_GRUPO + tInforme(opts.idioma, "obraDetail.presupuestoSerieSubtitulo"), ...buildSerieLineas(obra.serie, opts.idioma)],
+    marginLeft,
+    startY: bottomY,
   });
-  doc.setFont("Inter", "normal");
-  bottomY += 2;
-  for (const linea of buildSerieLineas(obra.serie, opts.idioma)) {
-    bottomY = writeWrappedText(doc, linea, marginLeft, bottomY, pageWidth - marginLeft * 2, { lineHeight: 6 });
-  }
 
   await drawSignatureBlock(doc, bottomY + 10, { idioma: opts.idioma, firma: opts.firma, firmaBytes: opts.firmaBytes, marginLeft });
   return new Uint8Array(doc.output("arraybuffer"));

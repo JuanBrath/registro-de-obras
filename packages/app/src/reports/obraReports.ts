@@ -1,9 +1,9 @@
 import type { jsPDF } from "jspdf";
 import type { TranslationKey } from "../i18n/LanguageContext.js";
 import { tInforme } from "./informeIdioma.js";
-import { detectImageFormat } from "../utils/detectImageFormat.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
-import { drawSignatureBlock, fittedImageSize, writeWrappedText } from "../utils/pdfBranding.js";
+import { drawSignatureBlock, writeWrappedText } from "../utils/pdfBranding.js";
+import { dibujarObraEnPdf } from "../utils/pdfObraDescripcion.js";
 import { nuevoDocConMembrete, type InformeBrandingOpts } from "./reportPdfBase.js";
 
 export interface ObraEjemplarDetalle {
@@ -40,8 +40,6 @@ export interface ObraEjemplarDetalle {
   /** Ya formateado ("Vendida — Juan Perez (01/02/2026)"), o null si no aplica. */
   ventaTexto: string | null;
 }
-
-const IMAGE_BOX_SIZE = 70;
 
 /** Ficha detallada de una sola serie: todos sus campos, uno por renglon. */
 function escribirEjemplarDetallado(
@@ -126,31 +124,17 @@ export async function buildObraSeriesDetalladoPdfBytes(
   opts: InformeBrandingOpts,
 ): Promise<Uint8Array> {
   const { doc, marginLeft, startY } = await nuevoDocConMembrete(titulo, opts);
-  // La foto queda pegada al membrete; solo el texto de datos gana mas aire
-  // respecto de la linea dorada del encabezado.
-  const textStartY = startY + 10;
-  let textX = marginLeft;
-  let imageBottom = startY;
-
-  if (imgBytes) {
-    const formato = detectImageFormat(imgBytes);
-    if (formato) {
-      const { width, height } = await fittedImageSize(imgBytes, IMAGE_BOX_SIZE);
-      doc.addImage(imgBytes, formato, marginLeft, startY, width, height);
-      imageBottom = startY + height;
-      textX = marginLeft + IMAGE_BOX_SIZE + 8;
-    }
-  }
-
   const pageWidth = doc.internal.pageSize.getWidth();
-  const textWidth = pageWidth - textX - marginLeft;
-  let textY = textStartY;
-  for (const linea of descripcionLineas) {
-    textY = writeWrappedText(doc, linea, textX, textY, textWidth, { lineHeight: 6 });
-  }
+  // Imagen centrada y datos a todo el ancho, agrupados con los titulos de la ficha en pantalla.
+  const descripcionFinY = await dibujarObraEnPdf(doc, {
+    imgBytes,
+    lineas: descripcionLineas,
+    marginLeft,
+    startY,
+  });
 
   const bodyWidth = pageWidth - marginLeft * 2;
-  let bodyY = Math.max(imageBottom, textY) + 8;
+  let bodyY = descripcionFinY + 8;
 
   if (ejemplares.length === 0) {
     bodyY = writeWrappedText(doc, mensajeSinSeries, marginLeft, bodyY, bodyWidth);
