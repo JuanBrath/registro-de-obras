@@ -4482,14 +4482,22 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  width: min(24rem, 100%);
+  width: 100%;
   margin-top: 0.5rem;
 }
 
 .licencia-form label {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0.2rem;
+  text-align: left;
+}
+
+.licencia-form input,
+.licencia-form button[type="submit"] {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .licencia-enlace {
