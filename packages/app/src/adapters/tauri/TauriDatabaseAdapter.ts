@@ -1,6 +1,7 @@
 import Database from "@tauri-apps/plugin-sql";
 import { invoke } from "@tauri-apps/api/core";
 import type { DatabaseAdapter, ExecuteResult, TransactionOptions } from "@registro/core";
+import { bloqueaEscritura, MENSAJE_SOLO_LECTURA } from "../modoSoloLectura.js";
 
 // tauri-plugin-sql keeps a POOL of connections: each execute()/select() call
 // grabs whichever connection is idle, so a raw "BEGIN"/…/"COMMIT" sent as
@@ -21,6 +22,7 @@ class TauriDatabaseAdapter implements DatabaseAdapter {
   }
 
   async execute(sql: string, params: unknown[] = []): Promise<ExecuteResult> {
+    if (bloqueaEscritura(sql)) throw new Error(MENSAJE_SOLO_LECTURA);
     const result = await this.db.execute(sql, params);
     return { rowsAffected: result.rowsAffected, lastInsertId: result.lastInsertId };
   }
@@ -30,6 +32,7 @@ class TauriDatabaseAdapter implements DatabaseAdapter {
   }
 
   async transaction<T>(fn: (tx: DatabaseAdapter) => Promise<T>, options?: TransactionOptions): Promise<T> {
+    if (bloqueaEscritura()) throw new Error(MENSAJE_SOLO_LECTURA);
     const txId = await invoke<string>("db_begin", { dbPath: this.dbPath, foreignKeys: options?.foreignKeys ?? true });
 
     const txAdapter: DatabaseAdapter = {

@@ -8,6 +8,7 @@ import {
   type WorkspaceId,
 } from "@registro/core";
 import { createPlatformAdapterFactory } from "../adapters/createPlatformAdapterFactory.js";
+import { permitirEscrituras } from "../adapters/modoSoloLectura.js";
 
 export interface HelpText {
   es: string;
@@ -183,7 +184,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       // hace parpadear la pantalla de seleccion, solo reemplaza el contexto.
       if (context) await context.db.close();
       const factory = await createPlatformAdapterFactory();
-      const ctx = await openWorkspace(workspace, factory);
+      const ctx = await permitirEscrituras(() => openWorkspace(workspace, factory));
       // Se cargan los tres en paralelo y se aplican juntos (sin await entre
       // los setState): si "context" se publicara antes de que
       // "personalArtista" termine de cargar, habria un instante en el que

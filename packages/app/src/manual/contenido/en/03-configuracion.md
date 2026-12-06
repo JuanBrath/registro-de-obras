@@ -66,3 +66,27 @@ If the backup folder is on an external drive, connect it before backing up.
 Recer numbers a few things on its own: the artist number and the sale certificate number. The **Reset automatic numbering** button makes those numbers start over from the beginning.
 
 > Warning: it can produce duplicate numbers with those already used by existing artists or certificates, and it cannot be undone. That's why it asks you to confirm with **Yes, reset**. Use it only if you know exactly why you need it.
+
+## License
+
+In **Settings**, the **License** section shows who it is issued to, which edition you have, whether it is **Lifetime** or **Annual subscription**, when it expires and until when updates are included. Each license can be used on **two computers**.
+
+### Activating Recer
+
+1. Open Recer. If it is not activated yet, the **Activate license** screen appears.
+2. Enter the **Purchase email** and the **Activation key** (it looks like RECER-XXXX-XXXX and was emailed to you when you bought).
+3. Click **Activate**. An internet connection is only needed for this step.
+
+If you already have a license file in the previous format, click **I have a license file (previous format)** and choose it.
+
+### Using it offline
+
+After activating, Recer works without internet. From time to time (when you open it, and once a day) it verifies the license by itself if there is a connection. If more than a month goes by without a connection, the program asks you to connect: click **Verify now**. No data is lost. A few days before the limit, a notice at the top reminds you.
+
+### Changing computers
+
+To use the license on another computer, click **Deactivate this computer** on the one you will no longer use and activate the new one with your email and key. You can do up to three changes per year; if you need more, write to us.
+
+### If your subscription expires
+
+The program becomes **read-only**: you can view, search and export your works and certificates, but not add or edit anything. Your data is not lost. Once you renew the subscription and click **Verify now**, it goes back to normal.

@@ -123,9 +123,37 @@ export const en: Record<keyof typeof es, string> = {
   "porQueRecer.lema": "Shelter · refuge · protection",
   "workspacePicker.opening": "Opening registry…",
 
+  // Online license (activation, status, notices)
+  "licencia.emailEtiqueta": "Purchase email",
+  "licencia.claveEtiqueta": "Activation key",
+  "licencia.clavePlaceholder": "RECER-XXXX-XXXX",
+  "licencia.activar": "Activate",
+  "licencia.activando": "Activating…",
+  "licencia.ayudaActivar": "Enter the email you bought with and the key we sent you.",
+  "licencia.tengoArchivo": "I have a license file (previous format)",
+  "licencia.modalidadPerpetua": "Lifetime",
+  "licencia.modalidadAbono": "Annual subscription",
+  "licencia.actualizacionesHasta": "Updates included until {{fecha}}",
+  "licencia.equipo": "This computer: {{nombre}}",
+  "licencia.desactivar": "Deactivate this computer",
+  "licencia.desactivando": "Deactivating…",
+  "licencia.desactivarConfirmar": "Deactivate Recer on this computer? You will be able to activate it on another one. It counts as one of the computer changes allowed per year.",
+  "licencia.desactivadaOk": "Done: this computer has been deactivated.",
+  "licencia.revalidarTitulo": "An internet connection is needed",
+  "licencia.revalidarAyuda": "More than a month has passed since Recer last verified your license. Connect to the internet and click “Verify now”. No data is lost.",
+  "licencia.verificarAhora": "Verify now",
+  "licencia.verificando": "Verifying…",
+  "licencia.verificadaOk": "License verified.",
+  "licencia.sinConexion": "Could not connect. Check your internet connection and try again.",
+  "licencia.soloLecturaEtiqueta": "Read-only (subscription expired)",
+  "licencia.avisoSoloLectura": "Your subscription expired on {{vence}}. Recer is read-only: you can view, search and export, but not add or edit. Renew it to edit again.",
+  "licencia.avisoPorVencer": "Your subscription expires on {{vence}}.",
+  "licencia.avisoRevalidar": "Connect to the internet before {{fecha}} so Recer can verify your license.",
+  "licencia.errorSoloLectura": "Recer is read-only because your subscription expired. Renew it to add and edit again.",
+
   // ActivarLicencia
   "activarLicencia.titulo": "Activate license",
-  "activarLicencia.ayuda": "Recer needs an active license to run. Choose the license file you received when you purchased it.",
+  "activarLicencia.ayuda": "Recer needs an active license to run. Activate it with your purchase email and your key.",
 
   // WorkspaceHome
   "workspaceHome.titular": "Owner: {{nombre}}",

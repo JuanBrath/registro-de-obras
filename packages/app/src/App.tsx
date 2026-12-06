@@ -11,6 +11,7 @@ import { useForceReflowOnResize } from "./utils/useForceReflowOnResize.js";
 import { forzarReflowDelRoot } from "./utils/forzarReflowDelRoot.js";
 import { useAutoScrollToAlerts } from "./utils/useAutoScrollToAlerts.js";
 import { BrandHeader } from "./components/BrandHeader.js";
+import { AvisoLicencia } from "./components/AvisoLicencia.js";
 import { ActivarLicencia } from "./screens/ActivarLicencia.js";
 import { WorkspacePicker } from "./screens/WorkspacePicker.js";
 import { WorkspaceHome } from "./screens/WorkspaceHome.js";
@@ -49,6 +50,7 @@ type Screen =
 function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   const { context, personalArtista, close } = useWorkspace();
   const { t } = useLanguage();
+  const { soloLectura } = useEdicion();
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   // Obra que llego desde Lightroom Classic y todavia no se guardo (ver lightroom/lightroom.ts).
   const [precarga, setPrecarga] = useState<RecibidoDeLightroom | null>(null);
@@ -148,7 +150,8 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   // re-render innecesario cuando algun "Volver" lo llama estando ya ahi.
   const goHome = () => setScreen((prev) => (prev.name === "home" ? prev : { name: "home" }));
   const needsPersonalProfile = context.workspace === "personal" && !personalArtista;
-  const activeScreen: Screen = needsPersonalProfile ? { name: "profile" } : screen;
+  // En solo lectura (abono vencido) no se abre "Nueva obra": se vuelve a la lista (el cartel de arriba explica por qué).
+  const activeScreen: Screen = needsPersonalProfile ? { name: "profile" } : soloLectura && screen.name === "nueva-obra" ? { name: "obras" } : screen;
 
   let content: ReactNode;
   switch (activeScreen.name) {
@@ -286,6 +289,7 @@ function AppShell() {
           ⚙
         </button>
       </div>
+      <AvisoLicencia />
       {showManual && <ManualScreen onBack={() => setShowManual(false)} />}
       {/* Con el manual abierto la pantalla de abajo sigue montada (solo oculta), así al cerrarlo se vuelve a ella tal cual estaba. */}
       <div style={{ display: showManual ? "none" : "contents" }}>

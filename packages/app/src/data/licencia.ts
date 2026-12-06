@@ -6,55 +6,100 @@ import { todayISO } from "../utils/today.js";
 
 const LICENCIA_STORE_FILE = "licencia.json";
 
-export type EstadoLicencia =
-  | { estado: "cargando" }
-  | { estado: "sin_licencia" }
-  | { estado: "invalida"; motivo: string }
-  | { estado: "valida"; edicion: EdicionId; titular: string; email: string; emitida: string; vence: string | null };
+/** "solo_lectura": abono vencido. Se puede ver, buscar y exportar; no cargar ni editar. */
+export type ModoLicencia = "normal" | "solo_lectura";
 
-interface LicenciaValidaDesdeRust {
-  firma: string;
+export interface DatosLicencia {
   edicion: EdicionId;
   titular: string;
   email: string;
   emitida: string;
   vence: string | null;
+  /** 1 = archivo suelto anterior (sin control de computadoras); 2 = activada en línea. */
+  version: 1 | 2;
+  modalidad: "perpetua" | "abono" | null;
+  modo: ModoLicencia;
+  actualizacionesHasta: string | null;
+  /** Fecha límite para usar sin conexión (solo versión 2). */
+  revalidarAntes: string | null;
 }
 
-type ErrorLicenciaDesdeRust = { tipo: "vencida"; firma: string; vence: string } | { tipo: "invalida"; motivo: string };
+export type EstadoLicencia =
+  | { estado: "cargando" }
+  | { estado: "sin_licencia"; aviso?: string }
+  | { estado: "invalida"; motivo: string }
+  // Licencia en línea de esta computadora a la que se le pasó el plazo sin conexión: hay que conectarse una vez.
+  | { estado: "revalidar"; revalidarAntes: string }
+  | ({ estado: "valida" } & DatosLicencia);
+
+interface LicenciaValidaDesdeRust extends DatosLicencia {
+  firma: string;
+}
+
+type ErrorLicenciaDesdeRust =
+  | { tipo: "vencida"; firma: string; vence: string }
+  | { tipo: "revalidar"; firma: string; revalidarAntes: string }
+  | { tipo: "invalida"; motivo: string };
+
+type ErrorServidor = { tipo: "servidor"; codigo: string; mensaje: string } | { tipo: "red"; motivo: string };
+
+export interface InfoEquipo {
+  equipoId: string;
+  nombre: string;
+}
+
+/** Respuestas del servidor tras las cuales esta computadora ya no puede usar su licencia guardada. */
+const CODIGOS_QUE_QUITAN_LA_LICENCIA = ["equipo_liberado", "licencia_anulada", "licencia_invalida"];
 
 function esErrorLicencia(error: unknown): error is ErrorLicenciaDesdeRust {
   return typeof error === "object" && error !== null && "tipo" in error;
 }
 
-async function leerFirmasVencidas(): Promise<string[]> {
-  if (!isTauri()) return [];
+function esErrorServidor(error: unknown): error is ErrorServidor {
+  return typeof error === "object" && error !== null && "tipo" in error && ((error as { tipo: string }).tipo === "servidor" || (error as { tipo: string }).tipo === "red");
+}
+
+async function abrirStore() {
   const { Store } = await import("@tauri-apps/plugin-store");
-  const store = await Store.load(LICENCIA_STORE_FILE);
-  return (await store.get<string[]>("firmasVencidas")) ?? [];
+  return Store.load(LICENCIA_STORE_FILE);
 }
 
 /**
- * Una licencia que ya se vio vencer queda recordada acá para siempre (no
- * hace falta limpiar la lista: cada licencia nueva tiene otra firma). Así,
- * si alguien atrasa el reloj del sistema para que esa MISMA licencia vuelva
- * a parecer vigente, igual se sigue rechazando.
+ * La fecha que se usa para validar nunca retrocede: si alguien atrasa el reloj de la computadora para
+ * estirar el plazo sin conexión o un vencimiento, se sigue usando la fecha más reciente que ya se vio.
  */
+async function fechaEfectiva(): Promise<string> {
+  const hoy = todayISO();
+  const store = await abrirStore();
+  const vista = await store.get<string>("ultimaFechaVista");
+  const efectiva = vista && vista > hoy ? vista : hoy;
+  if (efectiva !== vista) {
+    await store.set("ultimaFechaVista", efectiva);
+    await store.save();
+  }
+  return efectiva;
+}
+
+async function leerFirmasVencidas(): Promise<string[]> {
+  if (!isTauri()) return [];
+  const store = await abrirStore();
+  return (await store.get<string[]>("firmasVencidas")) ?? [];
+}
+
+/** Licencias v1 que ya se vieron vencer: no se vuelven a aceptar aunque se atrase el reloj. */
 async function agregarFirmaVencida(firma: string): Promise<void> {
   if (!isTauri()) return;
-  const { Store } = await import("@tauri-apps/plugin-store");
-  const store = await Store.load(LICENCIA_STORE_FILE);
+  const store = await abrirStore();
   const actuales = (await store.get<string[]>("firmasVencidas")) ?? [];
   if (actuales.includes(firma)) return;
   await store.set("firmasVencidas", [...actuales, firma]);
   await store.save();
 }
 
-async function revalidar(contenido: string): Promise<EstadoLicencia> {
+async function evaluar(contenido: string, hoy: string): Promise<EstadoLicencia> {
   try {
-    const datos = await invoke<LicenciaValidaDesdeRust>("validar_licencia", { contenido, hoy: todayISO() });
-    const firmasVencidas = await leerFirmasVencidas();
-    if (firmasVencidas.includes(datos.firma)) {
+    const { firma, ...datos } = await invoke<LicenciaValidaDesdeRust>("validar_licencia", { contenido, hoy });
+    if (datos.version === 1 && (await leerFirmasVencidas()).includes(firma)) {
       return { estado: "invalida", motivo: "Esta licencia ya se había detectado vencida anteriormente." };
     }
     return { estado: "valida", ...datos };
@@ -64,39 +109,154 @@ async function revalidar(contenido: string): Promise<EstadoLicencia> {
         await agregarFirmaVencida(error.firma);
         return { estado: "invalida", motivo: `La licencia venció el ${error.vence}.` };
       }
+      if (error.tipo === "revalidar") return { estado: "revalidar", revalidarAntes: error.revalidarAntes };
       return { estado: "invalida", motivo: error.motivo };
     }
     return { estado: "invalida", motivo: String(error) };
   }
 }
 
+async function guardarLicencia(contenido: string): Promise<void> {
+  const store = await abrirStore();
+  await store.set("archivo", contenido);
+  await store.set("ultimaRevalidacion", Date.now());
+  // Recién conectado con el servidor: se parte de la fecha de hoy.
+  await store.set("ultimaFechaVista", todayISO());
+  await store.save();
+}
+
+async function borrarLicenciaLocal(): Promise<void> {
+  const store = await abrirStore();
+  await store.delete("archivo");
+  await store.delete("ultimaRevalidacion");
+  await store.save();
+}
+
 /**
- * Estado de la licencia de esta instalación, re-validado contra lo guardado
- * de una activación anterior. Se re-valida en cada arranque (no solo se
- * confía en lo guardado) porque el vencimiento depende de "hoy": una
- * licencia válida ayer puede estar vencida hoy aunque el archivo no haya
- * cambiado.
+ * Estado de la licencia de esta instalación, re-validado contra lo guardado. Se re-valida en cada
+ * arranque porque los plazos dependen de "hoy": una licencia válida ayer puede necesitar conexión hoy.
  */
 export async function cargarEstadoLicencia(): Promise<EstadoLicencia> {
   if (!isTauri()) {
     // Mobile/Capacitor: sin flujo de activación todavía, se habilita todo.
-    return { estado: "valida", edicion: "personal_galeria", titular: "", email: "", emitida: "", vence: null };
+    return {
+      estado: "valida",
+      edicion: "personal_galeria",
+      titular: "",
+      email: "",
+      emitida: "",
+      vence: null,
+      version: 1,
+      modalidad: null,
+      modo: "normal",
+      actualizacionesHasta: null,
+      revalidarAntes: null,
+    };
   }
-
-  const { Store } = await import("@tauri-apps/plugin-store");
-  const store = await Store.load(LICENCIA_STORE_FILE);
+  const store = await abrirStore();
   const contenido = await store.get<string>("archivo");
   if (!contenido) return { estado: "sin_licencia" };
-  return revalidar(contenido);
+  return evaluar(contenido, await fechaEfectiva());
+}
+
+export type ResultadoEnLinea =
+  | { ok: true; estado: EstadoLicencia }
+  | {
+      ok: false;
+      mensaje: string;
+      /** No se pudo hablar con el servidor (no es un rechazo de la licencia). */
+      sinConexion: boolean;
+      /** El servidor dijo que esta computadora ya no puede usar la licencia: se borró la copia local. */
+      licenciaQuitada: boolean;
+    };
+
+function describirError(error: unknown): { mensaje: string; sinConexion: boolean; codigo?: string } {
+  if (esErrorServidor(error)) {
+    return error.tipo === "servidor"
+      ? { mensaje: error.mensaje, sinConexion: false, codigo: error.codigo }
+      : { mensaje: error.motivo, sinConexion: true };
+  }
+  return { mensaje: String(error), sinConexion: false };
+}
+
+/** Activa esta computadora con el mail y la clave de la compra. */
+export async function activarEnLinea(email: string, clave: string): Promise<ResultadoEnLinea> {
+  try {
+    const contenido = await invoke<string>("activar_en_linea", { email, clave });
+    const estado = await evaluar(contenido, todayISO());
+    if (estado.estado === "valida") {
+      await guardarLicencia(contenido);
+      return { ok: true, estado };
+    }
+    return {
+      ok: false,
+      mensaje: estado.estado === "invalida" ? estado.motivo : "La licencia recibida no se pudo usar en esta computadora.",
+      sinConexion: false,
+      licenciaQuitada: false,
+    };
+  } catch (error) {
+    const d = describirError(error);
+    return { ok: false, mensaje: d.mensaje, sinConexion: d.sinConexion, licenciaQuitada: false };
+  }
+}
+
+/** Pide al servidor una licencia con las fechas al día. Para las licencias en línea (versión 2). */
+export async function revalidarEnLinea(): Promise<ResultadoEnLinea> {
+  const store = await abrirStore();
+  const actual = await store.get<string>("archivo");
+  if (!actual) return { ok: false, mensaje: "No hay licencia para verificar.", sinConexion: false, licenciaQuitada: false };
+  try {
+    const contenido = await invoke<string>("revalidar_en_linea", { contenido: actual });
+    const estado = await evaluar(contenido, todayISO());
+    if (estado.estado === "valida") {
+      await guardarLicencia(contenido);
+      return { ok: true, estado };
+    }
+    return { ok: false, mensaje: "La licencia recibida no se pudo usar en esta computadora.", sinConexion: false, licenciaQuitada: false };
+  } catch (error) {
+    const d = describirError(error);
+    if (d.codigo && CODIGOS_QUE_QUITAN_LA_LICENCIA.includes(d.codigo)) {
+      await borrarLicenciaLocal();
+      return { ok: false, mensaje: d.mensaje, sinConexion: false, licenciaQuitada: true };
+    }
+    return { ok: false, mensaje: d.mensaje, sinConexion: d.sinConexion, licenciaQuitada: false };
+  }
+}
+
+/** Intento silencioso al abrir la app y una vez por día: ¿hace falta hablar con el servidor? */
+export async function hayQueRevalidar(): Promise<boolean> {
+  if (!isTauri()) return false;
+  const store = await abrirStore();
+  const ultima = await store.get<number>("ultimaRevalidacion");
+  return !ultima || Date.now() - ultima > 20 * 60 * 60 * 1000;
+}
+
+/** Libera esta computadora en el servidor y borra la licencia guardada acá. */
+export async function desactivarEsteEquipo(): Promise<{ ok: true } | { ok: false; mensaje: string }> {
+  const store = await abrirStore();
+  const actual = await store.get<string>("archivo");
+  if (!actual) return { ok: true };
+  try {
+    await invoke("desactivar_en_linea", { contenido: actual });
+    await borrarLicenciaLocal();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, mensaje: describirError(error).mensaje };
+  }
+}
+
+export async function infoEquipo(): Promise<InfoEquipo | null> {
+  if (!isTauri()) return null;
+  try {
+    return await invoke<InfoEquipo>("equipo_info");
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Activa (o reemplaza) la licencia a partir de un archivo que el usuario
- * eligió. Guarda el CONTENIDO CRUDO del archivo (no los campos ya
- * parseados): la firma cubre el string armado a partir de esos campos, así
- * que no hace falta preservar el JSON byte a byte por la firma en sí, pero
- * sí hace falta volver a pasar por validar_licencia en cada arranque (ver
- * cargarEstadoLicencia) — guardar el crudo evita duplicar esa lógica.
+ * Activa (o reemplaza) la licencia a partir de un archivo del formato anterior (v1), por ejemplo el de
+ * quien probaba gratis. Guarda el CONTENIDO CRUDO: se vuelve a validar en cada arranque.
  */
 export async function activarLicenciaDesdeArchivo(ruta: string): Promise<EstadoLicencia> {
   let contenido: string;
@@ -104,18 +264,18 @@ export async function activarLicenciaDesdeArchivo(ruta: string): Promise<EstadoL
     const bytes = await readAbsoluteFileBytes(ruta);
     contenido = new TextDecoder().decode(bytes);
   } catch (err) {
-    // No se re-lanza: si falla la lectura (por ejemplo, macOS bloqueando el
-    // acceso a Escritorio/Documentos/Descargas en esta app no firmada), hay
-    // que poder mostrarlo como motivo en vez de dejar la promesa rechazada
-    // sin que nadie la muestre (ver LicenciaSettings.tsx).
+    // No se re-lanza: si falla la lectura (por ejemplo, macOS bloqueando el acceso a Escritorio/
+    // Documentos/Descargas en esta app no firmada) hay que poder mostrarlo como motivo.
     return { estado: "invalida", motivo: err instanceof Error ? err.message : String(err) };
   }
-  const resultado = await revalidar(contenido);
-  if (resultado.estado === "valida") {
-    const { Store } = await import("@tauri-apps/plugin-store");
-    const store = await Store.load(LICENCIA_STORE_FILE);
-    await store.set("archivo", contenido);
-    await store.save();
-  }
+  const resultado = await evaluar(contenido, await fechaEfectiva());
+  if (resultado.estado === "valida") await guardarLicencia(contenido);
   return resultado;
+}
+
+/** Días que faltan hasta una fecha ISO (negativo si ya pasó). */
+export function diasHasta(fechaISO: string): number {
+  const a = Date.parse(`${todayISO()}T00:00:00Z`);
+  const b = Date.parse(`${fechaISO}T00:00:00Z`);
+  return Math.round((b - a) / 86_400_000);
 }

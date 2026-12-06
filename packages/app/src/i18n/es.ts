@@ -121,9 +121,37 @@ export const es = {
   "porQueRecer.lema": "Resguardo · abrigo · protección",
   "workspacePicker.opening": "Abriendo registro…",
 
+  // Licencia en línea (activación, estado, avisos)
+  "licencia.emailEtiqueta": "Mail de la compra",
+  "licencia.claveEtiqueta": "Clave de activación",
+  "licencia.clavePlaceholder": "RECER-XXXX-XXXX",
+  "licencia.activar": "Activar",
+  "licencia.activando": "Activando…",
+  "licencia.ayudaActivar": "Escribí el mail con el que compraste y la clave que te enviamos.",
+  "licencia.tengoArchivo": "Tengo un archivo de licencia (formato anterior)",
+  "licencia.modalidadPerpetua": "De por vida",
+  "licencia.modalidadAbono": "Abono anual",
+  "licencia.actualizacionesHasta": "Actualizaciones incluidas hasta el {{fecha}}",
+  "licencia.equipo": "Esta computadora: {{nombre}}",
+  "licencia.desactivar": "Desactivar esta computadora",
+  "licencia.desactivando": "Desactivando…",
+  "licencia.desactivarConfirmar": "¿Desactivar Recer en esta computadora? Vas a poder activarlo en otra. Cuenta como uno de los cambios de computadora permitidos por año.",
+  "licencia.desactivadaOk": "Listo: esta computadora quedó desactivada.",
+  "licencia.revalidarTitulo": "Hace falta conectarse a internet",
+  "licencia.revalidarAyuda": "Pasó más de un mes desde la última vez que Recer verificó tu licencia. Conectate a internet y tocá «Verificar ahora». No se pierde ningún dato.",
+  "licencia.verificarAhora": "Verificar ahora",
+  "licencia.verificando": "Verificando…",
+  "licencia.verificadaOk": "Licencia verificada.",
+  "licencia.sinConexion": "No se pudo conectar. Revisá tu conexión a internet y probá de nuevo.",
+  "licencia.soloLecturaEtiqueta": "Solo lectura (abono vencido)",
+  "licencia.avisoSoloLectura": "Tu abono venció el {{vence}}. Recer está en modo solo lectura: podés ver, buscar y exportar, pero no cargar ni editar. Renovalo para volver a editar.",
+  "licencia.avisoPorVencer": "Tu abono vence el {{vence}}.",
+  "licencia.avisoRevalidar": "Conectate a internet antes del {{fecha}} para que Recer verifique tu licencia.",
+  "licencia.errorSoloLectura": "Recer está en modo solo lectura porque tu abono venció. Renovalo para volver a cargar y editar.",
+
   // ActivarLicencia
   "activarLicencia.titulo": "Activar licencia",
-  "activarLicencia.ayuda": "Para usar Recer hace falta una licencia activa. Elegí el archivo de licencia que recibiste al comprarla.",
+  "activarLicencia.ayuda": "Para usar Recer hace falta una licencia activa. Activala con el mail de tu compra y tu clave.",
 
   // WorkspaceHome
   "workspaceHome.titular": "Titular: {{nombre}}",

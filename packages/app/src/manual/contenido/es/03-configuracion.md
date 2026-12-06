@@ -66,3 +66,27 @@ Si la carpeta de copias está en un disco externo, tenés que conectarlo antes d
 Recer numera solo algunas cosas: el número de artista y el número de certificado de venta. El botón **Resetear numeradores automáticos** hace que esos números vuelvan a empezar desde el principio.
 
 > Atención: puede generar números repetidos con los que ya tienen artistas o certificados existentes, y no se puede deshacer. Por eso te pide confirmar con **Sí, resetear**. Usalo solo si sabés bien por qué lo necesitás.
+
+## Licencia
+
+En **Configuración**, la sección **Licencia** muestra a nombre de quién está, qué edición tenés, si es **De por vida** o **Abono anual**, cuándo vence y hasta cuándo tenés actualizaciones incluidas. Cada licencia se puede usar en **dos computadoras**.
+
+### Activar Recer
+
+1. Abrí Recer. Si todavía no está activado, aparece la pantalla **Activar licencia**.
+2. Escribí el **Mail de la compra** y la **Clave de activación** (tiene la forma RECER-XXXX-XXXX y te llegó por mail al comprar).
+3. Tocá **Activar**. Hace falta conexión a internet solo este paso.
+
+Si ya tenés un archivo de licencia del formato anterior, tocá **Tengo un archivo de licencia (formato anterior)** y elegilo.
+
+### Uso sin conexión
+
+Después de activar, Recer funciona sin internet. Cada tanto (al abrirlo, y una vez por día) verifica la licencia por su cuenta si hay conexión. Si pasa más de un mes sin conexión, el programa te pide conectarte: tocá **Verificar ahora**. No se pierde ningún dato. Unos días antes del límite, un aviso de arriba te lo recuerda.
+
+### Cambiar de computadora
+
+Para usar la licencia en otra computadora, en la que ya no vas a usar tocá **Desactivar esta computadora** y activá la nueva con tu mail y tu clave. Podés hacer hasta tres cambios por año; si necesitás más, escribinos.
+
+### Si tu abono vence
+
+El programa pasa a **solo lectura**: podés ver, buscar y exportar tus obras y certificados, pero no cargar ni editar nada. Tus datos no se pierden. Al renovar el abono y tocar **Verificar ahora**, vuelve a la normalidad.

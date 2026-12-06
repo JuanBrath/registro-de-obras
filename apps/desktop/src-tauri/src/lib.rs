@@ -1,3 +1,4 @@
+mod activacion;
 mod db_commands;
 mod exportar_imagen;
 mod fs_commands;
@@ -47,6 +48,10 @@ pub fn run() {
       lightroom::borrar_envio_lightroom,
       lightroom::pedir_abrir_en_lightroom,
       licencia::validar_licencia,
+      activacion::equipo_info,
+      activacion::activar_en_linea,
+      activacion::revalidar_en_linea,
+      activacion::desactivar_en_linea,
       imagen::convertir_imagen_a_jpeg,
       imagen::leer_archivo_crudo,
       exportar_imagen::exportar_imagen_obra,

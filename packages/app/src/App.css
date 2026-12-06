@@ -4474,3 +4474,33 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   flex: 1;
   min-width: 6rem;
 }
+
+/* Activación con mail y clave (LicenciaSettings.tsx) y cartel de licencia (AvisoLicencia.tsx). */
+.licencia-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(24rem, 100%);
+  margin-top: 0.5rem;
+}
+
+.licencia-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.licencia-enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 0.75rem;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.aviso-licencia {
+  margin: 0.5rem 1rem 0;
+}
