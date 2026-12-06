@@ -103,6 +103,8 @@ interface ObraRow {
   historial_procedencia_exhibiciones: string | null;
   notas: string | null;
   statement: string | null;
+  notas_en: string | null;
+  statement_en: string | null;
   calificacion: number;
 }
 
@@ -457,6 +459,9 @@ function buildObraDescripcionLineas(
     // (obra.serie.dimensiones), asi que este se omite y el llamador agrega
     // el de la serie aparte.
     incluirDimensionesObra = true,
+    // Idioma del informe: decide si el statement y las notas salen en español, en inglés (si hay
+    // version en ingles; si no, el español tal cual) o en los dos.
+    idiomaTextos = "es" as "es" | "en" | "ambos",
   } = {},
 ): string[] {
   // Los valores cargados en el sistema (categoria, subtipo, tecnica, estado,
@@ -786,8 +791,18 @@ function buildObraDescripcionLineas(
     );
   }
   // Los textos largos van al final, cada uno con su titulo, igual que en la ficha en pantalla.
-  if (incluirInfoComercial && incluirStatement && obra.statement) {
-    lineas.push(MARCA_GRUPO + t("obraForm.statementLabel"), MARCA_TEXTO + obra.statement);
+  // Texto largo en el idioma del informe (una o dos versiones).
+  const textosEnIdioma = (textoEs: string | null, textoEn: string | null): string[] => {
+    const es_ = textoEs?.trim() ? textoEs : "";
+    const en_ = textoEn?.trim() ? textoEn : "";
+    if (idiomaTextos === "es") return es_ ? [es_] : [];
+    if (idiomaTextos === "en") return en_ || es_ ? [en_ || es_] : [];
+    if (es_ && en_) return [`(ES) ${es_}`, `(EN) ${en_}`];
+    return es_ || en_ ? [es_ || en_] : [];
+  };
+  const textosStatement = textosEnIdioma(obra.statement, obra.statement_en);
+  if (incluirInfoComercial && incluirStatement && textosStatement.length > 0) {
+    lineas.push(MARCA_GRUPO + t("obraForm.statementLabel"), ...textosStatement.map((x) => MARCA_TEXTO + x));
   }
   if (incluirInfoComercial && !esRegistroPersonal && obra.historial_procedencia_exhibiciones) {
     lineas.push(
@@ -795,8 +810,9 @@ function buildObraDescripcionLineas(
       MARCA_TEXTO + obra.historial_procedencia_exhibiciones,
     );
   }
-  if (incluirInfoComercial && incluirNotas && obra.notas) {
-    lineas.push(MARCA_GRUPO + t("obraForm.notasLabel"), MARCA_TEXTO + obra.notas);
+  const textosNotas = textosEnIdioma(obra.notas, obra.notas_en);
+  if (incluirInfoComercial && incluirNotas && textosNotas.length > 0) {
+    lineas.push(MARCA_GRUPO + t("obraForm.notasLabel"), ...textosNotas.map((x) => MARCA_TEXTO + x));
   }
   if (incluirTags) {
     const tags = parseTags(obra.tags);
@@ -918,7 +934,7 @@ export function ObraDetail({
                 obra.ubicacion_fisica_actual, obra.en_lightroom, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
                 obra.artista_id, artista.nombre_completo, obra.subtitulo, obra.codigo_inventario,
                 obra.anio_periodo, obra.regimen_ingreso, obra.historial_procedencia_exhibiciones, obra.notas,
-                obra.statement, obra.calificacion
+                obra.statement, obra.notas_en, obra.statement_en, obra.calificacion
          FROM obra JOIN artista ON artista.id = obra.artista_id
          WHERE obra.id = ?`,
         [obraId],
@@ -1191,6 +1207,7 @@ export function ObraDetail({
         ...(tipo === "terceros" ? { incluirSoftwareEdicion: false, incluirDatosTecnicosArchivo: false, incluirTags: false } : {}),
         incluirNotas: informeIncluirNotas,
         incluirStatement: informeIncluirStatement,
+        idiomaTextos: informeIdioma,
       });
       const mensajeSinSeries = t(
         tipo === "no_disponibles" ? "obraDetail.sinSeriesNoDisponibles" : "obraDetail.sinSeriesDisponibles",
@@ -1258,6 +1275,7 @@ export function ObraDetail({
       const lineas = buildObraDescripcionLineas(obra, ext, esRegistroPersonal, (key, vars) => tInforme(informeIdioma, key, vars), {
         incluirNotas: informeIncluirNotas,
         incluirStatement: informeIncluirStatement,
+        idiomaTextos: informeIdioma,
       });
       // Imagen centrada y datos a todo el ancho, agrupados con los titulos de la ficha en pantalla.
       const descripcionFinY = await dibujarObraEnPdf(doc, {
@@ -1456,6 +1474,7 @@ export function ObraDetail({
       const descripcionAgrupada = buildObraDescripcionLineas(obra, ext, esRegistroPersonal, tr, {
         incluirSoftwareEdicion: false,
         incluirInfoComercial: false,
+        idiomaTextos: ventaInformeIdioma,
         // El comprobante de venta es el unico documento que se recorta a
         // los datos basicos de identificacion: sin fechas/detalle tecnico
         // de produccion ni etiquetas internas.
@@ -1696,6 +1715,8 @@ export function ObraDetail({
     historialProcedenciaExhibiciones: string;
     notas: string;
     statement: string;
+    notasEn: string;
+    statementEn: string;
     ubicacion: string;
     enLightroom: EnLightroom;
     tags: string[];
@@ -1791,7 +1812,7 @@ export function ObraDetail({
         `UPDATE obra SET
            titulo = ?, categoria_obra = ?, ubicacion_fisica_actual = ?, tags = ?, es_seriada = ?, sin_limite = ?, artista_id = ?,
            subtitulo = ?, codigo_inventario = ?, anio_periodo = ?, regimen_ingreso = ?,
-           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, calificacion = ?, en_lightroom = ?
+           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, notas_en = ?, statement_en = ?, calificacion = ?, en_lightroom = ?
          WHERE id = ?`,
         [
           fields.titulo,
@@ -1808,6 +1829,8 @@ export function ObraDetail({
           fields.historialProcedenciaExhibiciones || null,
           fields.notas || null,
           fields.statement || null,
+          fields.notasEn || null,
+          fields.statementEn || null,
           fields.calificacion,
           esRegistroPersonal ? fields.enLightroom || null : obra.en_lightroom,
           obraId,
@@ -3187,6 +3210,8 @@ function ObraEditForm({
     historialProcedenciaExhibiciones: string;
     notas: string;
     statement: string;
+    notasEn: string;
+    statementEn: string;
     ubicacion: string;
     enLightroom: EnLightroom;
     tags: string[];
@@ -3214,6 +3239,8 @@ function ObraEditForm({
   );
   const [notas, setNotas] = useState(obra.notas ?? "");
   const [statement, setStatement] = useState(obra.statement ?? "");
+  const [notasEn, setNotasEn] = useState(obra.notas_en ?? "");
+  const [statementEn, setStatementEn] = useState(obra.statement_en ?? "");
   const [artistaId, setArtistaId] = useState<number | null>(obra.artista_id);
   const tituloInputRef = useRef<HTMLInputElement>(null);
   const [secciones, setSecciones] = useState({ identificacion: true, clasificacion: false, creacion: false, rigurosa: false, edicion: false, textos: false });
@@ -3587,6 +3614,8 @@ function ObraEditForm({
         historialProcedenciaExhibiciones,
         notas,
         statement,
+        notasEn,
+        statementEn,
         ubicacion,
         enLightroom,
         tags,
@@ -4231,6 +4260,10 @@ function ObraEditForm({
         onCambiar={(abierta) => alternarSeccion("textos", abierta)}
       >
       {camposCategoria("statement")}
+      <label>
+        {t("obraForm.statementEnLabel")} <HelpIcon fieldKey="statement_en" />
+        <textarea rows={3} value={statementEn} onChange={(e) => setStatementEn(e.target.value)} />
+      </label>
       {!esRegistroPersonal && (
         <label>
           {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}
@@ -4249,6 +4282,11 @@ function ObraEditForm({
         </NotasLabel>{" "}
         <HelpIcon fieldKey="notas_obra" />
         <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+      </label>
+
+      <label>
+        {t("obraForm.notasEnLabel")} <HelpIcon fieldKey="notas_obra_en" />
+        <textarea rows={3} value={notasEn} onChange={(e) => setNotasEn(e.target.value)} />
       </label>
 
       <div className="campo-con-ayuda">

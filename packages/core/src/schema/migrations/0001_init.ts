@@ -90,6 +90,7 @@ import { migration0090ObraSinLimite } from "./0090_obra_sin_limite.js";
 import { migration0091SeleccionGrupo } from "./0091_seleccion_grupo.js";
 import { migration0092ObraRutaLightroom } from "./0092_obra_ruta_lightroom.js";
 import { migration0093ObraEnLightroom } from "./0093_obra_en_lightroom.js";
+import { migration0094ObraTextosIngles } from "./0094_obra_textos_ingles.js";
 
 export interface Migration {
   name: string;
@@ -311,4 +312,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   migration0091SeleccionGrupo,
   migration0092ObraRutaLightroom,
   migration0093ObraEnLightroom,
+  migration0094ObraTextosIngles,
 ];

@@ -379,6 +379,8 @@ export const es = {
   "obraForm.historialProcedenciaExhibicionesLabel": "Historial de procedencia y exhibiciones",
   "obraForm.notasLabel": "Notas",
   "obraForm.statementLabel": "Statement",
+  "obraForm.statementEnLabel": "Statement en inglés",
+  "obraForm.notasEnLabel": "Notas en inglés",
   "obraForm.artistaLabel": "Artista",
   "obraForm.ubicacionArchivoLabel": "Ubicación del archivo original",
   "obraForm.enLightroomLabel": "Incluido en Lightroom Classic",

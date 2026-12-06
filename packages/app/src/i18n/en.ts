@@ -380,6 +380,8 @@ export const en: Record<keyof typeof es, string> = {
   "obraForm.historialProcedenciaExhibicionesLabel": "Provenance and exhibition history",
   "obraForm.notasLabel": "Notes",
   "obraForm.statementLabel": "Statement",
+  "obraForm.statementEnLabel": "Statement in English",
+  "obraForm.notasEnLabel": "Notes in English",
   "obraForm.artistaLabel": "Artist",
   "obraForm.ubicacionArchivoLabel": "Original file location",
   "obraForm.enLightroomLabel": "Included in Lightroom Classic",
