@@ -30,8 +30,12 @@ When you click **Generate report** a window opens where you choose what to produ
 - **Report language**: **Español**, **English** or **Ambos / Both** (both languages in the same document). It changes the fixed titles and texts; the data comes out as you entered it. Contracts are generated in Spanish only.
 - **Logo**: **With logo** or **Without logo**. With logo it uses the one you saved in your profile; if you haven't saved one, it uses the Recer monogram.
 - **Date in the letterhead**: **With date** or **Without date** (in the reports that offer it). Next to the date goes your city, if you entered it.
-- **Notes** and **Statement**: **Include** or **Omit** (in an artwork's report, when it has those texts filled in).
+- **Notes** and **Statement**: **Include** or **Omit** (in an artwork's report, when it has those texts filled in). They sit side by side. In an English report the **English** versions you entered on the artwork are used (if they are missing, the Spanish text comes out); with **Ambos / Both** both appear, marked (ES) and (EN).
 - **Signature**: **No signature**, **Digital signature** (uses the signature image from your profile; it's disabled if you haven't saved one) or **Space for handwritten signature** (leaves a line to sign by hand).
+
+## What an artwork report looks like
+
+The artwork sheet, the series details, the report for third parties and the quote share the same design: the artwork image centered below the letterhead and, below it, the data across the full width of the page. The data is grouped under the same titles as the on-screen sheet (for example, **The piece**, **Editing and file** or **Technical details**), each in a gray bar with a blue line, followed by **Statement**, **Notes** and **Tags**. A group with no data does not appear. With **Ambos / Both**, each item carries both labels together and the value only once (for example, "Artista / Artist: …").
 
 ## Reports for a copy
 

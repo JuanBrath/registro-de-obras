@@ -64,8 +64,8 @@ This is the same as the **LrC** button (see above and [Lightroom Classic](cap:li
 
 ## Editing the artwork
 
-1. Click **Edit artwork**. The sheet turns into a form just like the one used to add artworks, with the current data. See [Adding a new artwork](cap:nueva-obra).
-2. Open the section you need by clicking its title and change the details. The sections are **Identification** (open at first), **Category and classification** (the category, the subtype and, in photography, the series or project, the original file location and whether it is included in Lightroom), **Capture data** (in the other categories, **Creation data**), **Master file** (in digital photography; in the others it is the rigorous record of each type), **Edition, copies and size** and **Statement, notes and tags** (in Recer Space, **Statement, notes, provenance and tags**). The artwork image always stays at the top, outside the sections. To the right of each title it says **Complete**, **Empty** or how many fields are left to fill in (not all of them are required). When you open a section, the one that was open closes by itself. To see everything at once, click **Expand all** (top right): it opens all six sections together, and the same button then reads **Collapse all** to close them. In the Statement and notes section there are also **Statement in English** and **Notes in English** (optional): an English report uses them, and if they are empty it uses the Spanish text; with Spanish and English together both appear. The save and cancel buttons always stay in view at the bottom.
+1. Click **Edit artwork**. The sheet turns into a form with the current data, organized in sections (adding a new artwork, by contrast, shows all the fields together). See [Adding a new artwork](cap:nueva-obra).
+2. Open the section you need by clicking its title and change the details. The sections are **Identification** (open at first), **Category and classification** (the category, the subtype and, in photography, the series or project, the original file location and whether it is included in Lightroom), **Capture data** (in the other categories, **Creation data**), **Master file** (in digital photography; in the others it is the rigorous record of each type), **Edition, copies and size** and **Statement, notes and tags** (in Recer Space, **Statement, notes, provenance and tags**). The artwork image always stays at the top, outside the sections: the thumbnail on the left, with **Change image…** and **Remove image** beside it, and **Expand all** on the right. To the right of each title it says **Complete**, **Empty** or how many fields are left to fill in (not all of them are required). When you open a section, the one that was open closes by itself. To see everything at once, click **Expand all** (top right): it opens all six sections together, and the same button then reads **Collapse all** to close them. In the Statement and notes section there are also **Statement in English** and **Notes in English** (optional): an English report uses them, and if they are empty it uses the Spanish text; with Spanish and English together both appear. The save and cancel buttons always stay in view at the bottom.
 3. Click **Save changes**.
 
 Things worth knowing when editing:
@@ -75,13 +75,14 @@ Things worth knowing when editing:
 - **Lowering the number of editions or artist's proofs**: the program removes the ones with the highest numbers. It only allows it if those copies have no history of their own, and before saving it tells you exactly which ones will be removed ("This action can't be undone").
 - **Adding artist's proofs**: in unique, editioned and non-editioned artworks, the artist's proofs field also lets you raise the number (even if you had deleted them all); the new ones are created blank.
 - **Changing the category**: the data specific to the previous category is replaced by that of the new one.
+- While you edit, the ✕ at the top and the button at the bottom read **Cancel** and take you back to the artwork sheet; only from the sheet do they take you to the list.
 - If you leave with unsaved changes, the program asks **Leave anyway and discard them?**, with the options **Yes, leave without saving** and **Keep editing**.
 
 ## Generating reports for the artwork
 
 Click **Generate report**. You choose which report to produce:
 
-- **Sheet of the piece**: all the artwork's data. If it's an edition you can include **All series** or **Choose specific series** (ticking which ones).
+- **Sheet of the piece**: all the artwork's data, with the image centered at the top and the data grouped under the same titles as the on-screen sheet (see [Reports and PDF documents](cap:informes)). If it's an edition you can include **All series** or **Choose specific series** (ticking which ones).
 - **Unavailable series (detail)**: the detail of the copies that are not available (sold, reserved, on display…).
 - **Available series (detail)**: the detail of the available copies.
 - **Detail of the first available series**: only the first free copy.

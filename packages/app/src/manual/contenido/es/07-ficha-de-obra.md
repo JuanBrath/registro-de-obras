@@ -64,8 +64,8 @@ Es lo mismo que el botón **LrC** (ver más arriba y [Lightroom Classic](cap:lig
 
 ## Editar la obra
 
-1. Tocá **Editar obra**. La ficha se convierte en un formulario igual al de carga, con los datos actuales. Ver [Cargar una obra nueva](cap:nueva-obra).
-2. Abrí la sección que necesites tocando su título y cambiá los datos. Las secciones son **Identificación** (abierta al empezar), **Categoría y clasificación** (la categoría, el subtipo y, en fotografía, la serie o proyecto, la ubicación del archivo original y si está incluido en Lightroom), **Datos de captura** (en las otras categorías, **Datos de creación**), **Archivo maestro** (en fotografía digital; en las demás es la ficha rigurosa de cada tipo), **Edición, copias y medidas** y **Statement, notas y etiquetas** (en Recer Space, **Statement, notas, procedencia y etiquetas**). La imagen de la obra queda siempre arriba, fuera de las secciones. A la derecha de cada título dice **Completo**, **Vacío** o cuántos campos quedan sin completar (no todos son obligatorios). Al abrir una sección, la que estaba abierta se cierra sola. Si querés ver todo junto, tocá **Desplegar todo** (arriba a la derecha): abre las seis secciones de una vez, y el mismo botón pasa a decir **Plegar todo** para cerrarlas. En la sección de Statement y notas hay además **Statement en inglés** y **Notas en inglés** (opcionales): si hacés un informe en inglés los usa, y si están vacíos usa el texto en español; con español e inglés juntos salen los dos. Los botones de guardar y cancelar quedan siempre a la vista, abajo.
+1. Tocá **Editar obra**. La ficha se convierte en un formulario con los datos actuales, ordenado en secciones (la carga de una obra nueva, en cambio, muestra todos los campos juntos). Ver [Cargar una obra nueva](cap:nueva-obra).
+2. Abrí la sección que necesites tocando su título y cambiá los datos. Las secciones son **Identificación** (abierta al empezar), **Categoría y clasificación** (la categoría, el subtipo y, en fotografía, la serie o proyecto, la ubicación del archivo original y si está incluido en Lightroom), **Datos de captura** (en las otras categorías, **Datos de creación**), **Archivo maestro** (en fotografía digital; en las demás es la ficha rigurosa de cada tipo), **Edición, copias y medidas** y **Statement, notas y etiquetas** (en Recer Space, **Statement, notas, procedencia y etiquetas**). La imagen de la obra queda siempre arriba, fuera de las secciones: la miniatura a la izquierda, con **Cambiar imagen…** y **Quitar imagen** al lado, y **Desplegar todo** a la derecha. A la derecha de cada título dice **Completo**, **Vacío** o cuántos campos quedan sin completar (no todos son obligatorios). Al abrir una sección, la que estaba abierta se cierra sola. Si querés ver todo junto, tocá **Desplegar todo** (arriba a la derecha): abre las seis secciones de una vez, y el mismo botón pasa a decir **Plegar todo** para cerrarlas. En la sección de Statement y notas hay además **Statement en inglés** y **Notas en inglés** (opcionales): si hacés un informe en inglés los usa, y si están vacíos usa el texto en español; con español e inglés juntos salen los dos. Los botones de guardar y cancelar quedan siempre a la vista, abajo.
 3. Tocá **Guardar cambios**.
 
 Cosas que conviene saber al editar:
@@ -75,13 +75,14 @@ Cosas que conviene saber al editar:
 - **Bajar la cantidad de ediciones o de pruebas de autor**: el programa elimina las de número más alto. Solo lo permite si esas copias no tienen historial propio, y antes de guardar te avisa exactamente cuáles se van a eliminar ("Esta acción no se puede deshacer").
 - **Agregar pruebas de autor**: en obras únicas, seriadas y sin serie, el campo de pruebas de autor también permite subir la cantidad (incluso si habías eliminado todas); las nuevas se crean en blanco.
 - **Cambiar la categoría**: los datos específicos de la categoría anterior se reemplazan por los de la nueva.
+- Mientras editás, la ✕ de arriba y el botón de abajo dicen **Cancelar** y te devuelven a la ficha de la obra; recién desde la ficha te llevan al listado.
 - Si salís con cambios sin guardar, el programa pregunta **¿Salir igual y abandonarlos?**, con las opciones **Sí, salir sin guardar** y **Seguir editando**.
 
 ## Generar informes de la obra
 
 Tocá **Generar informe**. Elegís qué informe sacar:
 
-- **Ficha de la obra**: todos los datos de la obra. Si es seriada podés incluir **Todas las series** o **Elegir series específicas** (tildando cuáles).
+- **Ficha de la obra**: todos los datos de la obra, con la imagen centrada arriba y los datos agrupados con los mismos títulos que la ficha en pantalla (ver [Informes y documentos en PDF](cap:informes)). Si es seriada podés incluir **Todas las series** o **Elegir series específicas** (tildando cuáles).
 - **Series no disponibles (detalle)**: el detalle de las copias que no están disponibles (vendidas, reservadas, en exhibición…).
 - **Series disponibles (detalle)**: el detalle de las copias disponibles.
 - **Detalle de la primera serie disponible**: solo la primera copia libre.

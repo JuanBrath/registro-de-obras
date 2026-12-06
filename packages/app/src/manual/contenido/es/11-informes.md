@@ -30,8 +30,12 @@ Al tocar **Generar informe** se abre una ventana donde elegís qué sacar y cóm
 - **Idioma del informe**: **Español**, **English** o **Ambos / Both** (en el mismo documento, los dos idiomas). Cambia los títulos y textos fijos; los datos salen como los cargaste. Los contratos se generan solo en español.
 - **Logo**: **Con logo** o **Sin logo**. Con logo usa el que cargaste en tu perfil; si no cargaste ninguno, usa el monograma de Recer.
 - **Fecha en el membrete**: **Con fecha** o **Sin fecha** (en los informes que lo ofrecen). Junto a la fecha va tu localidad, si la cargaste.
-- **Notas** y **Statement**: **Incluir** u **Omitir** (en el informe de una obra, cuando tiene esos textos cargados).
+- **Notas** y **Statement**: **Incluir** u **Omitir** (en el informe de una obra, cuando tiene esos textos cargados). Van uno al lado del otro. En un informe en inglés se usan las versiones **en inglés** que cargaste en la obra (si faltan, sale el texto en español); con **Ambos / Both** salen las dos, marcadas (ES) y (EN).
 - **Firma**: **Sin firma**, **Firma digital** (usa la imagen de firma de tu perfil; queda deshabilitada si no cargaste ninguna) o **Espacio para firma manuscrita** (deja una línea para firmar a mano).
+
+## Cómo se ve el informe de una obra
+
+La ficha de la obra, los detalles de series, el informe para terceros y el presupuesto comparten el mismo diseño: la imagen de la obra centrada debajo del membrete y, debajo, los datos a todo el ancho de la hoja. Los datos van agrupados con los mismos títulos que la ficha en pantalla (por ejemplo, **La pieza**, **Edición y archivo** o **Detalle técnico**), cada uno en una barra gris con una línea azul, y después **Statement**, **Notas** y **Etiquetas**. Un grupo sin datos no aparece. Con **Ambos / Both**, cada dato lleva las dos etiquetas juntas y el valor una sola vez (por ejemplo, "Artista / Artist: …").
 
 ## Informes de una copia
 
