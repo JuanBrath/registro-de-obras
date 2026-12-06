@@ -4512,3 +4512,27 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
   justify-content: flex-end;
   margin-bottom: 0.5rem;
 }
+
+/* Statement y Notas de la ficha: el título lleva el mismo fondo gris y la misma línea que el de cada bloque. */
+.ficha-texto {
+  border-top: none;
+  padding-top: 0;
+}
+
+.ficha-texto summary {
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--azul-marino-borde);
+}
+
+/* Edición de la obra: el título de cada sección con fondo gris, como en la ficha. */
+.seccion-plegable-titulo {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+.seccion-plegable {
+  padding-bottom: 0.25rem;
+}
