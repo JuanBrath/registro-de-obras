@@ -4602,3 +4602,8 @@ button {
 .obra-edit-imagen-controles .image-file-field-row > button {
   width: 100%;
 }
+
+/* Un renglón de aire entre la cabecera (miniatura y botones) y la primera sección. */
+.obra-edit-cabecera {
+  margin-bottom: 1.1rem;
+}
