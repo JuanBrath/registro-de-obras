@@ -4323,7 +4323,9 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 
 .ficha-bloque h3 {
   margin: 0 0 0.6rem;
-  padding-bottom: 0.35rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-panel);
   border-bottom: 1px solid var(--azul-marino-borde);
   font-size: 1rem;
   font-weight: 600;
