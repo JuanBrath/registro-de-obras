@@ -3703,28 +3703,6 @@ function ObraEditForm({
 
   return (
     <div className="obra-form" onKeyDown={focusNextOnEnter}>
-      <div className="seccion-plegable-acciones">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            const todasAbiertas = Object.values(secciones).every(Boolean);
-            setSecciones({
-              identificacion: !todasAbiertas,
-              categoria: !todasAbiertas,
-              edicion: !todasAbiertas,
-              textos: !todasAbiertas,
-            });
-          }}
-        >
-          {Object.values(secciones).every(Boolean) ? t("seccion.plegarTodo") : t("seccion.desplegarTodo")}
-        </button>
-      </div>
-      <SeccionPlegable
-        titulo={t("seccion.identificacion")}
-        abierta={secciones.identificacion}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, identificacion: abierta }))}
-      >
       <label>
         {imagePreviewUrl ? (
           <img src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />
@@ -3760,6 +3738,28 @@ function ObraEditForm({
         </div>
       </label>
 
+      <div className="seccion-plegable-acciones">
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            const todasAbiertas = Object.values(secciones).every(Boolean);
+            setSecciones({
+              identificacion: !todasAbiertas,
+              categoria: !todasAbiertas,
+              edicion: !todasAbiertas,
+              textos: !todasAbiertas,
+            });
+          }}
+        >
+          {Object.values(secciones).every(Boolean) ? t("seccion.plegarTodo") : t("seccion.desplegarTodo")}
+        </button>
+      </div>
+      <SeccionPlegable
+        titulo={t("seccion.identificacion")}
+        abierta={secciones.identificacion}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, identificacion: abierta }))}
+      >
       <label>
         {t("obraForm.codigoInventarioLabel")} <HelpIcon fieldKey="codigo_inventario" />
         <input type="text" value={codigoInventario} onChange={(e) => setCodigoInventario(e.target.value)} />
