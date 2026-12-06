@@ -1,6 +1,5 @@
 "$$$/RecerStudio/Menu=Cargar obra en Recer Studio…"
 "$$$/RecerStudio/Titulo=Recer Studio"
-"$$$/RecerStudio/SoloMac=Este complemento solo funciona en macOS."
 "$$$/RecerStudio/SinFoto=Primero elegí una foto."
 "$$$/RecerStudio/ErrorExportar=No se pudo preparar la foto: ^1"
 "$$$/RecerStudio/ErrorGeneral=No se pudo mandar la foto a Recer Studio: ^1"

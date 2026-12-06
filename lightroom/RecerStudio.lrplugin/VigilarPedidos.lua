@@ -54,10 +54,13 @@ LrTasks.startAsyncTask(function()
   -- Misma base que lightroom-entrada (ver CargarObra.lua), pero una carpeta hermana aparte para no
   -- mezclarse con los envios de Lightroom hacia Studio (esta va en la direccion opuesta).
   local casa = LrPathUtils.getStandardFilePath('home')
-  local carpeta = LrPathUtils.child(
-    LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app'),
-    'lightroom-pedido'
-  )
+  local datosRecer
+  if WIN_ENV then
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), 'com.registrodeobras.app')
+  else
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app')
+  end
+  local carpeta = LrPathUtils.child(datosRecer, 'lightroom-pedido')
   while true do
     LrTasks.pcall(revisarPedido, carpeta)
     LrTasks.sleep(1.5)

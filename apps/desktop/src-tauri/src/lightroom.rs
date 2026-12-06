@@ -46,9 +46,37 @@ pub struct EstadoLightroom {
     pub carpeta: String,
 }
 
+#[cfg(not(target_os = "windows"))]
 fn carpeta_modulos() -> Result<PathBuf, String> {
     let home = std::env::var("HOME").map_err(|_| "No se encontró la carpeta personal.".to_string())?;
     Ok(PathBuf::from(home).join("Library/Application Support/Adobe/Lightroom/Modules"))
+}
+
+// En Windows los complementos de Lightroom viven en %APPDATA%\Adobe\Lightroom\Modules.
+#[cfg(target_os = "windows")]
+fn carpeta_modulos() -> Result<PathBuf, String> {
+    let datos = std::env::var("APPDATA").map_err(|_| "No se encontró la carpeta de datos del usuario.".to_string())?;
+    Ok(PathBuf::from(datos).join("Adobe").join("Lightroom").join("Modules"))
+}
+
+// Donde Adobe instala Lightroom Classic en Windows (o None si no esta).
+#[cfg(target_os = "windows")]
+fn lightroom_exe() -> Option<PathBuf> {
+    ["ProgramFiles", "ProgramW6432"]
+        .iter()
+        .filter_map(|v| std::env::var(v).ok())
+        .map(|base| PathBuf::from(base).join("Adobe").join("Adobe Lightroom Classic").join("Lightroom.exe"))
+        .find(|ruta| ruta.exists())
+}
+
+#[cfg(target_os = "windows")]
+fn lightroom_instalado() -> bool {
+    lightroom_exe().is_some()
+}
+
+#[cfg(not(target_os = "windows"))]
+fn lightroom_instalado() -> bool {
+    Path::new("/Applications/Adobe Lightroom Classic").exists()
 }
 
 fn carpeta_complemento() -> Result<PathBuf, String> {
@@ -75,8 +103,7 @@ pub fn estado_lightroom() -> Result<EstadoLightroom, String> {
     Ok(EstadoLightroom {
         instalado,
         desactualizado,
-        lightroom_encontrado: Path::new("/Applications/Adobe Lightroom Classic").exists()
-            || modulos.parent().map(|p| p.exists()).unwrap_or(false),
+        lightroom_encontrado: lightroom_instalado() || modulos.parent().map(|p| p.exists()).unwrap_or(false),
         carpeta: complemento.to_string_lossy().into_owned(),
     })
 }
@@ -143,6 +170,12 @@ pub fn pedir_abrir_en_lightroom<R: Runtime>(app: AppHandle<R>, ruta: String) -> 
     let carpeta = carpeta_pedido(&app)?;
     fs::create_dir_all(&carpeta).map_err(|e| e.to_string())?;
     fs::write(carpeta.join("pedido.txt"), ruta).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "windows")]
+    {
+        let exe = lightroom_exe().ok_or("no se encontró Adobe Lightroom Classic instalado")?;
+        std::process::Command::new(exe).spawn().map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(target_os = "windows"))]
     std::process::Command::new("open")
         .args(["-a", "Adobe Lightroom Classic"])
         .spawn()

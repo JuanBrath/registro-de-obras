@@ -43,12 +43,28 @@ local function metadato(foto, nombre)
   return foto:getFormattedMetadata(nombre)
 end
 
-local function mandarFoto()
-  if WIN_ENV then
-    mostrar(LOC "$$$/RecerStudio/SoloMac=This plug-in only works on macOS.")
-    return
+-- Abre Recer Studio. En Mac por su identificador; en Windows se busca el programa en las carpetas
+-- donde lo deja el instalador (por usuario o para todos).
+local function abrirRecer()
+  if not WIN_ENV then
+    return LrTasks.execute('open -b com.registrodeobras.app')
   end
+  local locales = LrPathUtils.child(LrPathUtils.child(LrPathUtils.getStandardFilePath('home'), 'AppData'), 'Local')
+  local candidatos = {
+    LrPathUtils.child(LrPathUtils.child(locales, 'Recer'), 'Recer.exe'),
+    LrPathUtils.child(LrPathUtils.child(locales, 'Recer'), 'app.exe'),
+    'C:\\Program Files\\Recer\\Recer.exe',
+    'C:\\Program Files\\Recer\\app.exe',
+  }
+  for _, ruta in ipairs(candidatos) do
+    if LrFileUtils.exists(ruta) then
+      return LrTasks.execute('start "" "' .. ruta .. '"')
+    end
+  end
+  return 1
+end
 
+local function mandarFoto()
   local foto = LrApplication.activeCatalog():getTargetPhoto()
   if not foto then
     mostrar(LOC "$$$/RecerStudio/SinFoto=Select a photo first.")
@@ -58,10 +74,14 @@ local function mandarFoto()
   -- La carpeta de datos de Recer Studio: ~/Library/Application Support/com.registrodeobras.app.
   -- No sirve getStandardFilePath('appData'): en Lightroom eso es SU propia carpeta.
   local casa = LrPathUtils.getStandardFilePath('home')
-  local buzon = LrPathUtils.child(
-    LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app'),
-    'lightroom-entrada'
-  )
+  local datosRecer
+  if WIN_ENV then
+    -- Windows: la carpeta "Roaming" del usuario, dentro com.registrodeobras.app.
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), 'com.registrodeobras.app')
+  else
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app')
+  end
+  local buzon = LrPathUtils.child(datosRecer, 'lightroom-entrada')
   LrFileUtils.createAllDirectories(buzon)
   local rutaDatos = LrPathUtils.child(buzon, 'entrada.json')
   local rutaImagen = LrPathUtils.child(buzon, 'imagen.jpg')
@@ -133,7 +153,7 @@ local function mandarFoto()
     .. '}'
   escribirArchivo(rutaDatos, datos)
 
-  if LrTasks.execute('open -b com.registrodeobras.app') ~= 0 then
+  if abrirRecer() ~= 0 then
     mostrar(LOC "$$$/RecerStudio/NoAbrio=The photo and its details are ready, but Recer Studio could not be opened. Open it by hand and they will load by themselves.")
   end
 end

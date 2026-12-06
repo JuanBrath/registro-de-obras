@@ -9,8 +9,10 @@
 
 use std::path::{Path, PathBuf};
 
+#[cfg(target_os = "macos")]
 const CARPETA_APLICACIONES: &str = "/Applications";
 
+#[cfg(any(target_os = "macos", test))]
 fn es_app(ruta: &Path) -> bool {
     ruta.extension().and_then(|e| e.to_str()) == Some("app")
 }
@@ -19,6 +21,7 @@ fn es_app(ruta: &Path) -> bool {
 /// encuentre un nivel adentro (la carpeta contenedora que instala Adobe). None si no hay ninguno
 /// (por ejemplo, una carpeta de una version vieja que se desinstalo y solo le quedaron los
 /// plug-ins).
+#[cfg(any(target_os = "macos", test))]
 fn app_adentro_de(entrada: &Path) -> Option<PathBuf> {
     if es_app(entrada) {
         return Some(entrada.to_path_buf());
@@ -29,6 +32,7 @@ fn app_adentro_de(entrada: &Path) -> Option<PathBuf> {
 /// Entre las copias de Photoshop instaladas en `directorio`, la de version mas alta (o None si
 /// no hay ninguna). Separado de `photoshop_mas_reciente` para poder probarlo sin depender de lo
 /// que haya instalado de verdad en /Applications.
+#[cfg(any(target_os = "macos", test))]
 fn photoshop_mas_reciente_en(directorio: &Path) -> Option<PathBuf> {
     let mut candidatos: Vec<(u32, PathBuf)> = std::fs::read_dir(directorio)
         .ok()?
@@ -49,8 +53,47 @@ fn photoshop_mas_reciente_en(directorio: &Path) -> Option<PathBuf> {
     candidatos.pop().map(|(_, ruta)| ruta)
 }
 
+#[cfg(target_os = "macos")]
 fn photoshop_mas_reciente() -> Option<PathBuf> {
     photoshop_mas_reciente_en(Path::new(CARPETA_APLICACIONES))
+}
+
+/// En Windows, Adobe instala cada version en su propia carpeta (por ejemplo "Program Files\Adobe\Adobe
+/// Photoshop 2025") con el programa adentro como `Photoshop.exe`. Se elige la de numero mas alto.
+#[cfg(target_os = "windows")]
+fn photoshop_mas_reciente() -> Option<PathBuf> {
+    let mut bases: Vec<PathBuf> = Vec::new();
+    for variable in ["ProgramFiles", "ProgramW6432"] {
+        if let Ok(valor) = std::env::var(variable) {
+            let base = PathBuf::from(valor).join("Adobe");
+            if !bases.contains(&base) {
+                bases.push(base);
+            }
+        }
+    }
+    let mut candidatos: Vec<(u32, PathBuf)> = Vec::new();
+    for base in bases {
+        let Ok(entradas) = std::fs::read_dir(&base) else { continue };
+        for entrada in entradas.filter_map(|e| e.ok()) {
+            let nombre = entrada.file_name().to_string_lossy().into_owned();
+            if !nombre.starts_with("Adobe Photoshop") {
+                continue;
+            }
+            let exe = entrada.path().join("Photoshop.exe");
+            if !exe.exists() {
+                continue;
+            }
+            let version: u32 = nombre.chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse().unwrap_or(0);
+            candidatos.push((version, exe));
+        }
+    }
+    candidatos.sort_by_key(|(version, _)| *version);
+    candidatos.pop().map(|(_, ruta)| ruta)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn photoshop_mas_reciente() -> Option<PathBuf> {
+    None
 }
 
 /// Abre el archivo en la copia de Photoshop mas nueva instalada en este equipo.
@@ -60,12 +103,20 @@ pub fn abrir_en_photoshop(ruta: String) -> Result<(), String> {
         return Err("no se encontro el archivo original".into());
     }
     let photoshop = photoshop_mas_reciente().ok_or("no se encontro ninguna copia de Adobe Photoshop instalada")?;
-    std::process::Command::new("open")
-        .arg("-a")
-        .arg(&photoshop)
-        .arg(&ruta)
-        .spawn()
-        .map_err(|e| format!("no se pudo abrir Photoshop: {e}"))?;
+    #[cfg(target_os = "macos")]
+    let mut comando = {
+        let mut c = std::process::Command::new("open");
+        c.arg("-a").arg(&photoshop).arg(&ruta);
+        c
+    };
+    // En Windows se llama a Photoshop.exe directo, pasandole el archivo.
+    #[cfg(not(target_os = "macos"))]
+    let mut comando = {
+        let mut c = std::process::Command::new(&photoshop);
+        c.arg(&ruta);
+        c
+    };
+    comando.spawn().map_err(|e| format!("no se pudo abrir Photoshop: {e}"))?;
     Ok(())
 }
 
