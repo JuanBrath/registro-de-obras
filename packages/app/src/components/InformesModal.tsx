@@ -78,7 +78,7 @@ export function InformesModal({
   const opcionActual = opciones.find((op) => op.id === selectedId);
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} className="modal-informes">
       <h2>{titulo}</h2>
 
       <div className="informes-lista">

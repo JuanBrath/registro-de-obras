@@ -4607,3 +4607,11 @@ button {
 .obra-edit-cabecera {
   margin-bottom: 1.1rem;
 }
+
+/* Ventana de informes: ancho fijo y algo mayor, para que las opciones (por ejemplo la última fila de
+   firma) no cambien de renglón ni la ventana se ensanche sola al elegir otra opción. */
+.modal-content.modal-informes {
+  width: min(92vw, 680px);
+  min-width: 0;
+  max-width: min(92vw, 680px);
+}
