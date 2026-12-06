@@ -3703,6 +3703,23 @@ function ObraEditForm({
 
   return (
     <div className="obra-form" onKeyDown={focusNextOnEnter}>
+      <div className="seccion-plegable-acciones">
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            const todasAbiertas = Object.values(secciones).every(Boolean);
+            setSecciones({
+              identificacion: !todasAbiertas,
+              categoria: !todasAbiertas,
+              edicion: !todasAbiertas,
+              textos: !todasAbiertas,
+            });
+          }}
+        >
+          {Object.values(secciones).every(Boolean) ? t("seccion.plegarTodo") : t("seccion.desplegarTodo")}
+        </button>
+      </div>
       <SeccionPlegable
         titulo={t("seccion.identificacion")}
         abierta={secciones.identificacion}

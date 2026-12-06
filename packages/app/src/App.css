@@ -4504,3 +4504,9 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 .aviso-licencia {
   margin: 0.5rem 1rem 0;
 }
+
+.seccion-plegable-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}

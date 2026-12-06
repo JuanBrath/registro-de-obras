@@ -1437,6 +1437,8 @@ export const en: Record<keyof typeof es, string> = {
   "seccion.edicion": "Edition, copies and size",
   "seccion.textos": "Notes and tags",
   "seccion.textosGaleria": "Notes, provenance and tags",
+  "seccion.plegarTodo": "Collapse all",
+  "seccion.desplegarTodo": "Expand all",
   "seccion.completo": "Complete",
   "seccion.vacio": "Empty",
   "seccion.sinCompletar": "{{n}} to fill in",

@@ -1436,6 +1436,8 @@ export const es = {
   "seccion.edicion": "Edición, copias y medidas",
   "seccion.textos": "Notas y etiquetas",
   "seccion.textosGaleria": "Notas, procedencia y etiquetas",
+  "seccion.plegarTodo": "Plegar todo",
+  "seccion.desplegarTodo": "Desplegar todo",
   "seccion.completo": "Completo",
   "seccion.vacio": "Vacío",
   "seccion.sinCompletar": "{{n}} sin completar",
