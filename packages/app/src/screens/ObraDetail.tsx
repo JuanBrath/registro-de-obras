@@ -3702,6 +3702,15 @@ function ObraEditForm({
     }
   }
 
+  // Al abrir una seccion se cierran las demas; "Desplegar todo" las abre todas juntas.
+  function alternarSeccion(clave: keyof typeof secciones, abierta: boolean) {
+    setSecciones((previo) =>
+      abierta
+        ? (Object.fromEntries(Object.keys(previo).map((k) => [k, k === clave])) as typeof previo)
+        : { ...previo, [clave]: false },
+    );
+  }
+
   // Los campos propios de cada categoria se reparten en secciones: cada una pide solo su grupo.
   function camposCategoria(grupo: GrupoCampos) {
     return categoriaObra === "Fotografia" ? (
@@ -3805,7 +3814,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={t("seccion.identificacion")}
         abierta={secciones.identificacion}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, identificacion: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("identificacion", abierta)}
       >
       <label>
         {t("obraForm.codigoInventarioLabel")} <HelpIcon fieldKey="codigo_inventario" />
@@ -3855,7 +3864,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={t("seccion.clasificacion")}
         abierta={secciones.clasificacion}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, clasificacion: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("clasificacion", abierta)}
       >
       <label>
         {t("obraForm.categoriaLabel")} <HelpIcon fieldKey="categoria_obra" />
@@ -3876,7 +3885,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={t(categoriaObra === "Fotografia" ? "seccion.captura" : "seccion.creacion")}
         abierta={secciones.creacion}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, creacion: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("creacion", abierta)}
       >
       {camposCategoria("creacion")}
       </SeccionPlegable>
@@ -3884,7 +3893,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={tituloRigurosa}
         abierta={secciones.rigurosa}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, rigurosa: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("rigurosa", abierta)}
       >
       {camposCategoria("rigurosa")}
       </SeccionPlegable>
@@ -3892,7 +3901,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={t("seccion.edicion")}
         abierta={secciones.edicion}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, edicion: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("edicion", abierta)}
       >
       {camposCategoria("edicion")}
       {categoriaObra === "ObraGrafica" && (
@@ -4215,7 +4224,7 @@ function ObraEditForm({
       <SeccionPlegable
         titulo={t(esRegistroPersonal ? "seccion.textos" : "seccion.textosGaleria")}
         abierta={secciones.textos}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, textos: abierta }))}
+        onCambiar={(abierta) => alternarSeccion("textos", abierta)}
       >
       {camposCategoria("statement")}
       {!esRegistroPersonal && (
