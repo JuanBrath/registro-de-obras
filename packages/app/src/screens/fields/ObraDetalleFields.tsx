@@ -1,6 +1,7 @@
 import { derivarEsSeriadaObraGrafica, type CategoriaObra, type SubtipoObraGrafica } from "@registro/core";
 import { HelpIcon } from "../../components/HelpIcon.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
+import type { GrupoCampos } from "./FotografiaFields.js";
 import { NotasLabel } from "../../components/NotasLabel.js";
 import { useLanguage, type TranslationKey } from "../../i18n/LanguageContext.js";
 
@@ -217,7 +218,9 @@ export function ObraDetalleFields({
   mostrarEsSeriada = true,
   statement,
   onStatementChange,
+  grupo,
 }: {
+  grupo?: GrupoCampos;
   categoria: CategoriaObraDetalle;
   value: ObraDetalleFieldsState;
   onChange: (next: ObraDetalleFieldsState) => void;
@@ -231,10 +234,11 @@ export function ObraDetalleFields({
   const config = CATEGORIA_CONFIG[categoria];
   const esTecnicasTradicionales = categoria === "Pintura" && value.subtipo === "TecnicasTradicionales";
 
-  return (
-    <fieldset>
-      <legend>{t(config.legendKey)}</legend>
+  const ver = (g: GrupoCampos) => !grupo || grupo === g;
 
+  const contenido = (
+    <>
+      {ver("clasificacion") && (
       <label>
         {t("field.subtipo")} <HelpIcon fieldKey={config.subtipoHelpKey} />
         <select value={value.subtipo} onChange={(e) => onChange({ ...value, subtipo: e.target.value })}>
@@ -248,7 +252,9 @@ export function ObraDetalleFields({
           ))}
         </select>
       </label>
+      )}
 
+      {ver("statement") && (
       <label>
         <NotasLabel texto={statement} onChange={onStatementChange}>
           {t("obraForm.statementLabel")}
@@ -256,7 +262,9 @@ export function ObraDetalleFields({
         <HelpIcon fieldKey="statement" />
         <textarea rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
       </label>
+      )}
 
+      {ver("creacion") && (<>
       {esTecnicasTradicionales ? (
         <>
           <label>
@@ -310,8 +318,9 @@ export function ObraDetalleFields({
           onChangeIso={(iso) => onChange({ ...value, fechaCreacion: iso })}
         />
       </label>
+      </>)}
 
-      {categoria === "Pintura" && (
+      {ver("rigurosa") && categoria === "Pintura" && (
         <fieldset>
           <legend>{t("fields.pintura.rigurosaLegend")}</legend>
 
@@ -398,7 +407,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {categoria === "ObraGrafica" && (
+      {ver("rigurosa") && categoria === "ObraGrafica" && (
         <fieldset>
           <legend>{t("fields.obraGrafica.rigurosaLegend")}</legend>
 
@@ -462,7 +471,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {categoria === "Escultura" && (
+      {ver("rigurosa") && categoria === "Escultura" && (
         <fieldset>
           <legend>{t("fields.escultura.rigurosaLegend")}</legend>
 
@@ -514,7 +523,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {categoria === "Dibujo" && (
+      {ver("rigurosa") && categoria === "Dibujo" && (
         <fieldset>
           <legend>{t("fields.dibujo.rigurosaLegend")}</legend>
 
@@ -565,7 +574,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {categoria === "TextilCeramica" && (
+      {ver("rigurosa") && categoria === "TextilCeramica" && (
         <fieldset>
           <legend>{t("fields.textilCeramica.rigurosaLegend")}</legend>
 
@@ -661,7 +670,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {categoria === "NuevosMedios" && (
+      {ver("rigurosa") && categoria === "NuevosMedios" && (
         <fieldset>
           <legend>{t("fields.nuevosMedios.rigurosaLegend")}</legend>
 
@@ -830,7 +839,7 @@ export function ObraDetalleFields({
         </fieldset>
       )}
 
-      {mostrarEsSeriada &&
+      {ver("edicion") && mostrarEsSeriada &&
         (categoria === "ObraGrafica" ? (
           value.subtipo && (
             <p className="field-note">
@@ -851,6 +860,15 @@ export function ObraDetalleFields({
             {t("field.esSeriada")} <HelpIcon fieldKey="es_seriada" />
           </label>
         ))}
+    </>
+  );
+
+  return grupo ? (
+    contenido
+  ) : (
+    <fieldset>
+      <legend>{t(config.legendKey)}</legend>
+      {contenido}
     </fieldset>
   );
 }

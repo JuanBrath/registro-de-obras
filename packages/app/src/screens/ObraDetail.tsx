@@ -33,6 +33,7 @@ import {
   FotografiaFields,
   initialFotografiaFieldsState,
   type FotografiaFieldsState,
+  type GrupoCampos,
 } from "./fields/FotografiaFields.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { pedirAbrirEnLightroom } from "../lightroom/lightroom.js";
@@ -3215,7 +3216,7 @@ function ObraEditForm({
   const [statement, setStatement] = useState(obra.statement ?? "");
   const [artistaId, setArtistaId] = useState<number | null>(obra.artista_id);
   const tituloInputRef = useRef<HTMLInputElement>(null);
-  const [secciones, setSecciones] = useState({ identificacion: true, categoria: false, edicion: false, textos: false });
+  const [secciones, setSecciones] = useState({ identificacion: true, clasificacion: false, creacion: false, rigurosa: false, edicion: false, textos: false });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const imagePreviewUrlRef = useRef<string | null>(null);
@@ -3701,6 +3702,50 @@ function ObraEditForm({
     }
   }
 
+  // Los campos propios de cada categoria se reparten en secciones: cada una pide solo su grupo.
+  function camposCategoria(grupo: GrupoCampos) {
+    return categoriaObra === "Fotografia" ? (
+      <FotografiaFields
+        grupo={grupo}
+        value={fotografia}
+        onChange={setFotografia}
+        mostrarSoftwareEdicion={esRegistroPersonal}
+        mostrarEsSeriada={false}
+        ubicacion={ubicacion}
+        enLightroom={enLightroom}
+        onEnLightroomChange={setEnLightroom}
+        onUbicacionChange={setUbicacion}
+        onUbicacionMetadata={aplicarMetadataFotografia}
+        mostrarUbicacion={esRegistroPersonal}
+        statement={statement}
+        onStatementChange={setStatement}
+      />
+    ) : (
+      <ObraDetalleFields
+        grupo={grupo}
+        categoria={categoriaObra}
+        value={obraDetalle}
+        onChange={setObraDetalle}
+        mostrarEsSeriada={false}
+        statement={statement}
+        onStatementChange={setStatement}
+      />
+    );
+  }
+
+  // Titulo de la seccion de la ficha rigurosa: en fotografia digital es el archivo maestro.
+  const tituloRigurosa = t(
+    (categoriaObra === "Fotografia"
+      ? fotografia.subtipoFotografia === "DigitalFineArt"
+        ? "seccion.archivoMaestro"
+        : `fields.fotografia.rigurosa${
+            { AnalogicaClasica: "Analogica", ProcesosHistoricos: "Historicos", Fotolibros: "Fotolibros", Sintografia: "Sintografia" }[
+              fotografia.subtipoFotografia as "AnalogicaClasica" | "ProcesosHistoricos" | "Fotolibros" | "Sintografia"
+            ]
+          }Legend`
+      : `fields.${categoriaObra.charAt(0).toLowerCase()}${categoriaObra.slice(1)}.rigurosaLegend`) as TranslationKey,
+  );
+
   return (
     <div className="obra-form" onKeyDown={focusNextOnEnter}>
       <label>
@@ -3746,7 +3791,9 @@ function ObraEditForm({
             const todasAbiertas = Object.values(secciones).every(Boolean);
             setSecciones({
               identificacion: !todasAbiertas,
-              categoria: !todasAbiertas,
+              clasificacion: !todasAbiertas,
+              creacion: !todasAbiertas,
+              rigurosa: !todasAbiertas,
               edicion: !todasAbiertas,
               textos: !todasAbiertas,
             });
@@ -3803,6 +3850,13 @@ function ObraEditForm({
         </label>
       )}
 
+      </SeccionPlegable>
+
+      <SeccionPlegable
+        titulo={t("seccion.clasificacion")}
+        abierta={secciones.clasificacion}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, clasificacion: abierta }))}
+      >
       <label>
         {t("obraForm.categoriaLabel")} <HelpIcon fieldKey="categoria_obra" />
         <select value={categoriaObra} onChange={(e) => setCategoriaObra(e.target.value as CategoriaObra)}>
@@ -3816,39 +3870,23 @@ function ObraEditForm({
         </select>
       </label>
 
+      {camposCategoria("clasificacion")}
       </SeccionPlegable>
 
       <SeccionPlegable
-        titulo={t(`fields.${categoriaObra.charAt(0).toLowerCase()}${categoriaObra.slice(1)}.legend` as TranslationKey)}
-        abierta={secciones.categoria}
-        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, categoria: abierta }))}
+        titulo={t(categoriaObra === "Fotografia" ? "seccion.captura" : "seccion.creacion")}
+        abierta={secciones.creacion}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, creacion: abierta }))}
       >
-      {categoriaObra === "Fotografia" ? (
-        <FotografiaFields
-          value={fotografia}
-          onChange={setFotografia}
-          mostrarSoftwareEdicion={esRegistroPersonal}
-          mostrarEsSeriada={false}
-          ubicacion={ubicacion}
-          enLightroom={enLightroom}
-          onEnLightroomChange={setEnLightroom}
-          onUbicacionChange={setUbicacion}
-          onUbicacionMetadata={aplicarMetadataFotografia}
-          mostrarUbicacion={esRegistroPersonal}
-          statement={statement}
-          onStatementChange={setStatement}
-        />
-      ) : (
-        <ObraDetalleFields
-          categoria={categoriaObra}
-          value={obraDetalle}
-          onChange={setObraDetalle}
-          mostrarEsSeriada={false}
-          statement={statement}
-          onStatementChange={setStatement}
-        />
-      )}
+      {camposCategoria("creacion")}
+      </SeccionPlegable>
 
+      <SeccionPlegable
+        titulo={tituloRigurosa}
+        abierta={secciones.rigurosa}
+        onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, rigurosa: abierta }))}
+      >
+      {camposCategoria("rigurosa")}
       </SeccionPlegable>
 
       <SeccionPlegable
@@ -3856,6 +3894,7 @@ function ObraEditForm({
         abierta={secciones.edicion}
         onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, edicion: abierta }))}
       >
+      {camposCategoria("edicion")}
       {categoriaObra === "ObraGrafica" && (
         <>
           {eraSeriada && !esSeriadaCalculada && !puedeDesconvertir && (
@@ -4178,6 +4217,7 @@ function ObraEditForm({
         abierta={secciones.textos}
         onCambiar={(abierta) => setSecciones((previo) => ({ ...previo, textos: abierta }))}
       >
+      {camposCategoria("statement")}
       {!esRegistroPersonal && (
         <label>
           {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}

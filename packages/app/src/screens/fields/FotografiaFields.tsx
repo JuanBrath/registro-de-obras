@@ -105,7 +105,12 @@ export const initialFotografiaFieldsState: FotografiaFieldsState = {
   declaracionDerechosIa: "",
 };
 
+/** Grupos en que se puede partir el formulario (la edicion de la obra los muestra en secciones
+ *  separadas). Sin grupo, se muestran todos los campos juntos, como en el alta de la obra. */
+export type GrupoCampos = "clasificacion" | "creacion" | "rigurosa" | "edicion" | "statement";
+
 export function FotografiaFields({
+  grupo,
   value,
   onChange,
   mostrarSoftwareEdicion = true,
@@ -135,13 +140,14 @@ export function FotografiaFields({
      obra_fotografia): se pasa por prop, igual que ubicacion/onUbicacionChange. */
   statement: string;
   onStatementChange: (next: string) => void;
+  grupo?: GrupoCampos;
 }) {
   const { t } = useLanguage();
+  const ver = (g: GrupoCampos) => !grupo || grupo === g;
 
-  return (
-    <fieldset>
-      <legend>{t("fields.fotografia.legend")}</legend>
-
+  const contenido = (
+    <>
+      {ver("clasificacion") && (
       <label>
         {t("field.subtipo")} <HelpIcon fieldKey="subtipo_fotografia" />
         <select
@@ -155,7 +161,9 @@ export function FotografiaFields({
           <option value="Sintografia">{t("fields.fotografia.subtipoSintografia")}</option>
         </select>
       </label>
+      )}
 
+      {ver("clasificacion") && (
       <label>
         {t("fields.fotografia.serieProyectoLabel")} <HelpIcon fieldKey="serie_proyecto" />
         <input
@@ -164,7 +172,9 @@ export function FotografiaFields({
           onChange={(e) => onChange({ ...value, serieProyecto: e.target.value })}
         />
       </label>
+      )}
 
+      {ver("statement") && (
       <label>
         <NotasLabel texto={statement} onChange={onStatementChange}>
           {t("obraForm.statementLabel")}
@@ -172,8 +182,9 @@ export function FotografiaFields({
         <HelpIcon fieldKey="statement" />
         <textarea rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
       </label>
+      )}
 
-      {mostrarUbicacion &&
+      {ver("clasificacion") && mostrarUbicacion &&
         (value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia" ? (
           <>
             <label>
@@ -205,6 +216,7 @@ export function FotografiaFields({
           </label>
         ))}
 
+      {ver("creacion") && (
       <div className="venta-form-row-2 fila-alineada-abajo">
         <label>
           {value.subtipoFotografia === "Sintografia" ? t("field.fechaCreacion") : t("fields.fotografia.fechaCaptura")}{" "}
@@ -226,8 +238,9 @@ export function FotografiaFields({
           />
         </label>
       </div>
+      )}
 
-      {value.subtipoFotografia !== "Sintografia" && (
+      {ver("creacion") && value.subtipoFotografia !== "Sintografia" && (
         <fieldset>
           <legend>{t("fields.fotografia.datosCapturaLegend")} <HelpIcon fieldKey="datos_captura" /></legend>
           <label>
@@ -269,6 +282,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
+      {ver("creacion") && (
       <label>
         {t("field.tecnica")} <HelpIcon fieldKey="tecnica_fotografia" />
         <textarea
@@ -277,8 +291,9 @@ export function FotografiaFields({
           onChange={(e) => onChange({ ...value, tecnica: e.target.value })}
         />
       </label>
+      )}
 
-      {value.subtipoFotografia === "AnalogicaClasica" && (
+      {ver("rigurosa") && value.subtipoFotografia === "AnalogicaClasica" && (
         <fieldset>
           <legend>{t("fields.fotografia.rigurosaAnalogicaLegend")}</legend>
 
@@ -336,7 +351,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
-      {value.subtipoFotografia === "DigitalFineArt" && (
+      {ver("rigurosa") && value.subtipoFotografia === "DigitalFineArt" && (
         <fieldset>
           <legend>{t("fields.fotografia.rigurosaDigitalLegend")}</legend>
 
@@ -370,7 +385,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
-      {value.subtipoFotografia === "ProcesosHistoricos" && (
+      {ver("rigurosa") && value.subtipoFotografia === "ProcesosHistoricos" && (
         <fieldset>
           <legend>{t("fields.fotografia.rigurosaHistoricosLegend")}</legend>
 
@@ -417,7 +432,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
-      {value.subtipoFotografia === "Fotolibros" && (
+      {ver("rigurosa") && value.subtipoFotografia === "Fotolibros" && (
         <fieldset>
           <legend>{t("fields.fotografia.rigurosaFotolibrosLegend")}</legend>
 
@@ -485,7 +500,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
-      {value.subtipoFotografia === "Sintografia" && (
+      {ver("rigurosa") && value.subtipoFotografia === "Sintografia" && (
         <fieldset>
           <legend>{t("fields.fotografia.rigurosaSintografiaLegend")}</legend>
 
@@ -555,7 +570,7 @@ export function FotografiaFields({
         </fieldset>
       )}
 
-      {mostrarSoftwareEdicion &&
+      {ver("edicion") && mostrarSoftwareEdicion &&
         (value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia") && (
         <label>
           {t("fields.fotografia.softwareEdicion")}
@@ -567,11 +582,11 @@ export function FotografiaFields({
         </label>
       )}
 
-      {value.subtipoFotografia === "Sintografia" && (
+      {ver("edicion") && value.subtipoFotografia === "Sintografia" && (
         <p className="field-note">{t("fields.fotografia.notaSintografia")}</p>
       )}
 
-      {mostrarEsSeriada && (
+      {ver("edicion") && mostrarEsSeriada && (
         <label>
           <input
             type="checkbox"
@@ -581,6 +596,15 @@ export function FotografiaFields({
           {t("field.esSeriada")} <HelpIcon fieldKey="es_seriada" />
         </label>
       )}
+    </>
+  );
+
+  return grupo ? (
+    contenido
+  ) : (
+    <fieldset>
+      <legend>{t("fields.fotografia.legend")}</legend>
+      {contenido}
     </fieldset>
   );
 }
