@@ -4611,18 +4611,20 @@ button {
 /* Ventana de informes: ancho fijo y algo mayor, para que las opciones (por ejemplo la última fila de
    firma) no cambien de renglón ni la ventana se ensanche sola al elegir otra opción. */
 .modal-content.modal-informes {
-  width: min(92vw, 680px);
+  width: min(92vw, 780px);
   min-width: 0;
-  max-width: min(92vw, 680px);
+  max-width: min(92vw, 780px);
 }
 
 /* Notas y Statement de la ventana de informes, uno al lado del otro. */
 .informes-fila-2 {
   display: flex;
   gap: 1rem;
+  margin: 1rem 0;
 }
 
 .informes-fila-2 > .informes-fieldset {
   flex: 1 1 0;
   min-width: 0;
+  margin: 0;
 }
