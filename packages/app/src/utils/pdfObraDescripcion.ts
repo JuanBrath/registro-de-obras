@@ -47,7 +47,7 @@ export function limpiarGruposVacios(lineas: string[]): string[] {
 
 function separarEtiqueta(linea: string): { etiqueta: string; valor: string } | null {
   const i = linea.indexOf(": ");
-  if (i <= 0 || i > 48) return null;
+  if (i <= 0 || i > 90) return null;
   return { etiqueta: linea.slice(0, i), valor: linea.slice(i + 2) };
 }
 

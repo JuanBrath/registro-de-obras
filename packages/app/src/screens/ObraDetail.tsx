@@ -464,14 +464,25 @@ function buildObraDescripcionLineas(
   // para el informe: el idioma del informe solo cambia los titulos/etiquetas
   // del template (ver tInforme(idioma, ...) via el parametro `t`).
   const tEs = (key: TranslationKey, vars?: Record<string, string | number>) => tInforme("es", key, vars);
+  // Con el informe en los dos idiomas, las plantillas "Etiqueta: {{valor}}" repetirian el valor
+  // ("Artista: X / Artist: X"): aca se juntan las etiquetas y el valor va una sola vez.
+  const tv = (key: TranslationKey, vars: Record<string, string | number>) => {
+    const [nombre, valor] = Object.entries(vars)[0] ?? ["valor", ""];
+    const partes = t(key, { [nombre]: "\u0007" }).split("\u0007");
+    if (partes.length < 2 || partes[partes.length - 1].trim() !== "") return t(key, vars);
+    const etiquetas = partes
+      .slice(0, -1)
+      .map((x) => x.replace(/^\s*\/\s*/, "").replace(/:\s*$/, "").trim());
+    return `${etiquetas.filter((e, i) => etiquetas.indexOf(e) === i).join(" / ")}: ${valor}`;
+  };
   const lineas: string[] = [MARCA_GRUPO + t("fichaObra.bloquePieza")];
   if (obra.subtitulo) lineas.push(t("obraForm.subtituloLabel") + ": " + obra.subtitulo);
   if (obra.codigo_inventario) lineas.push(t("obraForm.codigoInventarioLabel") + ": " + obra.codigo_inventario);
-  lineas.push(t("obraDetail.artista", { nombre: obra.nombre_completo }));
-  lineas.push(t("obraDetail.categoria", { categoria: tEs(`categoria.${obra.categoria_obra}` as TranslationKey) }));
+  lineas.push(tv("obraDetail.artista", { nombre: obra.nombre_completo }));
+  lineas.push(tv("obraDetail.categoria", { categoria: tEs(`categoria.${obra.categoria_obra}` as TranslationKey) }));
   if (ext?.subtipo_fotografia) {
     lineas.push(
-      t("obraDetail.subtipo", {
+      tv("obraDetail.subtipo", {
         subtipo: tEs(`fields.fotografia.subtipo${ext.subtipo_fotografia}` as TranslationKey),
       }),
     );
@@ -479,7 +490,7 @@ function buildObraDescripcionLineas(
   if (ext?.subtipo && obra.categoria_obra !== "Fotografia") {
     const labelKey = subtipoLabelKey(obra.categoria_obra as CategoriaObraDetalle, ext.subtipo);
     if (labelKey) {
-      lineas.push(t("obraDetail.subtipoNoEditable", { subtipo: tEs(labelKey) }));
+      lineas.push(tv("obraDetail.subtipoNoEditable", { subtipo: tEs(labelKey) }));
     }
   }
   lineas.push(
@@ -490,20 +501,20 @@ function buildObraDescripcionLineas(
         : tEs("obraDetail.obraUnica"),
   );
   if (ext?.tecnica_material) {
-    lineas.push(t("obraDetail.tecnica", { valor: tEs(`fields.pintura.tecnicaMaterial${ext.tecnica_material}` as TranslationKey) }));
+    lineas.push(tv("obraDetail.tecnica", { valor: tEs(`fields.pintura.tecnicaMaterial${ext.tecnica_material}` as TranslationKey) }));
   }
   if (ext?.soporte) {
-    lineas.push(t("obraDetail.soporte", { valor: tEs(`fields.pintura.soporte${ext.soporte}` as TranslationKey) }));
+    lineas.push(tv("obraDetail.soporte", { valor: tEs(`fields.pintura.soporte${ext.soporte}` as TranslationKey) }));
   }
-  if (ext?.tecnica) lineas.push(t("obraDetail.tecnica", { valor: ext.tecnica }));
+  if (ext?.tecnica) lineas.push(tv("obraDetail.tecnica", { valor: ext.tecnica }));
   if (incluirDimensionesObra && Number(obra.es_seriada) === 1) {
     if (ext?.escala_por_tamanos === "Si") {
       lineas.push(tEs("obraDetail.escalaPorTamanos"));
     } else if (ext?.dimensiones) {
-      lineas.push(t("obraDetail.dimensiones", { valor: ext.dimensiones }));
+      lineas.push(tv("obraDetail.dimensiones", { valor: ext.dimensiones }));
     }
   }
-  if (ext?.peso) lineas.push(t("obraDetail.peso", { valor: ext.peso }));
+  if (ext?.peso) lineas.push(tv("obraDetail.peso", { valor: ext.peso }));
   if (
     incluirDetalleTecnico &&
     (ext?.fecha_captura || ext?.anio_edicion || ext?.fecha_creacion || (incluirSoftwareEdicion && esRegistroPersonal && ext?.software_edicion))
@@ -2556,6 +2567,12 @@ export function ObraDetail({
     pasoAyuda(t, "obra-ej-certificado", "ayudaObra.ejCertificado", t("certificado.boton")),
   ];
 
+  // Mientras se edita la obra, cerrar vuelve a la ficha resumen; recien desde la ficha se vuelve al listado.
+  function cerrarOVolver() {
+    if (editingObra) setEditingObra(false);
+    else onBack();
+  }
+
   return (
     <div className="obra-detail">
       <div className="obras-list-header">
@@ -2565,9 +2582,9 @@ export function ObraDetail({
           <button
             type="button"
             className="header-close-button"
-            onClick={onBack}
-            aria-label={volverALabel ?? t("obraDetail.volverAObras")}
-            title={volverALabel ?? t("obraDetail.volverAObras")}
+            onClick={cerrarOVolver}
+            aria-label={editingObra ? t("common.cancel") : (volverALabel ?? t("obraDetail.volverAObras"))}
+            title={editingObra ? t("common.cancel") : (volverALabel ?? t("obraDetail.volverAObras"))}
           >
             ✕
           </button>
@@ -2863,8 +2880,8 @@ export function ObraDetail({
       )}
 
       <div className="screen-footer-back">
-        <button type="button" onClick={onBack}>
-          {volverALabel ?? t("obraDetail.volverAObras")}
+        <button type="button" onClick={cerrarOVolver}>
+          {editingObra ? t("common.cancel") : (volverALabel ?? t("obraDetail.volverAObras"))}
         </button>
       </div>
 
