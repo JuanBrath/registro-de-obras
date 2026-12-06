@@ -1551,7 +1551,7 @@ input[type="date"] {
 .ejemplares-list {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--azul-marino-borde);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -1576,7 +1576,7 @@ input[type="date"] {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--azul-marino-borde);
   border-radius: 8px;
 }
 
@@ -1690,7 +1690,7 @@ input[type="date"] {
   gap: 1rem;
   text-align: left;
   padding: 1rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--azul-marino-borde);
   border-radius: 8px;
 }
 
@@ -4538,4 +4538,9 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 .seccion-plegable {
   border-bottom: none;
   margin-bottom: 0.5rem;
+}
+
+/* Todos los botones con las puntas redondeadas (los que tienen un radio propio lo conservan). */
+button {
+  border-radius: 6px;
 }
