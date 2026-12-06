@@ -4615,3 +4615,14 @@ button {
   min-width: 0;
   max-width: min(92vw, 680px);
 }
+
+/* Notas y Statement de la ventana de informes, uno al lado del otro. */
+.informes-fila-2 {
+  display: flex;
+  gap: 1rem;
+}
+
+.informes-fila-2 > .informes-fieldset {
+  flex: 1 1 0;
+  min-width: 0;
+}

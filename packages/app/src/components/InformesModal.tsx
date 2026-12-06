@@ -157,56 +157,60 @@ export function InformesModal({
         </fieldset>
       )}
 
-      {onIncluirNotasChange && (
-        <fieldset className="informes-fieldset">
-          <legend>{t("informes.notasLegend")}</legend>
-          <div className="radio-row">
-            <label>
-              <input
-                type="radio"
-                name="informeNotas"
-                checked={!!incluirNotas}
-                onChange={() => onIncluirNotasChange(true)}
-              />
-              {t("informes.notasIncluir")}
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="informeNotas"
-                checked={!incluirNotas}
-                onChange={() => onIncluirNotasChange(false)}
-              />
-              {t("informes.notasOmitir")}
-            </label>
-          </div>
-        </fieldset>
-      )}
+      {(onIncluirNotasChange || onIncluirStatementChange) && (
+        <div className="informes-fila-2">
+        {onIncluirNotasChange && (
+          <fieldset className="informes-fieldset">
+            <legend>{t("informes.notasLegend")}</legend>
+            <div className="radio-row">
+              <label>
+                <input
+                  type="radio"
+                  name="informeNotas"
+                  checked={!!incluirNotas}
+                  onChange={() => onIncluirNotasChange(true)}
+                />
+                {t("informes.notasIncluir")}
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="informeNotas"
+                  checked={!incluirNotas}
+                  onChange={() => onIncluirNotasChange(false)}
+                />
+                {t("informes.notasOmitir")}
+              </label>
+            </div>
+          </fieldset>
+        )}
 
-      {onIncluirStatementChange && (
-        <fieldset className="informes-fieldset">
-          <legend>{t("informes.statementLegend")}</legend>
-          <div className="radio-row">
-            <label>
-              <input
-                type="radio"
-                name="informeStatement"
-                checked={!!incluirStatement}
-                onChange={() => onIncluirStatementChange(true)}
-              />
-              {t("informes.statementIncluir")}
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="informeStatement"
-                checked={!incluirStatement}
-                onChange={() => onIncluirStatementChange(false)}
-              />
-              {t("informes.statementOmitir")}
-            </label>
-          </div>
-        </fieldset>
+        {onIncluirStatementChange && (
+          <fieldset className="informes-fieldset">
+            <legend>{t("informes.statementLegend")}</legend>
+            <div className="radio-row">
+              <label>
+                <input
+                  type="radio"
+                  name="informeStatement"
+                  checked={!!incluirStatement}
+                  onChange={() => onIncluirStatementChange(true)}
+                />
+                {t("informes.statementIncluir")}
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="informeStatement"
+                  checked={!incluirStatement}
+                  onChange={() => onIncluirStatementChange(false)}
+                />
+                {t("informes.statementOmitir")}
+              </label>
+            </div>
+          </fieldset>
+        )}
+        </div>
       )}
 
       <fieldset className="informes-fieldset">
