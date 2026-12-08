@@ -186,12 +186,12 @@ pub async fn equipo_info() -> Result<EquipoInfo, String> {
 
 /// Activa esta computadora con el mail y la clave de compra. Devuelve la licencia v2 firmada (texto JSON).
 #[tauri::command]
-pub async fn activar_en_linea(email: String, clave: String) -> Result<String, ErrorServidor> {
+pub async fn activar_en_linea(email: String, clave: String, idioma: String) -> Result<String, ErrorServidor> {
     tauri::async_runtime::spawn_blocking(move || {
         let id = equipo_id().map_err(|m| ErrorServidor::Red { motivo: m })?;
         let r = post(
             "activar",
-            &json!({ "producto": PRODUCTO, "email": email.trim(), "clave": clave.trim(), "equipo_id": id, "equipo_nombre": nombre_equipo() }),
+            &json!({ "producto": PRODUCTO, "email": email.trim(), "clave": clave.trim(), "equipo_id": id, "equipo_nombre": nombre_equipo(), "idioma": idioma }),
         )?;
         licencia_de(&r)
     })
@@ -201,10 +201,10 @@ pub async fn activar_en_linea(email: String, clave: String) -> Result<String, Er
 
 /// Pide al servidor una licencia nueva (fechas al dia) a cambio de la actual.
 #[tauri::command]
-pub async fn revalidar_en_linea(contenido: String) -> Result<String, ErrorServidor> {
+pub async fn revalidar_en_linea(contenido: String, idioma: String) -> Result<String, ErrorServidor> {
     tauri::async_runtime::spawn_blocking(move || {
         let licencia: Value = serde_json::from_str(&contenido).map_err(|_| red("La licencia guardada está dañada."))?;
-        let r = post("revalidar", &json!({ "licencia": licencia }))?;
+        let r = post("revalidar", &json!({ "licencia": licencia, "idioma": idioma }))?;
         licencia_de(&r)
     })
     .await
@@ -213,10 +213,10 @@ pub async fn revalidar_en_linea(contenido: String) -> Result<String, ErrorServid
 
 /// Libera esta computadora en el servidor (cuenta para el limite de cambios por año).
 #[tauri::command]
-pub async fn desactivar_en_linea(contenido: String) -> Result<(), ErrorServidor> {
+pub async fn desactivar_en_linea(contenido: String, idioma: String) -> Result<(), ErrorServidor> {
     tauri::async_runtime::spawn_blocking(move || {
         let licencia: Value = serde_json::from_str(&contenido).map_err(|_| red("La licencia guardada está dañada."))?;
-        post("desactivar", &json!({ "licencia": licencia })).map(|_| ())
+        post("desactivar", &json!({ "licencia": licencia, "idioma": idioma })).map(|_| ())
     })
     .await
     .map_err(|_| red("Se interrumpió la conexión."))?

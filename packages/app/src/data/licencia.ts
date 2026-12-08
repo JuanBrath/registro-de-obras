@@ -1,3 +1,4 @@
+import { getIdioma } from "./idioma.js";
 import type { EdicionId } from "@registro/core";
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "../adapters/detectPlatform.js";
@@ -170,19 +171,25 @@ export type ResultadoEnLinea =
       licenciaQuitada: boolean;
     };
 
-function describirError(error: unknown): { mensaje: string; sinConexion: boolean; codigo?: string } {
+/** Para los mensajes que arma la app: los del servidor ya llegan en el idioma que se le avisa. */
+function enIdioma(idioma: string, es: string, en: string): string {
+  return idioma === "en" ? en : es;
+}
+
+function describirError(error: unknown, idioma: string): { mensaje: string; sinConexion: boolean; codigo?: string } {
   if (esErrorServidor(error)) {
     return error.tipo === "servidor"
       ? { mensaje: error.mensaje, sinConexion: false, codigo: error.codigo }
-      : { mensaje: error.motivo, sinConexion: true };
+      : { mensaje: enIdioma(idioma, error.motivo, "Could not connect to the license server. Check your internet connection and try again."), sinConexion: true };
   }
   return { mensaje: String(error), sinConexion: false };
 }
 
 /** Activa esta computadora con el mail y la clave de la compra. */
 export async function activarEnLinea(email: string, clave: string): Promise<ResultadoEnLinea> {
+  const idioma = await getIdioma();
   try {
-    const contenido = await invoke<string>("activar_en_linea", { email, clave });
+    const contenido = await invoke<string>("activar_en_linea", { email, clave, idioma });
     const estado = await evaluar(contenido, todayISO());
     if (estado.estado === "valida") {
       await guardarLicencia(contenido);
@@ -190,31 +197,32 @@ export async function activarEnLinea(email: string, clave: string): Promise<Resu
     }
     return {
       ok: false,
-      mensaje: estado.estado === "invalida" ? estado.motivo : "La licencia recibida no se pudo usar en esta computadora.",
+      mensaje: estado.estado === "invalida" ? estado.motivo : enIdioma(idioma, "La licencia recibida no se pudo usar en esta computadora.", "The license received could not be used on this computer."),
       sinConexion: false,
       licenciaQuitada: false,
     };
   } catch (error) {
-    const d = describirError(error);
+    const d = describirError(error, idioma);
     return { ok: false, mensaje: d.mensaje, sinConexion: d.sinConexion, licenciaQuitada: false };
   }
 }
 
 /** Pide al servidor una licencia con las fechas al día. Para las licencias en línea (versión 2). */
 export async function revalidarEnLinea(): Promise<ResultadoEnLinea> {
+  const idioma = await getIdioma();
   const store = await abrirStore();
   const actual = await store.get<string>("archivo");
-  if (!actual) return { ok: false, mensaje: "No hay licencia para verificar.", sinConexion: false, licenciaQuitada: false };
+  if (!actual) return { ok: false, mensaje: enIdioma(idioma, "No hay licencia para verificar.", "There is no license to check."), sinConexion: false, licenciaQuitada: false };
   try {
-    const contenido = await invoke<string>("revalidar_en_linea", { contenido: actual });
+    const contenido = await invoke<string>("revalidar_en_linea", { contenido: actual, idioma });
     const estado = await evaluar(contenido, todayISO());
     if (estado.estado === "valida") {
       await guardarLicencia(contenido);
       return { ok: true, estado };
     }
-    return { ok: false, mensaje: "La licencia recibida no se pudo usar en esta computadora.", sinConexion: false, licenciaQuitada: false };
+    return { ok: false, mensaje: enIdioma(idioma, "La licencia recibida no se pudo usar en esta computadora.", "The license received could not be used on this computer."), sinConexion: false, licenciaQuitada: false };
   } catch (error) {
-    const d = describirError(error);
+    const d = describirError(error, idioma);
     if (d.codigo && CODIGOS_QUE_QUITAN_LA_LICENCIA.includes(d.codigo)) {
       await borrarLicenciaLocal();
       return { ok: false, mensaje: d.mensaje, sinConexion: false, licenciaQuitada: true };
@@ -233,15 +241,16 @@ export async function hayQueRevalidar(): Promise<boolean> {
 
 /** Libera esta computadora en el servidor y borra la licencia guardada acá. */
 export async function desactivarEsteEquipo(): Promise<{ ok: true } | { ok: false; mensaje: string }> {
+  const idioma = await getIdioma();
   const store = await abrirStore();
   const actual = await store.get<string>("archivo");
   if (!actual) return { ok: true };
   try {
-    await invoke("desactivar_en_linea", { contenido: actual });
+    await invoke("desactivar_en_linea", { contenido: actual, idioma });
     await borrarLicenciaLocal();
     return { ok: true };
   } catch (error) {
-    return { ok: false, mensaje: describirError(error).mensaje };
+    return { ok: false, mensaje: describirError(error, idioma).mensaje };
   }
 }
 
