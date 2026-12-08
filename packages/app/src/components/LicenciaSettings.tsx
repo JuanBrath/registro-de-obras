@@ -220,7 +220,7 @@ export function LicenciaSettings({ variant = "settings" }: { variant?: "settings
   }
 
   return (
-    <fieldset className="settings-idioma-fieldset">
+    <fieldset className="settings-idioma-fieldset settings-seccion tono-dorado">
       <legend>{t("settings.licenciaTitulo")}</legend>
       {nucleo}
     </fieldset>

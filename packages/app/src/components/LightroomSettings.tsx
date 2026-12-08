@@ -37,7 +37,7 @@ export function LightroomSettings() {
 
   if (!estado) return null;
   return (
-    <fieldset className="settings-idioma-fieldset">
+    <fieldset className="settings-idioma-fieldset settings-seccion tono-azul">
       <legend>{t("lightroom.titulo")}</legend>
       <p className="field-note">{t("lightroom.ayuda")}</p>
       <p className="field-note">

@@ -280,7 +280,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       <h2>{t("settings.title")}</h2>
       <LicenciaSettings />
 
-      <fieldset className="settings-idioma-fieldset">
+      <fieldset className="settings-idioma-fieldset settings-seccion tono-teal">
         <legend>{t("settings.idioma")}</legend>
         <label>
           <input type="radio" name="idioma" checked={idioma === "es"} onChange={() => setIdioma("es")} />
@@ -292,7 +292,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         </label>
       </fieldset>
 
-      <fieldset className="settings-idioma-fieldset">
+      <fieldset className="settings-idioma-fieldset settings-seccion tono-violeta">
         <legend>{t("settings.apariencia")}</legend>
         <label>
           <input type="radio" name="tema" checked={tema === "claro"} onChange={() => setTema("claro")} />
@@ -304,7 +304,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         </label>
       </fieldset>
 
-      <fieldset className="settings-idioma-fieldset">
+      <fieldset className="settings-idioma-fieldset settings-seccion tono-verde">
         <legend>{t("settings.tamanoLetra")}</legend>
         <label>
           <input
@@ -335,7 +335,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         </label>
       </fieldset>
 
-      <fieldset className="settings-idioma-fieldset">
+      <fieldset className="settings-idioma-fieldset settings-seccion tono-rosa">
         <legend>{t("settings.miniaturas")}</legend>
         <label>
           <input
@@ -358,7 +358,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <p className="field-note">{t("settings.miniaturasNota")}</p>
       </fieldset>
 
-      <fieldset className="settings-idioma-fieldset">
+      <fieldset className="settings-idioma-fieldset settings-seccion tono-naranja">
         <legend>{t("settings.numeradoresAutomaticos")}</legend>
         {resetExito && <p className="success" role="status">✅ {t("settings.resetearNumeradoresExito")}</p>}
         {resetError && (
@@ -394,7 +394,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       {isTauri() && <LightroomSettings />}
 
       {isTauri() && workspaceCarpeta && (
-        <fieldset className="settings-idioma-fieldset">
+        <fieldset className="settings-idioma-fieldset settings-seccion tono-pizarra">
           <legend>{t("settings.carpetaDatos")}</legend>
 
           {!context && workspacesDisponibles.length > 1 && (
@@ -487,7 +487,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       )}
 
       {isTauri() && workspacesDisponibles.length > 0 && (
-        <fieldset className="settings-idioma-fieldset">
+        <fieldset className="settings-idioma-fieldset settings-seccion tono-cian">
           <legend>{t("settings.backupTitulo")}</legend>
 
           {workspacesDisponibles.length > 1 && (
