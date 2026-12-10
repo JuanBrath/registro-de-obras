@@ -3261,7 +3261,7 @@ button:not(:disabled):hover {
    ancho. Parten de 520px, crecen hasta donde pide el contenido y topean en 760px (o el 90% de la pantalla), y si
    aun así no entra, se desplazan. Quedan afuera las que tienen su propio ancho: lateral, imagen, certificado,
    ancha y maximizada. */
-.modal-content:not(.modal-content-drawer):not(.modal-content-image):not(.modal-content-certificado):not(.modal-content-wide):not(.modal-content-maximizada) {
+.modal-content:not(.modal-content-drawer):not(.modal-content-image):not(.modal-content-certificado):not(.modal-content-wide):not(.modal-content-maximizada):not(.enmarcado-modal) {
   width: fit-content;
   min-width: min(520px, 100%);
   max-width: min(90vw, 760px);
@@ -4666,4 +4666,42 @@ button {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
+}
+
+/* Enmarcado: controles a la izquierda y el cuadro a la derecha (ver enmarcado/EnmarcadoModal.tsx). */
+.modal-content.enmarcado-modal {
+  width: min(96vw, 1500px);
+  max-width: 96vw;
+  height: 92vh;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.enmarcado-cuerpo { flex: 1; min-height: 0; display: flex; gap: 1rem; }
+.enmarcado-controles { width: 20rem; flex: none; overflow-y: auto; padding-right: 0.5rem; font-size: 0.8rem; }
+.enmarcado-controles fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: 0.6rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.enmarcado-controles legend { color: var(--text-h); font-weight: 600; padding: 0 0.4rem 0 0; }
+.enmarcado-controles p { margin: 0; }
+.enmarcado-controles label { display: flex; flex-direction: column; align-items: stretch; gap: 0.25rem; margin: 0; }
+.enmarcado-controles label.enmarcado-casilla { flex-direction: row; align-items: center; }
+.enmarcado-controles input[type="text"],
+.enmarcado-controles input[type="number"],
+.enmarcado-controles input[type="file"],
+.enmarcado-controles select { width: 100%; min-width: 0; box-sizing: border-box; }
+.enmarcado-controles input[type="range"] { width: 100%; accent-color: var(--azul-resalte); }
+.enmarcado-fila { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-start; }
+.enmarcado-fila button.activo { background: var(--azul-marino); border-color: var(--azul-marino-borde); color: #fff; }
+.enmarcado-fila button.enmarcado-color { width: 1.8rem; height: 1.8rem; padding: 0; border-radius: 50%; border: 1px solid var(--border); }
+.enmarcado-fila button.enmarcado-color.activo { outline: 2px solid var(--azul-resalte); outline-offset: 2px; }
+.enmarcado-medidas { display: flex; gap: 0.5rem; }
+.enmarcado-medidas label { flex: 1; }
+.enmarcado-ayuda { opacity: 0.75; }
+.enmarcado-vista { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.enmarcado-vista canvas { flex: 1; min-height: 0; max-width: 100%; width: 100%; object-fit: contain; }
+.enmarcado-vista p { margin: 0; }
+.enmarcado-pregunta { border: 2px solid var(--azul-marino-borde); border-radius: 8px; padding: 0.75rem 1rem; }
+@media (max-width: 900px) {
+  .enmarcado-cuerpo { flex-direction: column-reverse; overflow-y: auto; }
+  .enmarcado-controles { width: auto; overflow: visible; }
 }

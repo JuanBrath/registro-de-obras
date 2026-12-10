@@ -218,6 +218,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0092_obra_ruta_lightroom",
       "0093_obra_en_lightroom",
       "0094_obra_textos_ingles",
+      "0095_enmarcado",
     ]);
   });
 

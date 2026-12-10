@@ -77,3 +77,14 @@ export async function saveXlsxWithDialog(bytes: Uint8Array, defaultFileName: str
   );
   return saved;
 }
+
+export async function saveImagenWithDialog(bytes: Uint8Array, defaultFileName: string, formato: "jpg" | "png"): Promise<boolean> {
+  const { saved } = await saveBytesWithDialog(
+    bytes,
+    defaultFileName,
+    formato === "png" ? "image/png" : "image/jpeg",
+    formato.toUpperCase(),
+    [formato],
+  );
+  return saved;
+}

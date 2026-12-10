@@ -15,7 +15,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 - The **Statement** and the **Notes**, folded: you see the first line and click to open the full text. Below them, the artwork's **Tags**.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
 
-Next to the image are the **Edit artwork**, **Generate report** and **Ps** (**Open in Photoshop**) buttons and, if it's your own digital photo with an original file loaded and **Included in Lightroom Classic** set to **Yes**, **LrC** (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)). The **More** button opens the rest: **Add to selection…** (see [Selections and dossier](cap:selecciones-y-dossier)), **Rebuild images** (if there is an original file) and **Delete artwork**.
+Next to the image are the **Edit artwork**, **Try framing** (see below), **Generate report** and **Ps** (**Open in Photoshop**) buttons and, if it's your own digital photo with an original file loaded and **Included in Lightroom Classic** set to **Yes**, **LrC** (**Open in Lightroom Classic** — see [Lightroom Classic](cap:lightroom-classic)). The **More** button opens the rest: **Add to selection…** (see [Selections and dossier](cap:selecciones-y-dossier)), **Rebuild images** (if there is an original file) and **Delete artwork**.
 
 ## Warning about the original file
 
@@ -77,6 +77,46 @@ Things worth knowing when editing:
 - **Changing the category**: the data specific to the previous category is replaced by that of the new one.
 - While you edit, the ✕ at the top and the button at the bottom read **Cancel** and take you back to the artwork sheet; only from the sheet do they take you to the list.
 - If you leave with unsaved changes, the program asks **Leave anyway and discard them?**, with the options **Yes, leave without saving** and **Keep editing**.
+
+## Try framing
+
+**Try framing** shows how the work would look framed, hanging on a wall. The button appears when the work has an image (not for sculpture or new media).
+
+The window starts with the work's photo and, if it has **dimensions** saved, with its size. On the left you choose:
+
+- **Width** and **Height** of the work: fill in one and the other follows the photo proportions.
+- **Frame type**: **Classic**, **Floating**, **Reverse** (thin, with the work flush, common for canvas) or **No frame**.
+- **Moulding**: **Wood** (**Grained** or **Smooth**, with its brightness) or **Aluminium** (**Flat** or **Rounded**), the colour and the face width.
+- **Print**: **Paper** or **Canvas**, **Matte** or **Gloss**.
+- **Mat**: colour, margin, and whether it **Overlaps the photo** or leaves a **White border**.
+- For floating frames, the **Photo spacing** (or **Edge to edge**) and the **Backing**: plain, rustic weave, the image mirrored, blurred or enlarged, or **My backing**.
+- For reverse frames, the **Gap** between work and frame and its colour.
+- The **Wall**.
+
+> Colours and textures are an approximation to help you decide. Before ordering, confirm the moulding and mat with your framer.
+
+### Saving proposals
+
+1. Type a **Name** and click **Save**. The proposal stays with the work and you can open it again at any time.
+2. To compare, change what you like and click **Save as new**.
+3. Tick **This is the chosen one** on the one you will use: it opens first.
+
+If the work has a **Series or project**, **Apply to the whole series** saves that framing in the other works by the same artist in the same series. Each keeps its own photo and size.
+
+### Recording it on a copy
+
+When **editing a copy**, **Use a saved framing** fills in **Mounting / Conservation** and **Final size framed (mm)** from the proposal you pick. If the copy has its own **dimensions**, the final size is worked out from them. You can edit the text before saving.
+
+### Downloading the image
+
+- **Download with wall (JPG)**: to show how it would look hanging.
+- **Download frame only (PNG)**: no wall, with a transparent background.
+
+### A backing made in Photoshop
+
+1. In **Floating**, choose **My backing** and click **Download the photo for Photoshop**.
+2. In Photoshop, extend the canvas from the centre (with the Crop tool and the Option key) up to the size shown in the window, and fill it with **Generative Expand**.
+3. Export it without resizing and choose it in **Load the expanded photo**.
 
 ## Generating reports for the artwork
 

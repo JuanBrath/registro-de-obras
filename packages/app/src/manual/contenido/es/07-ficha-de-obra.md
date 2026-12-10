@@ -15,7 +15,7 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 - El **Statement** y las **Notas** plegados: se ve la primera línea y al tocarlos se abre el texto completo. Debajo, las **Etiquetas** de la obra.
 - Más abajo, la lista de **Ejemplares**: las copias de la obra. Ver [Copias y estados](cap:copias).
 
-Junto a la imagen están los botones **Editar obra**, **Generar informe**, **Ps** (**Abrir en Photoshop**) y, si es una foto digital propia con archivo original cargado e **Incluido en Lightroom Classic** en **Sí**, **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)). El botón **Más** abre el resto: **Agregar a selección…** (ver [Selecciones y dossier](cap:selecciones-y-dossier)), **Rehacer imágenes** (si hay archivo original cargado) y **Eliminar obra**.
+Junto a la imagen están los botones **Editar obra**, **Probar enmarcado** (ver más abajo), **Generar informe**, **Ps** (**Abrir en Photoshop**) y, si es una foto digital propia con archivo original cargado e **Incluido en Lightroom Classic** en **Sí**, **LrC** (**Abrir en Lightroom Classic** — ver [Lightroom Classic](cap:lightroom-classic)). El botón **Más** abre el resto: **Agregar a selección…** (ver [Selecciones y dossier](cap:selecciones-y-dossier)), **Rehacer imágenes** (si hay archivo original cargado) y **Eliminar obra**.
 
 ## Aviso sobre el archivo original
 
@@ -77,6 +77,46 @@ Cosas que conviene saber al editar:
 - **Cambiar la categoría**: los datos específicos de la categoría anterior se reemplazan por los de la nueva.
 - Mientras editás, la ✕ de arriba y el botón de abajo dicen **Cancelar** y te devuelven a la ficha de la obra; recién desde la ficha te llevan al listado.
 - Si salís con cambios sin guardar, el programa pregunta **¿Salir igual y abandonarlos?**, con las opciones **Sí, salir sin guardar** y **Seguir editando**.
+
+## Probar el enmarcado
+
+Con **Probar enmarcado** ves cómo quedaría la obra enmarcada, colgada en una pared. El botón aparece cuando la obra tiene imagen (no en esculturas ni en nuevos medios).
+
+La ventana arranca con la foto de la obra y, si tiene **dimensiones** cargadas, con su medida. A la izquierda elegís:
+
+- **Ancho** y **Alto** de la obra: completás uno y el otro sale de la proporción de la foto.
+- **Tipo de marco**: **Clásico**, **Flotante**, **Invertido** (finito, con la obra al ras, muy usado en canvas) o **Sin marco**.
+- **Varilla**: **Madera** (**Con veta** o **Lisa**, con su luminosidad) o **Aluminio** (**Chata** o **Media caña**), el color y el ancho del frente.
+- **Impresión**: **Papel** o **Canvas**, **Mate** o **Brillo**.
+- **Paspartú**: color, margen, y si **Pisa la foto** o deja un **Borde blanco**.
+- En el flotante, la **Separación de la foto** (o **A filo**) y el **Fondo**: liso, trama rústica, la imagen en espejo, difuminada o ampliada, o **Mi fondo**.
+- En el invertido, la **Ranura** entre la obra y el marco y su color.
+- La **Pared**.
+
+> Los colores y las texturas son una aproximación para decidir. Antes de encargar, confirmá la varilla y el paspartú con tu enmarcador.
+
+### Guardar propuestas
+
+1. Poné un **Nombre** y tocá **Guardar**. La propuesta queda en la obra y la podés volver a abrir cuando quieras.
+2. Para comparar, cambiá lo que quieras y tocá **Guardar como nueva**.
+3. Tildá **Es la elegida** en la que vayas a usar: es la que se abre primero.
+
+Si la obra tiene **Serie o proyecto**, **Aplicar a toda la serie** guarda ese enmarcado en las demás obras del mismo artista y la misma serie. Cada una conserva su foto y su medida.
+
+### Anotarlo en una copia
+
+Al **editar una copia**, **Usar un enmarcado guardado** completa **Montaje / Conservación** y **Tamaño final con marco (mm)** con la propuesta que elijas. Si la copia tiene sus **dimensiones**, la medida final se calcula con ellas. Podés corregir el texto antes de guardar.
+
+### Descargar la imagen
+
+- **Descargar con pared (JPG)**: para mostrar cómo quedaría colgada.
+- **Descargar solo el cuadro (PNG)**: sin pared, con el fondo transparente.
+
+### Un fondo hecho en Photoshop
+
+1. En **Flotante**, elegí **Mi fondo** y tocá **Descargar la foto para Photoshop**.
+2. En Photoshop, ampliá el lienzo desde el centro (con la herramienta Recortar y la tecla Option) hasta la medida que indica la ventana, y completalo con **Expandir generativo**.
+3. Exportalo sin cambiarle el tamaño y elegilo en **Cargar la foto ampliada**.
 
 ## Generar informes de la obra
 

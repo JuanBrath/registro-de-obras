@@ -61,6 +61,8 @@ import { InformesModal } from "../components/InformesModal.js";
 import { MenuContextual } from "../components/MenuContextual.js";
 import { armarFichaObra, FichaObraDetalle } from "../components/FichaObraDatos.js";
 import { ExportarImagenModal } from "../components/ExportarImagenModal.js";
+import { EnmarcadoModal } from "../enmarcado/EnmarcadoModal.js";
+import { UsarEnmarcado } from "../enmarcado/UsarEnmarcado.js";
 import { abrirObraEnPhotoshop } from "../utils/photoshopObra.js";
 import { rehacerImagenesDeObra } from "../utils/rehacerImagenes.js";
 import { tInforme, type InformeIdioma } from "../reports/informeIdioma.js";
@@ -862,6 +864,7 @@ export function ObraDetail({
   const [loadingFullImage, setLoadingFullImage] = useState(false);
   const [menuImagenPos, setMenuImagenPos] = useState<{ x: number; y: number } | null>(null);
   const [exportarImagenAbierto, setExportarImagenAbierto] = useState(false);
+  const [enmarcadoAbierto, setEnmarcadoAbierto] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   useEscapeToDismiss(confirmingDelete, () => setConfirmingDelete(false));
   // Obra sin serie: copia nueva en blanco que quedo de mas porque otra copia volvio a estar ofrecible.
@@ -2311,7 +2314,11 @@ export function ObraDetail({
         throw new Error(t("obraDetail.errorTieneVentas"));
       }
 
+      const fondos = await context.db.query<{ fondo_path: string | null }>("SELECT fondo_path FROM enmarcado WHERE obra_id = ?", [obraId]);
       await context.db.execute("DELETE FROM obra WHERE id = ?", [obraId]);
+      for (const { fondo_path } of fondos) {
+        if (fondo_path) await context.fs.remove(fondo_path).catch(() => {});
+      }
       await borrarMiniaturaGrande(context.fs, obraId);
 
       if (obra.imagen_alta_resolucion_path) {
@@ -2665,6 +2672,11 @@ export function ObraDetail({
               <button type="button" data-recorrido="obra-editar" onClick={() => setEditingObra(true)}>
                 {t("obraDetail.editarObra")}
               </button>
+              {thumbnailUrl && obra.categoria_obra !== "Escultura" && obra.categoria_obra !== "NuevosMedios" && (
+                <button type="button" data-recorrido="obra-enmarcado" onClick={() => setEnmarcadoAbierto(true)}>
+                  {t("enmarcado.boton")}
+                </button>
+              )}
               <button type="button" data-recorrido="obra-informe" onClick={handleAbrirInformesMenu} disabled={generandoFichaPdf}>
                 {generandoFichaPdf ? t("common.saving") : t("common.generarInforme")}
               </button>
@@ -2804,6 +2816,7 @@ export function ObraDetail({
           <h2 data-recorrido="obra-ejemplares">{t("obraDetail.ejemplares")}</h2>
           {(mostrarTodasSeries ? edicionesEjemplares : edicionesColapsadas).map((ej, indice) => (
             <EjemplarRowView
+              obraId={obraId}
               key={ej.id}
               recorrido={indice === 0}
               ejemplar={ej}
@@ -2861,6 +2874,7 @@ export function ObraDetail({
                 : pruebasEjemplares
               ).map((ej) => (
                 <EjemplarRowView
+                  obraId={obraId}
                   key={ej.id}
                   ejemplar={ej}
                   categoria={obra.categoria_obra}
@@ -3168,6 +3182,14 @@ export function ObraDetail({
             ...(mostrarBotonLightroomVista ? [{ label: t("obraDetail.abrirEnLightroom"), onClick: handleAbrirEnLightroomDesdeVista }] : []),
             { label: t("obraDetail.rehacerImagen"), onClick: handleRehacerImagenes },
           ]}
+        />
+      )}
+
+      {enmarcadoAbierto && obra && (
+        <EnmarcadoModal
+          obra={obra}
+          medidaTexto={ext?.dimensiones || ejemplares.find((e) => e.dimensiones)?.dimensiones || null}
+          onClose={() => setEnmarcadoAbierto(false)}
         />
       )}
 
@@ -4334,6 +4356,7 @@ function ObraEditForm({
 }
 
 function EjemplarRowView({
+  obraId,
   recorrido,
   ejemplar,
   categoria,
@@ -4355,6 +4378,7 @@ function EjemplarRowView({
   onAbrirCertificado,
   abriendoCertificado,
 }: {
+  obraId: number;
   /** Marca los botones de esta copia para el recorrido de ayuda de la ficha (solo la primera). */
   recorrido?: boolean;
   ejemplar: EjemplarRow;
@@ -4583,6 +4607,14 @@ function EjemplarRowView({
         )}
         {permiteEnmarcado && (
           <>
+            <UsarEnmarcado
+              obraId={obraId}
+              dimensiones={dimensiones}
+              onUsar={(tipo, tamano) => {
+                setTipoEnmarcado(tipo);
+                setTamanoFinalEnmarcado(tamano);
+              }}
+            />
             <label>
               <span className="field-label">
                 {t("obraDetail.tipoEnmarcadoLabel")} <HelpIcon fieldKey="tipo_enmarcado" />
