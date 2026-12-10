@@ -1,3 +1,4 @@
+import { leerConjunto } from "../conjunto/conjunto.js";
 import type { CategoriaObra } from "@registro/core";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { MIN_COLUMNAS_GRID, MAX_COLUMNAS_GRID } from "../utils/columnasGrid.js";
@@ -34,6 +35,7 @@ export interface ObraRow {
   ubicacion_fisica_actual: string | null;
   /** Campo "Incluido en Lightroom Classic": "si", "no" o null (sin elegir). */
   en_lightroom: string | null;
+  conjunto: string | null;
 }
 
 // Los fragmentos que se muestran junto a la fraccion "X/Y disponibles" —
@@ -71,7 +73,7 @@ export function anchoMiniaturaTabla(columnas: number): number {
  */
 export const SQL_OBRA_ROWS = (where = "") => `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite, obra.miniatura_path,
                   obra.codigo_inventario, obra.tags,
-                  obra.calificacion, obra.ubicacion_fisica_actual, obra.en_lightroom, obra.artista_id, artista.nombre_completo,
+                  obra.calificacion, obra.ubicacion_fisica_actual, obra.en_lightroom, obra.conjunto, obra.artista_id, artista.nombre_completo,
                   obra_fotografia.subtipo_fotografia, obra_detalle.subtipo,
                   obra_fotografia.fecha_captura,
                   COUNT(CASE WHEN ejemplar.tipo = 'edicion' THEN ejemplar.id END) as total_ejemplares,
@@ -108,6 +110,7 @@ export function salidasSinSerie(obra: ObraRow): number {
 /** Texto de la tarjeta de una obra: título, SKU, categoría, estado y disponibilidad. */
 export function ObraTarjetaInfo({ obra }: { obra: ObraRow }) {
   const { t } = useLanguage();
+  const formato = leerConjunto(obra.conjunto)?.formato;
   return (
   <div className="obra-card-info">
         <strong>{obra.titulo}</strong>
@@ -124,6 +127,7 @@ export function ObraTarjetaInfo({ obra }: { obra: ObraRow }) {
             : Number(obra.es_seriada) === 1
               ? t("obrasList.seriada")
               : t("obrasList.unica")}
+          {formato && ` — ${t(`conjunto.${formato}` as TranslationKey).replace(/ \(.*\)$/, "")}`}
         </span>
         {Number(obra.tiene_prueba_artista) === 1 && (
           <span className="obra-card-estado obra-card-estado-prueba-artista">

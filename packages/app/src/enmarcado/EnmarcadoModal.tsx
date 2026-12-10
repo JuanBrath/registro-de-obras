@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "../components/Modal.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
@@ -12,7 +12,8 @@ import {
   COLORES_PASPARTU,
   COLORES_VARILLA,
   CONFIG_INICIAL,
-  dibujarEnmarcado,
+  dibujarConjunto,
+  medidasDelConjunto,
   medidasDelCuadro,
   type ConfigEnmarcado,
   type ImagenCargada,
@@ -28,12 +29,14 @@ import {
   type ObraDeSerie,
   type Propuesta,
 } from "./datos.js";
+import { columnasDe, leerConjunto, medidaDePieza, recortesDe, type Conjunto } from "../conjunto/conjunto.js";
 
 interface ObraAEnmarcar {
   id: number;
   titulo: string;
   imagen_alta_resolucion_path: string | null;
   miniatura_path: string | null;
+  conjunto?: string | null;
 }
 
 async function cargarImagen(bytes: Uint8Array): Promise<ImagenCargada> {
@@ -46,6 +49,35 @@ async function cargarImagen(bytes: Uint8Array): Promise<ImagenCargada> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/**
+ * La imagen de cada pieza (la obra entera si es de una sola). Con la medida de todas cargada, cada foto se recorta
+ * desde el centro a la proporción de su pieza.
+ */
+function cortarPiezas(imagen: ImagenCargada, conjunto: Conjunto | null): ImagenCargada[] {
+  if (!conjunto) return [imagen];
+  const medidas = recortesDe(conjunto).map((_, i) => medidaDePieza(conjunto, i));
+  const conMedidas = medidas.every(Boolean);
+  return recortesDe(conjunto).map((r, i) => {
+    let x = r.x * imagen.width, y = r.y * imagen.height, w = r.w * imagen.width, h = r.h * imagen.height;
+    const medida = conMedidas ? medidas[i]! : null;
+    if (medida) {
+      const proporcion = medida.ancho / medida.alto;
+      if (w / h > proporcion) {
+        x += (w - h * proporcion) / 2;
+        w = h * proporcion;
+      } else {
+        y += (h - w / proporcion) / 2;
+        h = w / proporcion;
+      }
+    }
+    const lienzo = document.createElement("canvas");
+    lienzo.width = Math.max(1, Math.round(w));
+    lienzo.height = Math.max(1, Math.round(h));
+    lienzo.getContext("2d")!.drawImage(imagen.fuente, x, y, w, h, 0, 0, lienzo.width, lienzo.height);
+    return { fuente: lienzo, width: lienzo.width, height: lienzo.height, lado: medida ? Math.max(medida.ancho, medida.alto) : undefined };
+  });
 }
 
 async function bytesDelLienzo(lienzo: HTMLCanvasElement, tipo: "image/jpeg" | "image/png"): Promise<Uint8Array> {
@@ -68,7 +100,12 @@ export function EnmarcadoModal({
   const { t } = useLanguage();
   const tx = (clave: string, vars?: Record<string, string | number>) => t(`enmarcado.${clave}` as TranslationKey, vars);
   const lienzoRef = useRef<HTMLCanvasElement>(null);
-  const inicial = (): ConfigEnmarcado => ({ ...CONFIG_INICIAL, ladoMayor: ladoMayorDeTexto(medidaTexto) ?? CONFIG_INICIAL.ladoMayor });
+  const conjunto = useMemo(() => leerConjunto(obra.conjunto), [obra.conjunto]);
+  const inicial = (): ConfigEnmarcado => {
+    const dePiezas = (conjunto?.medidas ?? []).map(ladoMayorDeTexto).filter((v) => v !== null);
+    const ladoMayor = dePiezas.length ? Math.max(...dePiezas) : (ladoMayorDeTexto(medidaTexto) ?? CONFIG_INICIAL.ladoMayor);
+    return { ...CONFIG_INICIAL, ladoMayor };
+  };
 
   const [imagen, setImagen] = useState<{ cargada: ImagenCargada; bytes: Uint8Array } | null>(null);
   const [cfg, setCfg] = useState<ConfigEnmarcado>(inicial);
@@ -130,14 +167,23 @@ export function EnmarcadoModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context, obra.id]);
 
+  const piezas = useMemo(() => (imagen ? cortarPiezas(imagen.cargada, conjunto) : null), [imagen, conjunto]);
+  const separacionGuardada = parseFloat((conjunto?.separacion ?? "").replace(",", "."));
+  const hueco = cfg.entrePiezas ?? (separacionGuardada >= 0 ? separacionGuardada : 5);
+  const colgado = { columnas: conjunto ? columnasDe(conjunto.disposicion, conjunto.cantidad) : 1, hueco };
+  // Con las medidas de las piezas cargadas en la obra, mandan esas.
+  const ladoReal = piezas?.[0]?.lado ? Math.max(...piezas.map((p) => p.lado ?? 0)) : null;
+  const cfgVista = ladoReal ? { ...cfg, ladoMayor: ladoReal } : cfg;
+
   useEffect(() => {
     const lienzo = lienzoRef.current;
-    if (!lienzo || !imagen) return;
+    if (!lienzo || !piezas) return;
     const ctx = lienzo.getContext("2d")!;
-    const med = medidasDelCuadro(cfg, imagen.cargada.width / imagen.cargada.height);
+    const med = medidasDelConjunto(cfgVista, piezas, colgado);
     const escala = Math.min((lienzo.width * 0.84) / med.tw, (lienzo.height * 0.82) / med.th);
-    dibujarEnmarcado(ctx, { config: cfg, obra: imagen.cargada, fondo, escala, conPared: true });
-  }, [cfg, imagen, fondo]);
+    dibujarConjunto(ctx, { config: cfgVista, piezas, colgado, fondo, escala, conPared: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cfg, piezas, fondo]);
 
   async function guardar(comoNueva: boolean): Promise<void> {
     if (!context) return;
@@ -196,13 +242,13 @@ export function EnmarcadoModal({
   /** Imagen para descargar: con la pared, o solo el cuadro con fondo transparente. */
   const handleDescargar = (conPared: boolean) =>
     conEspera(async () => {
-      if (!imagen) return;
-      const med = medidasDelCuadro(cfg, imagen.cargada.width / imagen.cargada.height);
+      if (!piezas) return;
+      const med = medidasDelConjunto(cfgVista, piezas, colgado);
       const lienzo = document.createElement("canvas");
       const escala = conPared ? Math.min((2400 * 0.84) / med.tw, (2000 * 0.82) / med.th) : 2400 / Math.max(med.tw, med.th);
       lienzo.width = conPared ? 2400 : Math.round(med.tw * escala);
       lienzo.height = conPared ? 2000 : Math.round(med.th * escala);
-      dibujarEnmarcado(lienzo.getContext("2d")!, { config: cfg, obra: imagen.cargada, fondo, escala, conPared });
+      dibujarConjunto(lienzo.getContext("2d")!, { config: cfgVista, piezas, colgado, fondo, escala, conPared });
       const bytes = await bytesDelLienzo(lienzo, conPared ? "image/jpeg" : "image/png");
       const base = obra.titulo.replace(/[^\p{L}\p{N}]+/gu, "_");
       if (await saveImagenWithDialog(bytes, `${base}_${tx("archivo")}.${conPared ? "jpg" : "png"}`, conPared ? "jpg" : "png")) {
@@ -232,8 +278,11 @@ export function EnmarcadoModal({
 
   const cerrar = () => (modificado && actualId != null ? setPregunta("salir") : onClose());
 
-  const proporcion = imagen ? imagen.cargada.width / imagen.cargada.height : 1;
-  const med = medidasDelCuadro(cfg, proporcion);
+  // Los campos de ancho y alto son los de la pieza más grande.
+  const referencia = piezas?.reduce((a, b) => (Math.max(b.width, b.height) > Math.max(a.width, a.height) ? b : a));
+  const proporcion = referencia ? referencia.width / referencia.height : 1;
+  const med = medidasDelCuadro(cfgVista, proporcion);
+  const total = piezas ? medidasDelConjunto(cfgVista, piezas, colgado) : med;
   const num = (v: number) => String(Math.round(v * 10) / 10);
 
   const opciones = <K extends keyof ConfigEnmarcado>(
@@ -399,11 +448,34 @@ export function EnmarcadoModal({
           {grupo(
             "obra",
             <>
+              {ladoReal && conjunto ? (
+                <>
+                  {piezas!.map((_, i) => {
+                    const m = medidaDePieza(conjunto, i)!;
+                    return <p key={i}>{`${t("conjunto.pieza")} ${i + 1}: ${num(m.ancho)} × ${num(m.alto)} cm`}</p>;
+                  })}
+                  <p className="enmarcado-ayuda">{t("conjunto.medidasEnLaObra")}</p>
+                </>
+              ) : (
+                <>
               <div className="enmarcado-medidas">
                 {medida("ancho")}
                 {medida("alto")}
               </div>
               <p className="enmarcado-ayuda">{tx("medidaAyuda")}</p>
+                </>
+              )}
+              {conjunto && (
+                <>
+                  {!ladoReal && <p className="enmarcado-ayuda">{t("conjunto.medidaDeReferencia")}</p>}
+                  <label>
+                    <span>
+                      {t("conjunto.entreCuadros")}: <b>{cm(hueco)}</b>
+                    </span>
+                    <input type="range" min={0} max={30} step={0.5} value={hueco} onChange={(e) => cambiar({ entrePiezas: Number(e.target.value) })} />
+                  </label>
+                </>
+              )}
             </>,
           )}
 
@@ -469,7 +541,7 @@ export function EnmarcadoModal({
                     <p>{tx("fondo")}</p>
                     {opciones("trama", [
                       ["liso", "liso"], ["rustico", "rustico"], ["espejo", "espejo"],
-                      ["difuso", "difuso"], ["ampliada", "ampliada"], ["propio", "propio"],
+                      ["difuso", "difuso"], ["ampliada", "ampliada"], ...(conjunto ? [] : [["propio", "propio"] as ["propio", string]]),
                     ])}
                     {(cfg.trama === "liso" || cfg.trama === "rustico") && muestras("fondo", COLORES_FONDO)}
                     {cfg.trama === "propio" && imagen && (
@@ -522,7 +594,11 @@ export function EnmarcadoModal({
           <canvas ref={lienzoRef} width={1800} height={1500} />
           {imagen && (
             <>
-              <p>{tx("medidaTotal", { aw: num(med.aw), ah: num(med.ah), tw: num(med.tw), th: num(med.th) })}</p>
+              <p>
+                {conjunto
+                  ? t("conjunto.medidaTotal", { n: conjunto.cantidad, tw: num(total.tw), th: num(total.th) })
+                  : tx("medidaTotal", { aw: num(med.aw), ah: num(med.ah), tw: num(med.tw), th: num(med.th) })}
+              </p>
               <div className="enmarcado-fila">
                 <button type="button" onClick={() => handleDescargar(true)} disabled={ocupado}>
                   {tx("descargarPared")}

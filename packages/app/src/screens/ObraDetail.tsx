@@ -1,3 +1,7 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
+import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
+import { ArchivosDePiezas } from "../conjunto/ArchivosDePiezas.js";
+import { guardarConjunto, leerConjunto, type Conjunto } from "../conjunto/conjunto.js";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   derivarAnioDesdeFecha,
@@ -93,6 +97,7 @@ interface ObraRow {
   sin_limite: number;
   ubicacion_fisica_actual: string | null;
   en_lightroom: string | null;
+  conjunto: string | null;
   miniatura_path: string | null;
   imagen_alta_resolucion_path: string | null;
   tags: string | null;
@@ -934,7 +939,7 @@ export function ObraDetail({
     try {
       const obraRows = await context.db.query<ObraRow>(
         `SELECT obra.id, obra.titulo, obra.categoria_obra, obra.estado, obra.es_seriada, obra.sin_limite,
-                obra.ubicacion_fisica_actual, obra.en_lightroom, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
+                obra.ubicacion_fisica_actual, obra.en_lightroom, obra.conjunto, obra.miniatura_path, obra.imagen_alta_resolucion_path, obra.tags,
                 obra.artista_id, artista.nombre_completo, obra.subtitulo, obra.codigo_inventario,
                 obra.anio_periodo, obra.regimen_ingreso, obra.historial_procedencia_exhibiciones, obra.notas,
                 obra.statement, obra.notas_en, obra.statement_en, obra.calificacion
@@ -1710,6 +1715,7 @@ export function ObraDetail({
   }
 
   async function handleSaveObra(fields: {
+    conjunto: Conjunto | null;
     titulo: string;
     subtitulo: string;
     codigoInventario: string;
@@ -1815,7 +1821,7 @@ export function ObraDetail({
         `UPDATE obra SET
            titulo = ?, categoria_obra = ?, ubicacion_fisica_actual = ?, tags = ?, es_seriada = ?, sin_limite = ?, artista_id = ?,
            subtitulo = ?, codigo_inventario = ?, anio_periodo = ?, regimen_ingreso = ?,
-           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, notas_en = ?, statement_en = ?, calificacion = ?, en_lightroom = ?
+           historial_procedencia_exhibiciones = ?, notas = ?, statement = ?, notas_en = ?, statement_en = ?, calificacion = ?, en_lightroom = ?, conjunto = ?
          WHERE id = ?`,
         [
           fields.titulo,
@@ -1836,6 +1842,7 @@ export function ObraDetail({
           fields.statementEn || null,
           fields.calificacion,
           esRegistroPersonal ? fields.enLightroom || null : obra.en_lightroom,
+          guardarConjunto(fields.conjunto),
           obraId,
         ],
       );
@@ -2628,7 +2635,19 @@ export function ObraDetail({
         </p>
       )}
 
-      {obra && !editingObra && !loading && esRegistroPersonal && (
+      {obra && !editingObra && !loading && esRegistroPersonal && leerConjunto(obra.conjunto)?.imagen === "separadas" &&
+        (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") &&
+        (() => {
+          const conjunto = leerConjunto(obra.conjunto)!;
+          const cargadas = (conjunto.ubicaciones ?? []).slice(0, conjunto.cantidad).filter(Boolean).length;
+          return cargadas < conjunto.cantidad ? (
+            <div className="warning" role="alert">
+              ⚠️ {t("conjunto.faltanOriginales", { n: conjunto.cantidad - cargadas, total: conjunto.cantidad })}
+            </div>
+          ) : null;
+        })()}
+
+      {obra && !editingObra && !loading && esRegistroPersonal && leerConjunto(obra.conjunto)?.imagen !== "separadas" && (
         <AvisoArchivoOriginal
           key={obra.id}
           obraId={obra.id}
@@ -2650,11 +2669,12 @@ export function ObraDetail({
               onContextMenu={handleAbrirMenuImagen}
               disabled={loadingFullImage}
             >
-              <img src={thumbnailUrl} alt={obra.titulo} className="obra-detail-thumbnail" />
+              <ImagenObra conjunto={obra.conjunto} src={thumbnailUrl} alt={obra.titulo} className="obra-detail-thumbnail" />
             </button>
           )}
           <div className="obra-detail-info">
             <p className="ficha-resumen">{ficha?.resumen}</p>
+            {esRegistroPersonal && <ArchivosDePiezas conjuntoTexto={obra.conjunto} enLightroom={obra.en_lightroom} />}
             <div className="ficha-chips">
               {obra.codigo_inventario && (
                 <span className="ficha-chip" title={t("obraForm.codigoInventarioLabel")}>
@@ -3162,7 +3182,8 @@ export function ObraDetail({
               ⚠️ {error}
             </p>
           )}
-          <img
+          <ImagenObra
+            conjunto={obra?.conjunto}
             src={fullImageUrl}
             alt={obra?.titulo}
             className="obra-full-image"
@@ -3224,6 +3245,7 @@ function ObraEditForm({
   loadingFullImage: boolean;
   onShowFullImage: () => void;
   onSave: (fields: {
+    conjunto: Conjunto | null;
     titulo: string;
     subtitulo: string;
     codigoInventario: string;
@@ -3277,6 +3299,7 @@ function ObraEditForm({
   const [calificacionDesdeArchivo, setCalificacionDesdeArchivo] = useState<number | null>(null);
   const [ubicacion, setUbicacion] = useState(obra.ubicacion_fisica_actual ?? "");
   const [enLightroom, setEnLightroom] = useState((obra.en_lightroom ?? "") as EnLightroom);
+  const [conjunto, setConjunto] = useState<Conjunto | null>(() => leerConjunto(obra.conjunto));
   const [tags, setTags] = useState<string[]>(parseTags(obra.tags));
   const [categoriaObra, setCategoriaObra] = useState<CategoriaObra>(obra.categoria_obra);
   const [fotografia, setFotografia] = useState<FotografiaFieldsState>({
@@ -3418,6 +3441,7 @@ function ObraEditForm({
       cantidadPruebaAutor,
       fotografia,
       obraDetalle,
+      conjunto,
     }),
   ).current;
   const isDirty =
@@ -3442,6 +3466,7 @@ function ObraEditForm({
       cantidadPruebaAutor,
       fotografia,
       obraDetalle,
+      conjunto,
     }) !== valoresInicialesRef;
 
   function handleCancelClick() {
@@ -3640,6 +3665,7 @@ function ObraEditForm({
         statementEn,
         ubicacion,
         enLightroom,
+        conjunto,
         tags,
         categoria: categoriaObra,
         esSeriada: esSeriadaCalculada,
@@ -3766,6 +3792,7 @@ function ObraEditForm({
   function camposCategoria(grupo: GrupoCampos) {
     return categoriaObra === "Fotografia" ? (
       <FotografiaFields
+        ubicacionPorPieza={conjunto?.imagen === "separadas"}
         grupo={grupo}
         value={fotografia}
         onChange={setFotografia}
@@ -3811,7 +3838,7 @@ function ObraEditForm({
       <div className="obra-edit-cabecera">
       <label className="obra-edit-imagen">
         {imagePreviewUrl ? (
-          <img src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />
+          <ImagenObra conjunto={guardarConjunto(conjunto)} src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />
         ) : (
           !removerImagen &&
           thumbnailUrl && (
@@ -3821,7 +3848,7 @@ function ObraEditForm({
               onClick={onShowFullImage}
               disabled={loadingFullImage}
             >
-              <img src={thumbnailUrl} alt={obra.titulo} className="obra-edit-imagen-actual" />
+              <ImagenObra conjunto={guardarConjunto(conjunto)} src={thumbnailUrl} alt={obra.titulo} className="obra-edit-imagen-actual" />
             </button>
           )
         )}
@@ -3831,7 +3858,14 @@ function ObraEditForm({
           <span>
             {t("obraForm.imagenLabel")} <HelpIcon fieldKey="imagen_obra" />
           </span>
-          <ImageFileField value={imageFile} onChange={handleImageChange} hasImage={!removerImagen && !!thumbnailUrl} />
+          <ImageFileField
+            value={imageFile}
+            onChange={(archivo) => {
+              setConjunto((previo) => previo && { ...previo, recortes: undefined });
+              handleImageChange(archivo);
+            }}
+            hasImage={!removerImagen && !!thumbnailUrl}
+          />
           {(imageFile || thumbnailUrl) &&
             (!removerImagen ? (
               <button type="button" onClick={handleQuitarImagen}>
@@ -3845,6 +3879,13 @@ function ObraEditForm({
         </div>
         </div>
       </label>
+
+      <ConjuntoFields enLightroom={enLightroom}
+        value={conjunto}
+        onChange={setConjunto}
+        onImagen={handleImageChange}
+        imagenGuardada={removerImagen ? null : obra.imagen_alta_resolucion_path}
+      />
 
       <div className="seccion-plegable-acciones">
         <button

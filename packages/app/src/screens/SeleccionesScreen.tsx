@@ -1,3 +1,4 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { InformeListadoObrasModal, SQL_INFORME_OBRAS, type InformeObraRow } from "../components/InformeListadoObrasModal.js";
@@ -999,7 +1000,8 @@ export function SeleccionesScreen({
                 >
                   <button type="button" className="obra-card" onClick={() => !modoOrden && onOpenObra(obra.id, activaId)}>
                     {miniaturasVista[obra.id] ? (
-                      <img
+                      <ImagenObra
+                        conjunto={obra.conjunto}
                         src={miniaturasVista[obra.id]}
                         alt={obra.titulo}
                         onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)}
@@ -1092,7 +1094,8 @@ export function SeleccionesScreen({
                       >
                         <td>
                           {thumbs[obra.id] ? (
-                            <img
+                            <ImagenObra
+                              conjunto={obra.conjunto}
                               src={thumbs[obra.id]}
                               alt={obra.titulo}
                               className="obras-tabla-miniatura"

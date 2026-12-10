@@ -119,6 +119,7 @@ export function ImageFileField({
   disabled = false,
   hasImage = false,
   showFileName = true,
+  onRuta,
 }: {
   value: File | null;
   onChange: (file: File | null) => void;
@@ -127,6 +128,8 @@ export function ImageFileField({
   hasImage?: boolean;
   /** Si el campo ya muestra una miniatura propia, el nombre del archivo es redundante. */
   showFileName?: boolean;
+  /** En el programa de escritorio, la ruta del archivo elegido. */
+  onRuta?: (ruta: string) => void;
 }) {
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -163,6 +166,7 @@ export function ImageFileField({
       filters: [{ name: t("imageFileField.filtroImagenes"), extensions: EXTENSIONES_DE_IMAGEN }],
     });
     if (typeof ruta !== "string") return;
+    onRuta?.(ruta);
     setProcesando(true);
     try {
       await procesarRuta(ruta);

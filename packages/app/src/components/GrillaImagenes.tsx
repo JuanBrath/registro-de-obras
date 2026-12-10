@@ -1,3 +1,5 @@
+import { rutasDePiezas } from "../conjunto/conjunto.js";
+import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useMasonryGrid } from "../utils/useMasonryGrid.js";
@@ -157,7 +159,7 @@ export function GrillaImagenes({
                 onContextMenu={(e) => abrirMenu(e, obra)}
               >
                 {thumbs[obra.id] ? (
-                  <img src={thumbs[obra.id]} alt={obra.titulo} onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)} />
+                  <ImagenObra conjunto={obra.conjunto} src={thumbs[obra.id]} alt={obra.titulo} onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)} />
                 ) : (
                   <div className="obra-card-placeholder">{t("obrasList.sinImagen")}</div>
                 )}
@@ -217,10 +219,18 @@ export function GrillaImagenes({
             },
             {
               label: t("obraDetail.abrirEnPhotoshop"),
-              onClick: () =>
-                conArchivo(menu.obra, t("obraDetail.errorAbrirPhotoshopSinArchivo"), () => {
-                  abrirEnPhotoshop(menu.obra.ubicacion_fisica_actual!).catch(() => onError(t("obraDetail.errorAbrirPhotoshop")));
-                }),
+              onClick: () => {
+                const rutas = rutasDePiezas(menu.obra.conjunto);
+                const abrir = async (lista: string[]) => {
+                  for (const ruta of lista) await abrirEnPhotoshop(ruta);
+                };
+                const fallo = () => onError(t("obraDetail.errorAbrirPhotoshop"));
+                if (rutas.length) abrir(rutas).catch(fallo);
+                else
+                  conArchivo(menu.obra, t("obraDetail.errorAbrirPhotoshopSinArchivo"), () => {
+                    abrir([menu.obra.ubicacion_fisica_actual!]).catch(fallo);
+                  });
+              },
             },
             ...(rutaEnLightroom(menu.obra)
               ? [

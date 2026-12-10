@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import type { useWorkspace } from "../state/WorkspaceContext.js";
 import { abrirEnPhotoshop } from "./photoshop.js";
+import { rutasDePiezas } from "../conjunto/conjunto.js";
 
 type Contexto = NonNullable<ReturnType<typeof useWorkspace>["context"]>;
 
@@ -13,9 +14,15 @@ type Contexto = NonNullable<ReturnType<typeof useWorkspace>["context"]>;
  */
 export async function abrirObraEnPhotoshop(
   db: Contexto["db"],
-  obra: { id: number; ubicacion_fisica_actual: string | null },
+  obra: { id: number; ubicacion_fisica_actual: string | null; conjunto?: string | null },
   tituloDialogo: string,
 ): Promise<string | null> {
+  // Díptico o tríptico con un archivo por pieza: se abren todos.
+  const rutas = rutasDePiezas(obra.conjunto);
+  if (rutas.length) {
+    for (const ruta of rutas) await abrirEnPhotoshop(ruta);
+    return null;
+  }
   if (obra.ubicacion_fisica_actual) {
     await abrirEnPhotoshop(obra.ubicacion_fisica_actual);
     return obra.ubicacion_fisica_actual;

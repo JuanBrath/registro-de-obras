@@ -117,6 +117,7 @@ export function FotografiaFields({
   mostrarEsSeriada = true,
   ubicacion,
   onUbicacionChange,
+  ubicacionPorPieza,
   onUbicacionMetadata,
   enLightroom = "",
   onEnLightroomChange,
@@ -130,6 +131,8 @@ export function FotografiaFields({
   mostrarEsSeriada?: boolean;
   ubicacion?: string;
   onUbicacionChange?: (next: string) => void;
+  /** Díptico o tríptico con una imagen por pieza: las ubicaciones se cargan junto a cada imagen. */
+  ubicacionPorPieza?: boolean;
   /** Metadatos (EXIF) leidos del archivo cuando se indica su ubicacion. */
   onUbicacionMetadata?: (metadata: ArchivoMetadata | null) => void;
   /** Campo "Incluido en Lightroom Classic" (vive en la tabla obra, como ubicacion). */
@@ -187,14 +190,18 @@ export function FotografiaFields({
       {ver("clasificacion") && mostrarUbicacion &&
         (value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia" ? (
           <>
-            <label>
-              {t("obraForm.ubicacionArchivoLabel")} <HelpIcon fieldKey="ubicacion_fisica_archivo" />
-              <FilePathField
-                value={ubicacion ?? ""}
-                onChange={(next) => onUbicacionChange?.(next)}
-                onMetadata={onUbicacionMetadata}
-              />
-            </label>
+            {ubicacionPorPieza ? (
+              <p className="field-note">{t("conjunto.ubicacionArriba")}</p>
+            ) : (
+              <label>
+                {t("obraForm.ubicacionArchivoLabel")} <HelpIcon fieldKey="ubicacion_fisica_archivo" />
+                <FilePathField
+                  value={ubicacion ?? ""}
+                  onChange={(next) => onUbicacionChange?.(next)}
+                  onMetadata={onUbicacionMetadata}
+                />
+              </label>
+            )}
             <div className="campo-lightroom">
               <span>{t("obraForm.enLightroomLabel")}</span>
               <select

@@ -1,3 +1,4 @@
+import { describirConjunto, leerConjunto } from "../conjunto/conjunto.js";
 import { parseTags, type CategoriaObra } from "@registro/core";
 import type { TranslationKey } from "../i18n/LanguageContext.js";
 import { subtipoLabelKey, type CategoriaObraDetalle } from "../screens/fields/ObraDetalleFields.js";
@@ -41,6 +42,7 @@ export interface FichaObraEntrada {
     statement: string | null;
     tags: string | null;
     en_lightroom: string | null;
+    conjunto?: string | null;
   };
   ext: object | null;
   esRegistroPersonal: boolean;
@@ -224,6 +226,14 @@ export function armarFichaObra(
   const pieza: FichaFila[] = [];
   fila(pieza, t("obraForm.subtituloLabel"), obra.subtitulo);
   if (esFoto) fila(pieza, t("fields.fotografia.serieProyectoLabel"), e.serie_proyecto);
+  const conjunto = leerConjunto(obra.conjunto);
+  if (conjunto) {
+    const tx = (clave: string) => t(`conjunto.${clave}` as TranslationKey);
+    fila(pieza, t("conjunto.formatoLabel"), describirConjunto(conjunto, tx));
+    if (esRegistroPersonal && conjunto.imagen === "separadas") {
+      conjunto.ubicaciones?.forEach((ruta, i) => fila(pieza, `${tx("ubicacionPieza")} ${i + 1}`, ruta));
+    }
+  }
   fila(
     pieza,
     t("fichaObra.edicion"),

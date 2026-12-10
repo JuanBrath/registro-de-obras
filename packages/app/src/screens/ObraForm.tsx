@@ -1,3 +1,6 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
+import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
+import { guardarConjunto, type Conjunto } from "../conjunto/conjunto.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   derivarAnioDesdeFecha,
@@ -68,6 +71,7 @@ export function ObraForm({
   const [selectedArtistaId, setSelectedArtistaId] = useState<number | null>(null);
   const [ubicacion, setUbicacion] = useState("");
   const [enLightroom, setEnLightroom] = useState<EnLightroom>("");
+  const [conjunto, setConjunto] = useState<Conjunto | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   // Sin categoria por defecto: asi el bloque de "informacion de la obra" solo
   // se despliega cuando el usuario efectivamente elige una, en vez de mostrar
@@ -189,6 +193,7 @@ export function ObraForm({
     setSelectedArtistaId(null);
     setUbicacion("");
     setEnLightroom("");
+    setConjunto(null);
     setTags([]);
     setCategoria(null);
     setFotografia(initialFotografiaFieldsState);
@@ -309,9 +314,9 @@ export function ObraForm({
           `INSERT INTO obra (
              titulo, categoria_obra, artista_id, estado, ubicacion_fisica_actual, es_seriada, sin_limite, tags,
              subtitulo, codigo_inventario, anio_periodo, regimen_ingreso, historial_procedencia_exhibiciones, notas, statement,
-             calificacion, en_lightroom
+             calificacion, en_lightroom, conjunto
            )
-           VALUES (?, ?, ?, 'disponible', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, 'disponible', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             titulo,
             categoria,
@@ -329,6 +334,7 @@ export function ObraForm({
             statement || null,
             calificacionDesdeArchivo ?? 0,
             enLightroom || null,
+            guardarConjunto(conjunto),
           ],
         );
         const id = insertObra.lastInsertId;
@@ -635,14 +641,22 @@ export function ObraForm({
       )}
 
       <label data-recorrido="form-imagen">
-        {imagePreviewUrl && <img src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />}
+        {imagePreviewUrl && <ImagenObra conjunto={guardarConjunto(conjunto)} src={imagePreviewUrl} alt="" className="obra-edit-imagen-actual" />}
         <div className="image-file-field-row">
           <span>
             {t("obraForm.imagenLabel")} <HelpIcon fieldKey="imagen_obra" />
           </span>
-          <ImageFileField value={imageFile} onChange={handleImageChange} />
+          <ImageFileField
+            value={imageFile}
+            onChange={(archivo) => {
+              setConjunto((previo) => previo && { ...previo, recortes: undefined });
+              handleImageChange(archivo);
+            }}
+          />
         </div>
       </label>
+
+      <ConjuntoFields enLightroom={enLightroom} value={conjunto} onChange={setConjunto} onImagen={handleImageChange} />
 
       <label data-recorrido="form-titulo">
         {t("obraForm.tituloLabel")}
@@ -729,6 +743,7 @@ export function ObraForm({
         <>
           {categoria === "Fotografia" && (
             <FotografiaFields
+              ubicacionPorPieza={conjunto?.imagen === "separadas"}
               value={fotografia}
               onChange={setFotografia}
               mostrarSoftwareEdicion={esRegistroPersonal}

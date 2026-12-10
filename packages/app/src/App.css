@@ -4705,3 +4705,33 @@ button {
   .enmarcado-cuerpo { flex-direction: column-reverse; overflow-y: auto; }
   .enmarcado-controles { width: auto; overflow: visible; }
 }
+
+/* Cada pieza de un díptico o tríptico: su imagen y la ubicación de su archivo. */
+.conjunto-pieza {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.conjunto-pieza-miniatura {
+  max-width: 80px;
+  max-height: 80px;
+  border-radius: 4px;
+}
+
+.conjunto-archivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.conjunto-archivos li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

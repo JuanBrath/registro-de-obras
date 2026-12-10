@@ -1,3 +1,4 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseTags, type CategoriaObra } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -913,7 +914,8 @@ export function ObrasList({
               onClick={() => (modoSeleccion ? alternarElegida(obra.id) : onOpenObra(obra.id))}
             >
             {miniaturasVista[obra.id] ? (
-              <img
+              <ImagenObra
+                conjunto={obra.conjunto}
                 src={miniaturasVista[obra.id]}
                 alt={obra.titulo}
                 onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)}
@@ -958,7 +960,8 @@ export function ObrasList({
                       )}
                       <span className="obras-tabla-miniatura-caja con-accesos">
                         {thumbnails[obra.id] ? (
-                          <img
+                          <ImagenObra
+                            conjunto={obra.conjunto}
                             src={thumbnails[obra.id]}
                             alt={obra.titulo}
                             className="obras-tabla-miniatura"

@@ -95,6 +95,10 @@ The window starts with the work's photo and, if it has **dimensions** saved, wit
 
 > Colours and textures are an approximation to help you decide. Before ordering, confirm the moulding and mat with your framer.
 
+### Diptychs, triptychs and polyptychs
+
+Each piece appears in its own frame, all matching, and you can adjust the **Gap between frames**. Width and height are those of each piece (the largest, if they differ). The Photoshop background is not available for these artworks.
+
 ### Saving proposals
 
 1. Type a **Name** and click **Save**. The proposal stays with the work and you can open it again at any time.

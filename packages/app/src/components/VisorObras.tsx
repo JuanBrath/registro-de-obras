@@ -1,3 +1,4 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { asegurarCopiaOfrecible, type CategoriaObra } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -115,6 +116,7 @@ export function VisorObras({
   const { t } = useLanguage();
   const [indice, setIndice] = useState(indiceInicial);
   const [url, setUrl] = useState<string | null>(null);
+  const [conjunto, setConjunto] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoAbierta, setInfoAbierta] = useState(false);
@@ -131,8 +133,8 @@ export function VisorObras({
     setCargando(true);
     setError(null);
     (async () => {
-      const [fila] = await context.db.query<{ imagen_alta_resolucion_path: string | null }>(
-        "SELECT imagen_alta_resolucion_path FROM obra WHERE id = ?",
+      const [fila] = await context.db.query<{ imagen_alta_resolucion_path: string | null; conjunto: string | null }>(
+        "SELECT imagen_alta_resolucion_path, conjunto FROM obra WHERE id = ?",
         [actual.id],
       );
       const ruta = fila?.imagen_alta_resolucion_path || actual.miniatura_path;
@@ -141,6 +143,7 @@ export function VisorObras({
       if (cancelado) return;
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       urlRef.current = bytesToObjectUrl(bytes);
+      setConjunto(fila?.conjunto ?? null);
       setUrl(urlRef.current);
     })()
       .catch((e) => {
@@ -236,7 +239,7 @@ export function VisorObras({
             </p>
           )}
           {cargando && !url && <p>{t("common.loading")}</p>}
-          {url && <img src={url} alt={actual.titulo} className="obra-full-image" onContextMenu={(e) => onMenuImagen(e, actual.id)} />}
+          {url && <ImagenObra conjunto={conjunto} src={url} alt={actual.titulo} className="obra-full-image" onContextMenu={(e) => onMenuImagen(e, actual.id)} />}
           {seleccion && (
             <button
               type="button"

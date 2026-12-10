@@ -3,6 +3,7 @@ import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { resolveObraImagenParaPdf } from "../utils/resolveObraImagenPdf.js";
 import { describirEnmarcado, ladoMayorDeTexto, listarPropuestas, tamanoEnmarcado, type Propuesta } from "./datos.js";
+import { leerConjunto, medidaDePieza, recortesDe } from "../conjunto/conjunto.js";
 
 /**
  * En la edición de una copia: completa "tipo de enmarcado" y "tamaño final enmarcado" a partir de una
@@ -36,18 +37,36 @@ export function UsarEnmarcado({
     setError(null);
     try {
       const obra = (
-        await context.db.query<{ imagen_alta_resolucion_path: string | null; miniatura_path: string | null }>(
-          "SELECT imagen_alta_resolucion_path, miniatura_path FROM obra WHERE id = ?",
+        await context.db.query<{ imagen_alta_resolucion_path: string | null; miniatura_path: string | null; conjunto: string | null }>(
+          "SELECT imagen_alta_resolucion_path, miniatura_path, conjunto FROM obra WHERE id = ?",
           [obraId],
         )
       )[0];
       const leida = obra && (await resolveObraImagenParaPdf(context, obra));
       if (!leida) throw new Error(tx("errorImagen"));
       const imagen = await createImageBitmap(new Blob([leida.bytes as BlobPart]));
-      const proporcion = imagen.width / imagen.height;
+      const conjunto = leerConjunto(obra.conjunto);
+      const ancho = imagen.width, alto = imagen.height;
       imagen.close();
-      const config = { ...propuesta.config, ladoMayor: ladoMayorDeTexto(dimensiones) ?? propuesta.config.ladoMayor };
-      onUsar(describirEnmarcado(config, proporcion, tx), tamanoEnmarcado(config, proporcion));
+      if (!conjunto) {
+        const config = { ...propuesta.config, ladoMayor: ladoMayorDeTexto(dimensiones) ?? propuesta.config.ladoMayor };
+        onUsar(describirEnmarcado(config, ancho / alto, tx), tamanoEnmarcado(config, ancho / alto));
+        return;
+      }
+      // En un díptico o tríptico se describe el marco, y la medida de cada cuadro.
+      const cuadros = recortesDe(conjunto).map((r, i) => {
+        const medida = medidaDePieza(conjunto, i);
+        const proporcion = medida ? medida.ancho / medida.alto : (r.w * ancho) / (r.h * alto);
+        const ladoMayor = medida ? Math.max(medida.ancho, medida.alto) : propuesta.config.ladoMayor;
+        const config = { ...propuesta.config, ladoMayor };
+        return { tipo: describirEnmarcado(config, proporcion, tx), tamano: tamanoEnmarcado(config, proporcion) };
+      });
+      const formato = t(`conjunto.${conjunto.formato}` as TranslationKey).replace(/ \(.*\)$/, "");
+      const iguales = cuadros.every((c) => c.tamano === cuadros[0].tamano);
+      onUsar(
+        `${formato}, ${conjunto.cantidad} ${t("conjunto.cuadros")}. ${cuadros[0].tipo}`,
+        iguales ? `${conjunto.cantidad} × (${cuadros[0].tamano})` : cuadros.map((c, i) => `${i + 1}: ${c.tamano}`).join("; "),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }

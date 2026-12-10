@@ -26,6 +26,17 @@ Si elegís un **PSD, PSB o TIFF**, el programa genera solo un JPG con la imagen 
 
 En Recer Studio la obra queda a tu nombre: arriba del formulario ves "Artista: tu nombre", con un botón **Editar mis datos** que lleva a tu perfil.
 
+### Dípticos, trípticos y polípticos
+
+Si la obra está formada por varias piezas, elegilo en **Formato**: **Díptico** (2), **Tríptico** (3) o **Políptico** (4 o más). Las piezas son **una sola obra**: se registran y se venden juntas, y en una obra seriada cada copia incluye todas.
+
+Después completá **Cómo se disponen** (en fila, en columna o en cuadrícula), la **Separación entre piezas** y la medida. Si las piezas son distintas, destildá **Todas las piezas miden igual** y anotá la de cada una. El formato se ve en la ficha y en el listado. En todas las vistas (listado, ficha, Imágenes y pantalla completa) las piezas se ven separadas.
+
+En **Imagen de las piezas** elegís entre dos casos:
+
+- **Una sola foto, el programa la divide**: cargás la foto entera como siempre y se reparte en partes iguales según la cantidad y la disposición. El archivo no se modifica.
+- **Una imagen distinta por pieza**: cargás cada imagen en orden (JPG o PNG). El programa las une y esa pasa a ser la imagen y la miniatura de la obra. Con las medidas anotadas, cada pieza sale en su tamaño relativo. Al editar la obra ves la miniatura de cada pieza y podés cambiar solo una. Junto a cada imagen está el **Archivo original de la pieza**, que se completa solo al elegirla. En la ficha cada pieza tiene su botón **Ps**; el **LrC** de cada pieza aparece solo si **Incluido en Lightroom Classic** dice **Sí**. El **Ps** de la obra abre todas. Cada imagen tiene al lado su **ancho** y **alto**, así que las piezas pueden medir distinto (por ejemplo, la del medio más ancha). Con una sola foto, destildá **Todas las piezas miden igual**: en fila o en columna, la foto se corta en esas proporciones.
+
 ## Paso 3: la categoría
 
 Elegí la **Categoría**. Al elegirla aparecen los campos propios de esa categoría:

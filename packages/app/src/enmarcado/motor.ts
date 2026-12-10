@@ -28,6 +28,8 @@ export interface ConfigEnmarcado {
   ranura: number;
   fondoR: string;
   pared: string;
+  /** Separación entre los cuadros de un díptico o tríptico, en cm. */
+  entrePiezas?: number;
   /** Medida del lado más largo de la obra; el otro sale de la proporción de la foto. */
   ladoMayor: number;
 }
@@ -59,6 +61,8 @@ export interface ImagenCargada {
   fuente: CanvasImageSource;
   width: number;
   height: number;
+  /** Lado más largo real en cm, cuando cada pieza de un conjunto tiene su medida cargada. */
+  lado?: number;
 }
 
 export function medidasDelCuadro(E: ConfigEnmarcado, proporcion: number) {
@@ -169,9 +173,25 @@ export interface OpcionesDibujo {
   escala: number;
   /** Con pared, el cuadro va centrado sobre ella; sin pared, ocupa el lienzo y el resto queda transparente. */
   conPared: boolean;
+  /** Dibuja en ese punto, sin borrar ni pintar la pared (para colgar varios cuadros juntos). */
+  en?: { x: number; y: number };
 }
 
-export function dibujarEnmarcado(ctx: CanvasRenderingContext2D, { config: E, obra, fondo, escala: s, conPared }: OpcionesDibujo): void {
+function pintarPared(ctx: CanvasRenderingContext2D, color: string): void {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = ctx.createPattern(grano(), "repeat")!;
+  ctx.fillRect(0, 0, W, H);
+  const luz = ctx.createLinearGradient(0, 0, W, H);
+  luz.addColorStop(0, blanco(0.14));
+  luz.addColorStop(0.5, "transparent");
+  luz.addColorStop(1, negro(0.2));
+  ctx.fillStyle = luz;
+  ctx.fillRect(0, 0, W, H);
+}
+
+export function dibujarEnmarcado(ctx: CanvasRenderingContext2D, { config: E, obra, fondo, escala: s, conPared, en }: OpcionesDibujo): void {
   const W = ctx.canvas.width, H = ctx.canvas.height;
 
   function rect(x: number, y: number, w: number, h: number, estilo: string | CanvasGradient | CanvasPattern) {
@@ -384,16 +404,14 @@ export function dibujarEnmarcado(ctx: CanvasRenderingContext2D, { config: E, obr
 
   const med = medidasDelCuadro(E, obra.width / obra.height);
   const w = med.tw * s, h = med.th * s;
-  const x = conPared ? (W - w) / 2 : 0, y = conPared ? (H - h) / 2 : 0;
+  const x = en ? en.x : conPared ? (W - w) / 2 : 0, y = en ? en.y : conPared ? (H - h) / 2 : 0;
   const m = med.marco * s, i = med.interior * s;
   // En canvas el borde es redondeado, salvo que lo tape el marco clásico o el paspartú.
   const radio = E.superficie === "canvas" && E.tipo !== "clasico" && !med.conP ? 0.45 * s : 0;
 
-  ctx.clearRect(0, 0, W, H);
+  if (!en) ctx.clearRect(0, 0, W, H);
   if (conPared) {
-    rect(0, 0, W, H, E.pared);
-    textura(0, 0, W, H);
-    rect(0, 0, W, H, degradado(0, 0, W, H, [[0, blanco(0.14)], [0.5, "transparent"], [1, negro(0.2)]]));
+    if (!en) pintarPared(ctx, E.pared);
     // El bastidor separa más el cuadro de la pared.
     sombraCaida(x, y, w, h, med.invertido || (radio && !m) ? s * 2.2 : s, m ? 0 : radio);
   }
@@ -470,5 +488,54 @@ export function dibujarEnmarcado(ctx: CanvasRenderingContext2D, { config: E, obr
   if (E.tipo === "clasico" && E.superficie === "papel") { // reflejo muy suave del vidrio
     rect(hx, hy, hw, hh, degradado(hx, hy, hx + hw, hy + hh,
       [[0, blanco(0.07)], [0.38, blanco(0.025)], [0.39, "transparent"], [1, "transparent"]]));
+  }
+}
+
+/** Cómo se cuelgan juntas las piezas (una sola si la obra es de una pieza). Medidas en cm. */
+export interface Colgado {
+  columnas: number;
+  /** Separación entre cuadros. */
+  hueco: number;
+}
+
+/**
+ * Ubica los cuadros de cada pieza. "ladoMayor" de la configuración vale para la pieza más grande; las demás
+ * guardan con ella la misma proporción que tienen sus imágenes.
+ */
+export function medidasDelConjunto(config: ConfigEnmarcado, piezas: ImagenCargada[], { columnas, hueco }: Colgado) {
+  const lado = (p: ImagenCargada) => p.lado ?? Math.max(p.width, p.height);
+  const mayor = Math.max(...piezas.map(lado));
+  const cuadros = piezas.map((obra) => {
+    const propia = { ...config, ladoMayor: (config.ladoMayor * lado(obra)) / mayor };
+    return { obra, config: propia, med: medidasDelCuadro(propia, obra.width / obra.height), x: 0, y: 0 };
+  });
+  const filas = Math.ceil(cuadros.length / columnas);
+  const anchos = Array.from({ length: columnas }, (_, c) =>
+    Math.max(0, ...cuadros.filter((__, i) => i % columnas === c).map((q) => q.med.tw)),
+  );
+  const altos = Array.from({ length: filas }, (_, f) =>
+    Math.max(0, ...cuadros.filter((__, i) => Math.floor(i / columnas) === f).map((q) => q.med.th)),
+  );
+  const antes = (lista: number[], i: number) => lista.slice(0, i).reduce((a, b) => a + b + hueco, 0);
+  cuadros.forEach((q, i) => {
+    const c = i % columnas, f = Math.floor(i / columnas);
+    q.x = antes(anchos, c) + (anchos[c] - q.med.tw) / 2;
+    q.y = antes(altos, f) + (altos[f] - q.med.th) / 2;
+  });
+  return { cuadros, tw: antes(anchos, columnas) - hueco, th: antes(altos, filas) - hueco };
+}
+
+export function dibujarConjunto(
+  ctx: CanvasRenderingContext2D,
+  { config, piezas, colgado, fondo, escala, conPared }: Omit<OpcionesDibujo, "obra" | "en"> & { piezas: ImagenCargada[]; colgado: Colgado },
+): void {
+  if (piezas.length === 1) return dibujarEnmarcado(ctx, { config, obra: piezas[0], fondo, escala, conPared });
+  const { cuadros, tw, th } = medidasDelConjunto(config, piezas, colgado);
+  const x0 = conPared ? (ctx.canvas.width - tw * escala) / 2 : 0;
+  const y0 = conPared ? (ctx.canvas.height - th * escala) / 2 : 0;
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  if (conPared) pintarPared(ctx, config.pared);
+  for (const q of cuadros) {
+    dibujarEnmarcado(ctx, { config: q.config, obra: q.obra, fondo, escala, conPared, en: { x: x0 + q.x * escala, y: y0 + q.y * escala } });
   }
 }

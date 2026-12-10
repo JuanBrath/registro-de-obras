@@ -26,6 +26,17 @@ If you choose a **PSD, PSB or TIFF**, the program generates a JPG on its own fro
 
 In Recer Studio the artwork is registered under your name: at the top of the form you see "Artist: your name", with an **Edit my info** button that takes you to your profile.
 
+### Diptychs, triptychs and polyptychs
+
+If the artwork is made of several pieces, choose it under **Format**: **Diptych** (2), **Triptych** (3) or **Polyptych** (4 or more). The pieces are **a single artwork**: they are recorded and sold together, and in an edition each copy includes all of them.
+
+Then fill in the **Arrangement** (in a row, in a column or in a grid), the **Gap between pieces** and the size. If the pieces differ, untick **All pieces are the same size** and enter each one. The format shows on the record and in the list. Every view (list, record, Images and full screen) shows the pieces apart.
+
+Under **Images of the pieces** you choose between two cases:
+
+- **One photo, the program splits it**: load the whole photo as usual and it is divided into equal parts according to the number and arrangement. The file is not modified.
+- **A different image for each piece**: load each image in order (JPG or PNG). The program joins them and that becomes the artwork image and thumbnail. If sizes are entered, each piece keeps its relative size. When editing you see a thumbnail of each piece and can change just one. Next to each image is the **Original file of piece**, filled in when you choose it. On the record each piece has its own **Ps** button; the per-piece **LrC** button appears only when **Included in Lightroom Classic** says **Yes**. The artwork **Ps** button opens them all. Each image has its own **width** and **height** next to it, so pieces can differ (for example, a wider centre). With a single photo, untick **All pieces are the same size**: in a row or a column, the photo is cut in those proportions.
+
 ## Step 3: the category
 
 Choose the **Category**. When you choose it, the fields specific to that category appear:

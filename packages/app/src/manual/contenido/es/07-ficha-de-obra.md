@@ -95,6 +95,10 @@ La ventana arranca con la foto de la obra y, si tiene **dimensiones** cargadas, 
 
 > Los colores y las texturas son una aproximación para decidir. Antes de encargar, confirmá la varilla y el paspartú con tu enmarcador.
 
+### En dípticos, trípticos y polípticos
+
+Cada pieza aparece con su propio marco, todos iguales, y podés ajustar la **Separación entre cuadros**. El ancho y el alto son los de cada pieza (la más grande, si son distintas). En estas obras no está el fondo hecho en Photoshop.
+
 ### Guardar propuestas
 
 1. Poné un **Nombre** y tocá **Guardar**. La propuesta queda en la obra y la podés volver a abrir cuando quieras.

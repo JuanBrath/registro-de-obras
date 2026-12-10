@@ -1,3 +1,4 @@
+import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useEffect, useRef, useState } from "react";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
@@ -211,7 +212,7 @@ export function SelectorObras({
                   onClick={() => alternar(obra.id)}
                 >
                   {thumbs[obra.id] ? (
-                    <img src={thumbs[obra.id]} alt={obra.titulo} onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)} />
+                    <ImagenObra conjunto={obra.conjunto} src={thumbs[obra.id]} alt={obra.titulo} onLoad={(e) => marcarSiMiniaturaMuyVertical(e.currentTarget)} />
                   ) : (
                     <div className="obra-card-placeholder">{t("obrasList.sinImagen")}</div>
                   )}
@@ -261,7 +262,8 @@ export function SelectorObras({
                     </td>
                     <td>
                       {thumbs[obra.id] ? (
-                        <img
+                        <ImagenObra
+                          conjunto={obra.conjunto}
                           src={thumbs[obra.id]}
                           alt={obra.titulo}
                           className="obras-tabla-miniatura"
