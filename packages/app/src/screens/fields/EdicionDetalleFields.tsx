@@ -1,3 +1,5 @@
+import { MedidasDeCopia } from "../../conjunto/MedidasDeCopia.js";
+import type { Conjunto } from "../../conjunto/conjunto.js";
 import { HelpIcon } from "../../components/HelpIcon.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../../i18n/LanguageContext.js";
@@ -92,7 +94,9 @@ export function EdicionDetalleRow({
   esEscultura,
   esDibujo,
   esTextilCeramica,
+  conjunto,
 }: {
+  conjunto?: Conjunto | null;
   numero: string;
   value: EdicionDetalleState;
   onChange: (next: EdicionDetalleState) => void;
@@ -197,14 +201,18 @@ export function EdicionDetalleRow({
           </label>
         )}
 
-        <label>
-          {t("obraDetail.tamanoEjemplarLabel")}
-          <input
-            type="text"
-            value={value.dimensiones}
-            onChange={(e) => onChange({ ...value, dimensiones: e.target.value })}
-          />
-        </label>
+        {conjunto ? (
+          <MedidasDeCopia conjunto={conjunto} value={value.dimensiones} onChange={(dimensiones) => onChange({ ...value, dimensiones })} />
+        ) : (
+          <label>
+            {t("obraDetail.tamanoEjemplarLabel")}
+            <input
+              type="text"
+              value={value.dimensiones}
+              onChange={(e) => onChange({ ...value, dimensiones: e.target.value })}
+            />
+          </label>
+        )}
 
         {(esFotografia || esObraGrafica || esEscultura || esDibujo) && (
           <>

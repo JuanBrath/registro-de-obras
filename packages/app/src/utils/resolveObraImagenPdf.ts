@@ -1,9 +1,12 @@
+import { columnasDe, leerConjunto, recortesDe } from "../conjunto/conjunto.js";
 import type { WorkspaceContext } from "@registro/core";
 import { detectImageFormat } from "./detectImageFormat.js";
 
 interface ObraConImagenes {
   imagen_alta_resolucion_path: string | null;
   miniatura_path: string | null;
+  /** Obra en varias piezas: en el PDF salen separadas. */
+  conjunto?: string | null;
 }
 
 const LADO_MAXIMO_REENCODE = 2400;
@@ -58,6 +61,32 @@ async function aImagenIncrustable(bytes: Uint8Array): Promise<{ bytes: Uint8Arra
  * se puede leer ni convertir, la miniatura (480 px). `usoMiniatura` avisa cuando pasó eso, para poder
  * advertir que esa imagen saldrá con baja calidad.
  */
+export async function separarEnPiezas<T extends { bytes: Uint8Array; formato: "PNG" | "JPEG" }>(
+  imagen: T,
+  conjuntoTexto: string | null | undefined,
+): Promise<T> {
+  const conjunto = leerConjunto(conjuntoTexto);
+  // Las imágenes separadas ya vienen unidas con su espacio en blanco.
+  if (!conjunto || conjunto.imagen !== "dividida") return imagen;
+  const entera = await createImageBitmap(new Blob([imagen.bytes as BlobPart]));
+  const recortes = recortesDe(conjunto);
+  const columnas = columnasDe(conjunto.disposicion, recortes.length);
+  const hueco = Math.round(Math.max(entera.width, entera.height) * 0.025);
+  const lienzo = document.createElement("canvas");
+  lienzo.width = entera.width + hueco * (columnas - 1);
+  lienzo.height = entera.height + hueco * (Math.ceil(recortes.length / columnas) - 1);
+  const ctx = lienzo.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  recortes.forEach((r, i) => {
+    const x = r.x * entera.width, y = r.y * entera.height, w = r.w * entera.width, h = r.h * entera.height;
+    ctx.drawImage(entera, x, y, w, h, x + (i % columnas) * hueco, y + Math.floor(i / columnas) * hueco, w, h);
+  });
+  entera.close();
+  const blob = await new Promise<Blob | null>((resolve) => lienzo.toBlob(resolve, "image/jpeg", 0.93));
+  return blob ? { ...imagen, bytes: new Uint8Array(await blob.arrayBuffer()), formato: "JPEG" } : imagen;
+}
+
 export async function resolveObraImagenParaPdf(
   context: Pick<WorkspaceContext, "fs">,
   obra: ObraConImagenes,
@@ -69,7 +98,7 @@ export async function resolveObraImagenParaPdf(
     try {
       const leida = await context.fs.readFile(path);
       const lista = await aImagenIncrustable(leida);
-      if (lista) return { ...lista, usoMiniatura: path !== obra.imagen_alta_resolucion_path };
+      if (lista) return { ...(await separarEnPiezas(lista, obra.conjunto)), usoMiniatura: path !== obra.imagen_alta_resolucion_path };
     } catch {
       // Sigue probando el siguiente candidato.
     }

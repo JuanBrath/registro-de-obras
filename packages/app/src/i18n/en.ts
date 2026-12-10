@@ -1652,4 +1652,10 @@ export const en: Record<keyof typeof es, string> = {
   "conjunto.pieza": "Piece",
   "conjunto.medidasEnLaObra": "These are the sizes recorded for the artwork; change them in Edit artwork. The photo is cropped from the centre if it does not match the size.",
   "conjunto.cuadros": "frames",
+  "conjunto.medidasCopia": "Sizes of this copy (per piece)",
+  "conjunto.medidasCopiaAyuda": "Fill them in only if this copy has a different size. Left empty, the artwork sizes apply.",
+  "dossier.seccionEnmarcado": "Framing",
+  "dossier.enmarcadas": "Show the artworks framed",
+  "dossier.enmarcadasAyuda": "Uses the framing marked as chosen on each artwork (Try framing). The others appear unframed.",
+  "dossier.notaEnmarcado": "Note under each framed artwork (empty, not shown)",
 };

@@ -1,3 +1,5 @@
+import { renderEnmarcado } from "../enmarcado/render.js";
+import { medidaCopia } from "../conjunto/conjunto.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { tieneLineaDeTiempo } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -35,6 +37,7 @@ interface FilaObra {
   tecnica: string | null;
   dimensiones_obra: string | null;
   imagen_alta_resolucion_path: string | null;
+  conjunto: string | null;
   miniatura_path: string | null;
 }
 
@@ -187,6 +190,9 @@ export function DossierModal({
   const [incluirNumeroSerie, setIncluirNumeroSerie] = useState(true);
   const [incluirPruebasArtista, setIncluirPruebasArtista] = useState(false);
   const [incluirContacto, setIncluirContacto] = useState(true);
+  const [enmarcadas, setEnmarcadas] = useState(false);
+  // null = la aclaración de siempre, según el idioma elegido.
+  const [notaPropia, setNotaPropia] = useState<string | null>(null);
   const [sufijoPrecio, setSufijoPrecio] = useState("+ IVA");
   const [sufijoCadaUno, setSufijoCadaUno] = useState("c/u");
   const [formatoPagina, setFormatoPagina] = useState<"a4" | "oficio">("a4");
@@ -243,7 +249,7 @@ export function DossierModal({
                   artista.nombre_completo, artista.nombre_artistico, artista.bio, artista.bio_en,
                   COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) AS tecnica,
                   COALESCE(obra_fotografia.dimensiones, obra_detalle.dimensiones) AS dimensiones_obra,
-                  obra.imagen_alta_resolucion_path, obra.miniatura_path
+                  obra.imagen_alta_resolucion_path, obra.miniatura_path, obra.conjunto
            FROM obra
            LEFT JOIN artista ON artista.id = obra.artista_id
            LEFT JOIN obra_fotografia ON obra_fotografia.obra_id = obra.id
@@ -334,6 +340,8 @@ export function DossierModal({
       return [...prev, { hoja: siguiente, cantidad: obrasPorPagina }];
     });
 
+  const nota = notaPropia ?? bi("Enmarcado simulado, no incluido en el precio", "Simulated framing, not included in the price");
+
   async function generar() {
     if (!context) return;
     setGenerando(true);
@@ -343,6 +351,7 @@ export function DossierModal({
       const obras: DossierObra[] = [];
       const conMiniatura: string[] = [];
       for (const r of filas) {
+        const enmarcada = enmarcadas ? await renderEnmarcado(context, r) : null;
         const mias = ejemplares.filter((e) => e.obra_id === r.id);
         const elegido = elegidoPorObra.get(r.id) ?? null;
         const seriada = Number(r.es_seriada) === 1;
@@ -354,7 +363,7 @@ export function DossierModal({
           titulo: r.titulo,
           anio: r.anio_periodo,
           tecnica: r.tecnica,
-          medidas: medidasEnCm(elegido?.dimensiones ?? r.dimensiones_obra),
+          medidas: medidasEnCm(r.conjunto ? medidaCopia(elegido?.dimensiones, r.conjunto) || null : (elegido?.dimensiones ?? r.dimensiones_obra)),
           precio: elegido ? formatearPrecio(elegido.precio_venta, elegido.moneda_venta) : null,
           numeroSerie: elegido && seriada ? `${bi("Ejemplar", "Edition")} ${elegido.numero}` : null,
           pruebasArtista:
@@ -364,10 +373,13 @@ export function DossierModal({
                   `${pruebas} artist's ${pruebas === 1 ? "proof" : "proofs"}`,
                 )
               : null,
-          imagen: await resolveObraImagenParaPdf(context, r).then((img) => {
-            if (img?.usoMiniatura) conMiniatura.push(r.titulo);
-            return img;
-          }),
+          imagen:
+            enmarcada ??
+            (await resolveObraImagenParaPdf(context, r).then((img) => {
+              if (img?.usoMiniatura) conMiniatura.push(r.titulo);
+              return img;
+            })),
+          notaImagen: enmarcada && nota.trim() ? nota.trim() : undefined,
         });
       }
       const artistasPdf: DossierArtista[] = artistas.map((a) => ({
@@ -818,6 +830,20 @@ export function DossierModal({
                     <input type="text" value={sufijoCadaUno} onChange={(e) => setSufijoCadaUno(e.target.value)} />
                   </label>
                 </div>
+              )}
+            </section>
+
+            <section className="dossier-seccion">
+              <h3>{t("dossier.seccionEnmarcado")}</h3>
+              {check(t("dossier.enmarcadas"), enmarcadas, setEnmarcadas)}
+              {enmarcadas && (
+                <>
+                  <p className="field-note">{t("dossier.enmarcadasAyuda")}</p>
+                  <label className="dossier-campo">
+                    <span className="field-label">{t("dossier.notaEnmarcado")}</span>
+                    <input type="text" value={nota} onChange={(e) => setNotaPropia(e.target.value)} />
+                  </label>
+                </>
               )}
             </section>
 

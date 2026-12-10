@@ -1,3 +1,4 @@
+import { separarEnPiezas } from "../utils/resolveObraImagenPdf.js";
 import { useEffect, useState } from "react";
 import type { CategoriaObra } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -21,11 +22,12 @@ export interface InformeObraRow {
   subtipo: string | null;
   ejemplares_disponible: number;
   miniatura_path: string | null;
+  conjunto: string | null;
 }
 
 /** Consulta los datos del listado para las obras indicadas (en el orden recibido). */
 export const SQL_INFORME_OBRAS = (placeholders: string) => `
-  SELECT obra.id, obra.titulo, obra.categoria_obra, obra.miniatura_path, artista.nombre_completo,
+  SELECT obra.id, obra.titulo, obra.categoria_obra, obra.miniatura_path, obra.conjunto, artista.nombre_completo,
          obra_fotografia.subtipo_fotografia, obra_detalle.subtipo,
          COALESCE(SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'disponible' THEN 1 ELSE 0 END), 0) AS ejemplares_disponible
   FROM obra
@@ -104,9 +106,10 @@ export function InformeListadoObrasModal({ obras, onClose }: { obras: InformeObr
         let imagen: ObraListadoItem["imagen"] = null;
         if (conImagen && o.miniatura_path) {
           try {
-            const bytes = await context.fs.readFile(o.miniatura_path);
-            const formato = detectImageFormat(bytes);
+            let bytes = await context.fs.readFile(o.miniatura_path);
+            let formato = detectImageFormat(bytes);
             if (formato) {
+              ({ bytes, formato } = await separarEnPiezas({ bytes, formato }, o.conjunto));
               const { width, height } = await fittedImageSize(bytes, 16);
               imagen = { bytes, formato, width, height };
             }

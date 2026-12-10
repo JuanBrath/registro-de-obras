@@ -80,6 +80,8 @@ La ventana tiene cuatro pestañas: **1. Hojas**, **2. Portada**, **3. Textos** y
 
 Con **Español e inglés (ambos)**, la biografía y el statement tienen un campo para cada idioma y salen en páginas separadas, y los textos fijos de la ficha salen en los dos idiomas. Las imágenes salen en la mejor calidad disponible; si alguna obra solo tiene la miniatura, el programa te avisa cuál.
 
+En **Ficha**, la opción **Mostrar las obras enmarcadas** pone cada obra con el enmarcado que marcaste como elegido en **Probar enmarcado**: solo el cuadro con una sombra suave, sin pared. En un díptico o tríptico salen todos los cuadros. Las obras sin enmarcado elegido salen como siempre. Debajo de cada una aparece la aclaración **Enmarcado simulado, no incluido en el precio**, que podés cambiar o dejar vacía.
+
 ## Dossiers guardados
 
 Cada dossier que generás se guarda en la carpeta del registro, con su número y fecha, y nunca pisa uno anterior. En la selección, **Dossiers guardados (n)** abre la lista: de cada uno podés **Abrir**, **Guardar copia…** (para llevarlo a otra carpeta) o **Eliminar**.

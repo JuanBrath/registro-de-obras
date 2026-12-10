@@ -1651,4 +1651,10 @@ export const es = {
   "conjunto.pieza": "Pieza",
   "conjunto.medidasEnLaObra": "Son las medidas cargadas en la obra; se cambian en Editar obra. La foto se recorta desde el centro si no coincide con la medida.",
   "conjunto.cuadros": "cuadros",
+  "conjunto.medidasCopia": "Medidas de esta copia (por pieza)",
+  "conjunto.medidasCopiaAyuda": "Completalas solo si esta copia tiene otro tamaño. Vacías, valen las medidas de la obra.",
+  "dossier.seccionEnmarcado": "Enmarcado",
+  "dossier.enmarcadas": "Mostrar las obras enmarcadas",
+  "dossier.enmarcadasAyuda": "Usa el enmarcado marcado como elegido en cada obra (Probar enmarcado). Las que no tienen salen sin marco.",
+  "dossier.notaEnmarcado": "Aclaración bajo cada obra enmarcada (vacía, no sale)",
 } as const;

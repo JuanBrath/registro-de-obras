@@ -29,7 +29,8 @@ import {
   type ObraDeSerie,
   type Propuesta,
 } from "./datos.js";
-import { columnasDe, leerConjunto, medidaDePieza, recortesDe, type Conjunto } from "../conjunto/conjunto.js";
+import { leerConjunto, medidaDePieza } from "../conjunto/conjunto.js";
+import { cargarImagen, colgadoDe, cortarPiezas } from "./render.js";
 
 interface ObraAEnmarcar {
   id: number;
@@ -37,47 +38,6 @@ interface ObraAEnmarcar {
   imagen_alta_resolucion_path: string | null;
   miniatura_path: string | null;
   conjunto?: string | null;
-}
-
-async function cargarImagen(bytes: Uint8Array): Promise<ImagenCargada> {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart]));
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    return { fuente: img, width: img.naturalWidth, height: img.naturalHeight };
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-/**
- * La imagen de cada pieza (la obra entera si es de una sola). Con la medida de todas cargada, cada foto se recorta
- * desde el centro a la proporción de su pieza.
- */
-function cortarPiezas(imagen: ImagenCargada, conjunto: Conjunto | null): ImagenCargada[] {
-  if (!conjunto) return [imagen];
-  const medidas = recortesDe(conjunto).map((_, i) => medidaDePieza(conjunto, i));
-  const conMedidas = medidas.every(Boolean);
-  return recortesDe(conjunto).map((r, i) => {
-    let x = r.x * imagen.width, y = r.y * imagen.height, w = r.w * imagen.width, h = r.h * imagen.height;
-    const medida = conMedidas ? medidas[i]! : null;
-    if (medida) {
-      const proporcion = medida.ancho / medida.alto;
-      if (w / h > proporcion) {
-        x += (w - h * proporcion) / 2;
-        w = h * proporcion;
-      } else {
-        y += (h - w / proporcion) / 2;
-        h = w / proporcion;
-      }
-    }
-    const lienzo = document.createElement("canvas");
-    lienzo.width = Math.max(1, Math.round(w));
-    lienzo.height = Math.max(1, Math.round(h));
-    lienzo.getContext("2d")!.drawImage(imagen.fuente, x, y, w, h, 0, 0, lienzo.width, lienzo.height);
-    return { fuente: lienzo, width: lienzo.width, height: lienzo.height, lado: medida ? Math.max(medida.ancho, medida.alto) : undefined };
-  });
 }
 
 async function bytesDelLienzo(lienzo: HTMLCanvasElement, tipo: "image/jpeg" | "image/png"): Promise<Uint8Array> {
@@ -156,7 +116,7 @@ export function EnmarcadoModal({
   useEffect(() => {
     if (!context) return;
     (async () => {
-      const leida = await resolveObraImagenParaPdf(context, obra);
+      const leida = await resolveObraImagenParaPdf(context, { ...obra, conjunto: null });
       if (!leida) throw new Error(tx("errorImagen"));
       setImagen({ cargada: await cargarImagen(leida.bytes), bytes: leida.bytes });
       const guardadas = await listarPropuestas(context, obra.id);
@@ -168,9 +128,8 @@ export function EnmarcadoModal({
   }, [context, obra.id]);
 
   const piezas = useMemo(() => (imagen ? cortarPiezas(imagen.cargada, conjunto) : null), [imagen, conjunto]);
-  const separacionGuardada = parseFloat((conjunto?.separacion ?? "").replace(",", "."));
-  const hueco = cfg.entrePiezas ?? (separacionGuardada >= 0 ? separacionGuardada : 5);
-  const colgado = { columnas: conjunto ? columnasDe(conjunto.disposicion, conjunto.cantidad) : 1, hueco };
+  const colgado = colgadoDe(conjunto, cfg.entrePiezas);
+  const hueco = colgado.hueco;
   // Con las medidas de las piezas cargadas en la obra, mandan esas.
   const ladoReal = piezas?.[0]?.lado ? Math.max(...piezas.map((p) => p.lado ?? 0)) : null;
   const cfgVista = ladoReal ? { ...cfg, ladoMayor: ladoReal } : cfg;

@@ -1,9 +1,30 @@
-// Contenido del PDF de novedades de la versión 2.0.0 (6 de diciembre de 2026).
+// Contenido del PDF de novedades de la versión 2.0.0 (10 de diciembre de 2026).
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "6 de diciembre de 2026",
+  fecha: "10 de diciembre de 2026",
   secciones: [
+    {
+      titulo: "Probar enmarcado",
+      items: [
+        "Desde la ficha de una obra se puede simular cómo quedaría enmarcada: tipo de marco, paspartú, vidrio, bastidor, tamaño y color de la pared.",
+        "Se guardan varias propuestas por obra, se marca la elegida y se puede usar en cada copia de una serie.",
+      ],
+    },
+    {
+      titulo: "Dípticos, trípticos y polípticos",
+      items: [
+        "Una obra se puede registrar en varias piezas, con una sola imagen que el programa divide o con una imagen y un archivo original por pieza.",
+        "Cada pieza puede tener su propia medida, y en las obras seriadas cada copia puede tener las suyas.",
+        "El certificado y los informes indican el formato y las medidas, con las piezas separadas.",
+      ],
+    },
+    {
+      titulo: "Dossier",
+      items: [
+        "Opción para mostrar las obras con el enmarcado elegido, con una aclaración que se puede cambiar o quitar.",
+      ],
+    },
     {
       titulo: "Versión para Windows",
       items: [

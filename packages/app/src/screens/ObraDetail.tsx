@@ -1,7 +1,8 @@
+import { MedidasDeCopia } from "../conjunto/MedidasDeCopia.js";
 import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
 import { ArchivosDePiezas } from "../conjunto/ArchivosDePiezas.js";
-import { guardarConjunto, leerConjunto, type Conjunto } from "../conjunto/conjunto.js";
+import { describirConjunto, guardarConjunto, leerConjunto, medidaCopia, type Conjunto } from "../conjunto/conjunto.js";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   derivarAnioDesdeFecha,
@@ -519,10 +520,20 @@ function buildObraDescripcionLineas(
     lineas.push(tv("obraDetail.soporte", { valor: tEs(`fields.pintura.soporte${ext.soporte}` as TranslationKey) }));
   }
   if (ext?.tecnica) lineas.push(tv("obraDetail.tecnica", { valor: ext.tecnica }));
+  const conjunto = leerConjunto(obra.conjunto);
+  if (conjunto) {
+    // Si cada copia tiene su tamaño, las medidas van en el detalle de la copia.
+    const sinMedidas = !incluirDimensionesObra || ext?.escala_por_tamanos === "Si";
+    const descrito = describirConjunto(
+      sinMedidas ? { ...conjunto, mismaMedida: true, medidas: [""] } : conjunto,
+      (clave) => tEs(`conjunto.${clave}` as TranslationKey),
+    );
+    lineas.push(`${t("conjunto.formatoLabel")}: ${descrito}`);
+  }
   if (incluirDimensionesObra && Number(obra.es_seriada) === 1) {
     if (ext?.escala_por_tamanos === "Si") {
       lineas.push(tEs("obraDetail.escalaPorTamanos"));
-    } else if (ext?.dimensiones) {
+    } else if (ext?.dimensiones && !conjunto) {
       lineas.push(tv("obraDetail.dimensiones", { valor: ext.dimensiones }));
     }
   }
@@ -1183,7 +1194,7 @@ export function ObraDetail({
         tipo_tintas: ej.tipo_tintas,
         taller_impresion: ej.taller_impresion,
         ubicacion_actual: ej.ubicacion_actual,
-        dimensiones: ej.dimensiones,
+        dimensiones: medidaCopia(ej.dimensiones, obra.conjunto) || null,
         tipo_enmarcado: ej.tipo_enmarcado,
         tamano_final_enmarcado: ej.tamano_final_enmarcado,
         ubicacion_firma: ej.ubicacion_firma,
@@ -1323,7 +1334,7 @@ export function ObraDetail({
             tInforme("es", `estado.${ej.estado}` as TranslationKey),
             ej.fecha_impresion ? formatFechaDDMMYYYY(ej.fecha_impresion) : "—",
             ej.soporte_impresion ?? "—",
-            ej.dimensiones ?? "—",
+            medidaCopia(ej.dimensiones, obra.conjunto) || "—",
             ventaTexto,
           ];
         }),
@@ -1433,7 +1444,7 @@ export function ObraDetail({
         anioEdicion: ext?.anio_edicion ?? "",
         copia: ejemplar.numero,
         cantidadPruebasAutor: ejemplares.filter((e) => e.tipo === "prueba_artista").length,
-        medidas: ejemplar.dimensiones ?? "",
+        medidas: medidaCopia(ejemplar.dimensiones, obra.conjunto),
         categoriaLabel: [tInforme("es", `categoria.${obra.categoria_obra}` as TranslationKey), subtipoLabel].filter(Boolean).join(" — "),
         subtipoLabel,
         tipoImpresion: ejemplar.tipo_impresion ?? "",
@@ -1508,7 +1519,7 @@ export function ObraDetail({
           soporteImpresion: ejemplar.soporte_impresion ?? "",
           tallerImpresion: ejemplar.taller_impresion ?? "",
           cantidadPruebasAutor: ejemplares.filter((e) => e.tipo === "prueba_artista").length,
-          dimensiones: ejemplar.dimensiones ?? "",
+          dimensiones: medidaCopia(ejemplar.dimensiones, obra.conjunto),
           tipoEnmarcado: ejemplar.tipo_enmarcado ?? "",
           tamanoFinalEnmarcado: ejemplar.tamano_final_enmarcado ?? "",
           notas: ejemplar.notas ?? "",
@@ -2836,6 +2847,7 @@ export function ObraDetail({
           <h2 data-recorrido="obra-ejemplares">{t("obraDetail.ejemplares")}</h2>
           {(mostrarTodasSeries ? edicionesEjemplares : edicionesColapsadas).map((ej, indice) => (
             <EjemplarRowView
+              conjuntoTexto={obra.conjunto}
               obraId={obraId}
               key={ej.id}
               recorrido={indice === 0}
@@ -2894,6 +2906,7 @@ export function ObraDetail({
                 : pruebasEjemplares
               ).map((ej) => (
                 <EjemplarRowView
+                  conjuntoTexto={obra.conjunto}
                   obraId={obraId}
                   key={ej.id}
                   ejemplar={ej}
@@ -4295,7 +4308,7 @@ function ObraEditForm({
       )}
       {(categoriaObra === "ObraGrafica" ? esSeriadaCalculada : esSeriada) &&
         categoriaObra === "Fotografia" &&
-        fotografia.escalaPorTamanos === "No" && (
+        fotografia.escalaPorTamanos === "No" && !conjunto && (
           <label>
             {t("fields.fotografia.dimensiones")} <HelpIcon fieldKey="dimensiones_fotografia" />
             <input
@@ -4305,7 +4318,7 @@ function ObraEditForm({
             />
           </label>
         )}
-      {(categoriaObra === "ObraGrafica" ? esSeriadaCalculada : esSeriada) && categoriaObra !== "Fotografia" && (
+      {(categoriaObra === "ObraGrafica" ? esSeriadaCalculada : esSeriada) && categoriaObra !== "Fotografia" && !conjunto && (
         <label>
           {t("field.dimensiones")}
           <input
@@ -4397,6 +4410,7 @@ function ObraEditForm({
 }
 
 function EjemplarRowView({
+  conjuntoTexto,
   obraId,
   recorrido,
   ejemplar,
@@ -4419,6 +4433,7 @@ function EjemplarRowView({
   onAbrirCertificado,
   abriendoCertificado,
 }: {
+  conjuntoTexto: string | null;
   obraId: number;
   /** Marca los botones de esta copia para el recorrido de ayuda de la ficha (solo la primera). */
   recorrido?: boolean;
@@ -4613,10 +4628,14 @@ function EjemplarRowView({
             <input type="text" value={tipoTintas} onChange={(e) => setTipoTintas(e.target.value)} />
           </label>
         )}
-        <label>
-          <span className="field-label">{t("obraDetail.tamanoEjemplarLabel")}</span>
-          <input type="text" value={dimensiones} onChange={(e) => setDimensiones(e.target.value)} />
-        </label>
+        {leerConjunto(conjuntoTexto) ? (
+          <MedidasDeCopia conjunto={leerConjunto(conjuntoTexto)!} value={dimensiones} onChange={setDimensiones} />
+        ) : (
+          <label>
+            <span className="field-label">{t("obraDetail.tamanoEjemplarLabel")}</span>
+            <input type="text" value={dimensiones} onChange={(e) => setDimensiones(e.target.value)} />
+          </label>
+        )}
         {(esFotografia || esObraGrafica || esEscultura || esDibujo) && (
           <>
             <label>

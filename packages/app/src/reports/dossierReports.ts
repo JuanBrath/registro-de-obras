@@ -19,6 +19,8 @@ export interface DossierObra {
   /** Pruebas de artista disponibles, ya con etiqueta (ej. "2 pruebas de artista"), o null. */
   pruebasArtista: string | null;
   imagen: { bytes: Uint8Array; formato: "PNG" | "JPEG" } | null;
+  /** Aclaración chica bajo la imagen (ej. que el enmarcado es simulado). */
+  notaImagen?: string;
 }
 
 export interface DossierArtista {
@@ -362,7 +364,9 @@ async function paginaObras(
     const fila = Math.floor(i / cols);
     const cx = M + col * (cellW + gap);
     const cy = areaTop + fila * (cellH + gap);
-    const boxH = cellH - altoIndividual;
+    // La aclaración va pegada bajo la imagen, así que le reserva su renglón.
+    const altoNota = ob.notaImagen ? 5 : 0;
+    const boxH = cellH - altoIndividual - altoNota;
     if (ob.imagen) {
       const { width, height } = await fittedImageSize(ob.imagen.bytes, 2000);
       const ratio = width / height;
@@ -372,10 +376,16 @@ async function paginaObras(
         h = boxH;
         w = h * ratio;
       }
-      doc.addImage(ob.imagen.bytes, ob.imagen.formato, cx + (cellW - w) / 2, cy + (boxH - h) / 2, w, h);
+      doc.addImage(ob.imagen.bytes, ob.imagen.formato, cx + (cellW - w) / 2, cy + (boxH - h) / 2, w, h, undefined, ob.imagen.formato === "PNG" ? "FAST" : undefined);
+      if (ob.notaImagen) {
+        doc.setFont("Inter", "normal");
+        doc.setFontSize(6.5);
+        doc.setTextColor(...gris);
+        doc.text(ob.notaImagen, cx + cellW / 2, cy + (boxH + h) / 2 + 3.5, { align: "center" });
+      }
     }
     if (altoIndividual > 0) {
-      escribirCaption(doc, ob, o, false, cx, cy + boxH + 4, cellW, 7, gris);
+      escribirCaption(doc, ob, o, false, cx, cy + boxH + altoNota + 4, cellW, 7, gris);
     }
   }
 

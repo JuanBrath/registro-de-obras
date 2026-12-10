@@ -42,7 +42,7 @@ export function UsarEnmarcado({
           [obraId],
         )
       )[0];
-      const leida = obra && (await resolveObraImagenParaPdf(context, obra));
+      const leida = obra && (await resolveObraImagenParaPdf(context, { ...obra, conjunto: null }));
       if (!leida) throw new Error(tx("errorImagen"));
       const imagen = await createImageBitmap(new Blob([leida.bytes as BlobPart]));
       const conjunto = leerConjunto(obra.conjunto);

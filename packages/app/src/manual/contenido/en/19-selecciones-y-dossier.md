@@ -80,6 +80,8 @@ The window has four tabs: **1. Pages**, **2. Cover**, **3. Texts** and **4. Capt
 
 With **Spanish and English (both)**, the biography and the statement have one field for each language and come out on separate pages, and the fixed texts of the caption come out in both languages. Images come out in the best quality available; if an artwork only has its thumbnail, the program tells you which one.
 
+Under **Details**, **Show the artworks framed** shows each artwork with the framing you marked as chosen in **Try framing**: just the frame with a soft shadow, no wall. Diptychs and triptychs show every frame. Artworks without a chosen framing appear as usual. Under each one a note reads **Simulated framing, not included in the price**, which you can edit or leave empty.
+
 ## Saved dossiers
 
 Each dossier you generate is saved in the records folder, with its number and date, and never overwrites a previous one. In the selection, **Saved dossiers (n)** opens the list: for each one you can **Open**, **Save a copy…** (to take it to another folder) or **Delete**.

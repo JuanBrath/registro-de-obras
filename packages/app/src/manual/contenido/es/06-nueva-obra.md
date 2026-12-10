@@ -37,6 +37,8 @@ En **Imagen de las piezas** elegís entre dos casos:
 - **Una sola foto, el programa la divide**: cargás la foto entera como siempre y se reparte en partes iguales según la cantidad y la disposición. El archivo no se modifica.
 - **Una imagen distinta por pieza**: cargás cada imagen en orden (JPG o PNG). El programa las une y esa pasa a ser la imagen y la miniatura de la obra. Con las medidas anotadas, cada pieza sale en su tamaño relativo. Al editar la obra ves la miniatura de cada pieza y podés cambiar solo una. Junto a cada imagen está el **Archivo original de la pieza**, que se completa solo al elegirla. En la ficha cada pieza tiene su botón **Ps**; el **LrC** de cada pieza aparece solo si **Incluido en Lightroom Classic** dice **Sí**. El **Ps** de la obra abre todas. Cada imagen tiene al lado su **ancho** y **alto**, así que las piezas pueden medir distinto (por ejemplo, la del medio más ancha). Con una sola foto, destildá **Todas las piezas miden igual**: en fila o en columna, la foto se corta en esas proporciones.
 
+En una obra **seriada**, cada copia incluye todas las piezas. Al editar una copia aparecen **Medidas de esta copia (por pieza)**: completalas solo si esa copia tiene otro tamaño; vacías, valen las de la obra. El certificado, la ficha en PDF, el presupuesto, el comprobante, el remito, el contrato y el dossier indican el formato y las medidas.
+
 ## Paso 3: la categoría
 
 Elegí la **Categoría**. Al elegirla aparecen los campos propios de esa categoría:

@@ -152,3 +152,30 @@ export function rutasDePiezas(texto: string | null | undefined): string[] {
   const c = leerConjunto(texto);
   return c?.imagen === "separadas" ? (c.ubicaciones ?? []).slice(0, c.cantidad).filter(Boolean) : [];
 }
+
+/** La medida de cada pieza de la obra, como está cargada en "Formato". */
+export const medidasPorPieza = (c: Conjunto): string[] =>
+  Array.from({ length: c.cantidad }, (_, i) => c.medidas[c.mismaMedida ? 0 : i] ?? "");
+
+/** Las medidas de todas las piezas en una línea, para una copia o un documento. Vacío si no hay ninguna. */
+export function textoMedidas(medidas: string[]): string {
+  const partes = medidas.map((m) => partirMedida(m)).map(([a, h]) => (a && h ? `${a} × ${h}` : ""));
+  if (!partes.length || partes.some((p) => !p)) return "";
+  return partes.every((p) => p === partes[0])
+    ? `${partes.length} piezas de ${partes[0]} cm`
+    : `${partes.length} piezas: ${partes.join(" / ")} cm`;
+}
+
+/** Vuelve a separar por pieza un texto armado con textoMedidas. null si es otro texto. */
+export function leerTextoMedidas(texto: string, cantidad: number): string[] | null {
+  if (!/^\d+ piezas/.test(texto)) return null;
+  const partes = [...texto.matchAll(/([\d.,]+) × ([\d.,]+)/g)].map((m) => unirMedida(m[1], m[2]));
+  if (partes.length === 1) return Array.from({ length: cantidad }, () => partes[0]);
+  return partes.length === cantidad ? partes : null;
+}
+
+/** La medida que corresponde a una copia: la suya y, si no tiene, la de las piezas de la obra. */
+export function medidaCopia(dimensiones: string | null | undefined, conjuntoTexto: string | null | undefined): string {
+  const c = leerConjunto(conjuntoTexto);
+  return dimensiones || (c ? textoMedidas(medidasPorPieza(c)) : "");
+}

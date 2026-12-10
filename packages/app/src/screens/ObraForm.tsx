@@ -848,7 +848,7 @@ export function ObraForm({
               </select>
             </label>
           )}
-          {esSeriada === true && categoria === "Fotografia" && fotografia.escalaPorTamanos === "No" && (
+          {esSeriada === true && categoria === "Fotografia" && fotografia.escalaPorTamanos === "No" && !conjunto && (
             <label>
               {t("fields.fotografia.dimensiones")} <HelpIcon fieldKey="dimensiones_fotografia" />
               <input
@@ -858,7 +858,7 @@ export function ObraForm({
               />
             </label>
           )}
-          {esSeriada === true && categoria && categoria !== "Fotografia" && (
+          {esSeriada === true && categoria && categoria !== "Fotografia" && !conjunto && (
             <label>
               {t("field.dimensiones")}
               <input
@@ -913,6 +913,7 @@ export function ObraForm({
                 const key = `edicion-${i}`;
                 return (
                   <EdicionDetalleRow
+                    conjunto={conjunto}
                     key={key}
                     numero={formatearNumeroEjemplar(i + 1, detallesEdiciones.edicion.length)}
                     value={detalle}
@@ -942,6 +943,7 @@ export function ObraForm({
                 const key = `prueba_artista-${i}`;
                 return (
                   <EdicionDetalleRow
+                    conjunto={conjunto}
                     key={key}
                     numero={formatearNumeroPruebaArtista(i + 1, detallesEdiciones.prueba_artista.length)}
                     value={detalle}

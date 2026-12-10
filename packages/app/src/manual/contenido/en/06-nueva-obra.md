@@ -37,6 +37,8 @@ Under **Images of the pieces** you choose between two cases:
 - **One photo, the program splits it**: load the whole photo as usual and it is divided into equal parts according to the number and arrangement. The file is not modified.
 - **A different image for each piece**: load each image in order (JPG or PNG). The program joins them and that becomes the artwork image and thumbnail. If sizes are entered, each piece keeps its relative size. When editing you see a thumbnail of each piece and can change just one. Next to each image is the **Original file of piece**, filled in when you choose it. On the record each piece has its own **Ps** button; the per-piece **LrC** button appears only when **Included in Lightroom Classic** says **Yes**. The artwork **Ps** button opens them all. Each image has its own **width** and **height** next to it, so pieces can differ (for example, a wider centre). With a single photo, untick **All pieces are the same size**: in a row or a column, the photo is cut in those proportions.
 
+In an **edition**, each copy includes all the pieces. When editing a copy you will see **Sizes of this copy (per piece)**: fill them in only if that copy has a different size; left empty, the artwork sizes apply. The certificate, PDF record, quote, sales receipt, delivery note, contract and dossier show the format and sizes.
+
 ## Step 3: the category
 
 Choose the **Category**. When you choose it, the fields specific to that category appear:
