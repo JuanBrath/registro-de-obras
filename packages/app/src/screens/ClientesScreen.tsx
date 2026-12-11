@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { TipoCliente } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { LinkField } from "../components/LinkField.js";
+import { cuitValido } from "@registro/core";
+import { CampoCuit } from "../components/CampoCuit.js";
+import { CampoTelefono } from "../components/CampoTelefono.js";
+import { NotasLabel } from "../components/NotasLabel.js";
+
+const esDeArgentina = (pais: string) => ["", "argentina", "ar"].includes(pais.trim().toLowerCase());
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { InformesModal } from "../components/InformesModal.js";
@@ -441,13 +447,13 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
 
             <label>
               <span className="field-label">{t("artistas.telefono")}</span>
-              <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+              <CampoTelefono value={telefono} onChange={setTelefono} />
             </label>
           </div>
 
           <label>
             <span className="field-label">{t("common.cuit")}</span>
-            <input type="text" value={cuit} onChange={(e) => setCuit(e.target.value)} />
+            <CampoCuit value={cuit} onChange={setCuit} exigir={esDeArgentina(pais)} />
           </label>
 
           <label>
@@ -458,7 +464,11 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
           </label>
 
           <label>
-            <span className="field-label">{t("artistas.notas")}</span>
+            <span className="field-label">
+                <NotasLabel texto={notas} onChange={setNotas}>
+                  {t("artistas.notas")}
+                </NotasLabel>
+              </span>
             <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
           </label>
 
@@ -587,6 +597,10 @@ function ClienteRowView({
   const [notas, setNotas] = useState(cliente.notas ?? "");
 
   async function handleGuardar() {
+    if (cuit.trim() && esDeArgentina(pais) && !cuitValido(cuit)) {
+      setError(t("common.cuitInvalido"));
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -808,17 +822,12 @@ function ClienteRowView({
               </label>
               <label>
                 <span className="field-label">{t("artistas.telefono")}</span>
-                <input
-                  type="tel"
-                  value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
-                  disabled={soloLectura}
-                />
+                <CampoTelefono value={telefono} onChange={setTelefono} disabled={soloLectura} />
               </label>
             </div>
             <label>
               <span className="field-label">{t("common.cuit")}</span>
-              <input type="text" value={cuit} onChange={(e) => setCuit(e.target.value)} disabled={soloLectura} />
+              <CampoCuit value={cuit} onChange={setCuit} disabled={soloLectura} exigir={esDeArgentina(pais)} />
             </label>
             <label>
               <span className="field-label">
@@ -832,7 +841,11 @@ function ClienteRowView({
               />
             </label>
             <label>
-              <span className="field-label">{t("artistas.notas")}</span>
+              <span className="field-label">
+                <NotasLabel texto={notas} onChange={soloLectura ? undefined : setNotas}>
+                  {t("artistas.notas")}
+                </NotasLabel>
+              </span>
               <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
             </label>
             <div className="obra-form-saved-actions" data-recorrido="clientes-ficha-acciones">

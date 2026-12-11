@@ -5,6 +5,9 @@ import { createArtista } from "../data/createArtista.js";
 import { leerMiniaturasPorIdEnParalelo } from "../utils/imageObjectUrl.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { LinkField } from "../components/LinkField.js";
+import { CampoTelefono } from "../components/CampoTelefono.js";
+import { NotasLabel } from "../components/NotasLabel.js";
+import { buildListadoArtistasPdfBytes, buildPlanillaArtistaPdfBytes } from "../reports/artistaReports.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
@@ -42,6 +45,7 @@ interface ArtistaRow {
   bio: string | null;
   bio_en: string | null;
   telefono: string | null;
+  whatsapp: string | null;
   email: string | null;
   web: string | null;
   instagram: string | null;
@@ -72,6 +76,7 @@ export interface ArtistaFields {
   bio: string;
   bioEn: string;
   telefono: string;
+  whatsapp: string;
   email: string;
   web: string;
   instagram: string;
@@ -105,6 +110,7 @@ interface FichaArtistaFields {
   bioEn: string;
   notas: string;
   telefono: string;
+  whatsapp: string;
   email: string;
   web: string;
   instagram: string;
@@ -196,6 +202,7 @@ async function generarFichaArtistaPdfBytes(
   }
   if (fields.email) lineas.push(`${t("artistas.email")}: ${fields.email}`);
   if (fields.telefono) lineas.push(`${t("artistas.telefono")}: ${fields.telefono}`);
+  if (fields.whatsapp) lineas.push(`${t("artistas.whatsapp")}: ${fields.whatsapp}`);
   if (fields.direccion) lineas.push(`${t("artistas.direccion")}: ${fields.direccion}`);
   if (fields.web) lineas.push(`${t("artistas.web")}: ${fields.web}`);
   if (fields.instagram) lineas.push(`${t("artistas.instagram")}: ${fields.instagram}`);
@@ -258,6 +265,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
   const [bio, setBio] = useState("");
   const [bioEn, setBioEn] = useState("");
   const [telefono, setTelefono] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [web, setWeb] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -327,6 +335,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
   const [duplicadoBloqueado, setDuplicadoBloqueado] = useState<string | null>(null);
   useEscapeToDismiss(duplicadoBloqueado, setDuplicadoBloqueado);
   const [duplicadoConfirmado, setDuplicadoConfirmado] = useState(false);
+  const [informeGeneral, setInformeGeneral] = useState<"listado" | "planilla" | null>(null);
 
   function resetForm() {
     setNombreCompleto("");
@@ -334,6 +343,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
     setBio("");
     setBioEn("");
     setTelefono("");
+    setWhatsapp("");
     setEmail("");
     setWeb("");
     setInstagram("");
@@ -371,7 +381,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
     setError(null);
     try {
       const rows = await context.db.query<ArtistaRow>(
-        `SELECT id, numero_artista, nombre_completo, fecha_nacimiento, bio, bio_en, telefono, email, web, instagram,
+        `SELECT id, numero_artista, nombre_completo, fecha_nacimiento, bio, bio_en, telefono, whatsapp, email, web, instagram,
                 direccion, x, facebook, linkedin, notas, foto_path, nombre_artistico, lugar_nacimiento,
                 lugar_fallecimiento, nacionalidad, fecha_fallecimiento, lugar_residencia_trabajo,
                 declaracion_artista, formacion_academica, exposiciones_individuales, exposiciones_colectivas,
@@ -433,6 +443,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
         bio: bio || null,
         bioEn: bioEn || null,
         telefono: telefono || null,
+        whatsapp: whatsapp || null,
         email: email || null,
         web: web || null,
         instagram: instagram || null,
@@ -533,6 +544,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
           bioEn,
           notas,
           telefono,
+          whatsapp,
           email,
           web,
           instagram,
@@ -582,7 +594,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
     if (!context) return;
     await context.db.execute(
       `UPDATE artista SET
-         nombre_completo = ?, fecha_nacimiento = ?, bio = ?, bio_en = ?, telefono = ?, email = ?, web = ?, instagram = ?,
+         nombre_completo = ?, fecha_nacimiento = ?, bio = ?, bio_en = ?, telefono = ?, whatsapp = ?, email = ?, web = ?, instagram = ?,
          direccion = ?, x = ?, facebook = ?, linkedin = ?, notas = ?, nombre_artistico = ?, nacionalidad = ?,
          lugar_nacimiento = ?, lugar_fallecimiento = ?, fecha_fallecimiento = ?, lugar_residencia_trabajo = ?,
          declaracion_artista = ?, formacion_academica = ?, exposiciones_individuales = ?,
@@ -594,6 +606,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
         fields.bio || null,
         fields.bioEn || null,
         fields.telefono || null,
+        fields.whatsapp || null,
         fields.email || null,
         fields.web || null,
         fields.instagram || null,
@@ -636,6 +649,51 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
   if (!context) return null;
 
+  async function handleAbrirInformesGenerales() {
+    setInformeIdioma(idioma);
+    setInformeIncluirLogo(true);
+    setInformeFirma("ninguna");
+    setPdfMensaje(null);
+    setFirmaBytesDisponibles(null);
+    setInformeGeneral("listado");
+  }
+
+  async function handleGenerarInformeGeneral() {
+    if (!context || !informeGeneral) return;
+    setGenerandoPdf(true);
+    setError(null);
+    setPdfMensaje(null);
+    try {
+      const marca = {
+        logoBytes: await resolveMembreteLogoBytes(context, personalArtista, galeriaPerfil),
+        incluirLogo: informeIncluirLogo,
+      };
+      const tr = (key: TranslationKey) => tInforme(informeIdioma, key);
+      const bytes =
+        informeGeneral === "planilla"
+          ? await buildPlanillaArtistaPdfBytes(tr, tr("artistas.planillaTitulo"), marca)
+          : await buildListadoArtistasPdfBytes(
+              tr,
+              tr("artistas.listadoTitulo"),
+              artistas.map((a) => ({
+                numero: a.numero_artista,
+                nombre: a.nombre_completo,
+                nacionalidad: a.nacionalidad,
+                telefono: a.telefono,
+                whatsapp: a.whatsapp,
+                email: a.email,
+              })),
+              marca,
+            );
+      const guardado = await savePdfWithDialog(bytes, informeGeneral === "planilla" ? "planilla_artista.pdf" : "listado_artistas.pdf");
+      if (guardado) setPdfMensaje(t("artistas.pdfGenerado"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setGenerandoPdf(false);
+    }
+  }
+
   // Recorrido de ayuda de la sección (botón "?" del encabezado).
   const pasosAyuda = [
     pasoAyuda(t, "artistas-nuevo", "ayudaArtistas.nuevo", t("artistas.nuevoArtista")),
@@ -649,6 +707,11 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
         <h1>{t("artistas.title")}</h1>
         <div className="header-actions">
           <AyudaSeccion pasos={pasosAyuda} />
+          {!mostrandoAlta && (
+            <button type="button" onClick={handleAbrirInformesGenerales} disabled={generandoPdf}>
+              {t("artistas.informes")}
+            </button>
+          )}
           {!mostrandoAlta && (
             <button type="button" data-recorrido="artistas-nuevo" onClick={() => setMostrandoAlta(true)}>
               {t("artistas.nuevoArtista")}
@@ -749,14 +812,18 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
           <div className="form-row-2">
             <label>
               <span className="field-label">{t("artistas.telefono")}</span>
-              <input type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+              <CampoTelefono value={telefono} onChange={setTelefono} />
             </label>
-
             <label>
-              <span className="field-label">{t("artistas.email")}</span>
-              <LinkField type="email" value={email} onChange={setEmail} buildUrl={buildMailtoUrl} />
+              <span className="field-label">{t("artistas.whatsapp")}</span>
+              <CampoTelefono value={whatsapp} onChange={setWhatsapp} whatsapp />
             </label>
           </div>
+
+          <label>
+            <span className="field-label">{t("artistas.email")}</span>
+            <LinkField type="email" value={email} onChange={setEmail} buildUrl={buildMailtoUrl} />
+          </label>
 
           <label>
             <span className="field-label">{t("artistas.direccion")}</span>
@@ -798,21 +865,27 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.bio")} <HelpIcon fieldKey="artista_bio_corta" />
+              <NotasLabel texto={bio} onChange={setBio}>
+                {t("artistas.bio")}
+              </NotasLabel> <HelpIcon fieldKey="artista_bio_corta" />
             </span>
             <textarea rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              {t("artistas.bioEnLabel")} <HelpIcon fieldKey="bio_en" />
+              <NotasLabel texto={bioEn} onChange={setBioEn}>
+                {t("artistas.bioEnLabel")}
+              </NotasLabel> <HelpIcon fieldKey="bio_en" />
             </span>
             <textarea rows={4} value={bioEn} onChange={(e) => setBioEn(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              {t("artistas.declaracionArtistaLabel")} <HelpIcon fieldKey="artista_declaracion" />
+              <NotasLabel texto={declaracionArtista} onChange={setDeclaracionArtista}>
+                {t("artistas.declaracionArtistaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_declaracion" />
             </span>
             <textarea
               rows={4}
@@ -827,7 +900,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.formacionAcademicaLabel")} <HelpIcon fieldKey="artista_formacion_academica" />
+              <NotasLabel texto={formacionAcademica} onChange={setFormacionAcademica}>
+                {t("artistas.formacionAcademicaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_formacion_academica" />
             </span>
             <textarea
               rows={3}
@@ -838,7 +913,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.exposicionesIndividualesLabel")}{" "}
+              <NotasLabel texto={exposicionesIndividuales} onChange={setExposicionesIndividuales}>
+                {t("artistas.exposicionesIndividualesLabel")}
+              </NotasLabel>{" "}
               <HelpIcon fieldKey="artista_exposiciones_individuales" />
             </span>
             <textarea
@@ -850,7 +927,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.exposicionesColectivasLabel")}{" "}
+              <NotasLabel texto={exposicionesColectivas} onChange={setExposicionesColectivas}>
+                {t("artistas.exposicionesColectivasLabel")}
+              </NotasLabel>{" "}
               <HelpIcon fieldKey="artista_exposiciones_colectivas" />
             </span>
             <textarea
@@ -862,7 +941,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.premiosBecasReconocimientosLabel")} <HelpIcon fieldKey="artista_premios_becas" />
+              <NotasLabel texto={premiosBecasReconocimientos} onChange={setPremiosBecasReconocimientos}>
+                {t("artistas.premiosBecasReconocimientosLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_premios_becas" />
             </span>
             <textarea
               rows={3}
@@ -873,14 +954,18 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              {t("artistas.coleccionesLabel")} <HelpIcon fieldKey="artista_colecciones" />
+              <NotasLabel texto={colecciones} onChange={setColecciones}>
+                {t("artistas.coleccionesLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_colecciones" />
             </span>
             <textarea rows={3} value={colecciones} onChange={(e) => setColecciones(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              {t("artistas.publicacionesPrensaLabel")} <HelpIcon fieldKey="artista_publicaciones_prensa" />
+              <NotasLabel texto={publicacionesPrensa} onChange={setPublicacionesPrensa}>
+                {t("artistas.publicacionesPrensaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_publicaciones_prensa" />
             </span>
             <textarea
               rows={3}
@@ -891,7 +976,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
         </fieldset>
 
         <label>
-          <span className="field-label">{t("artistas.notas")}</span>
+          <span className="field-label"><NotasLabel texto={notas} onChange={setNotas}>
+                {t("artistas.notas")}
+              </NotasLabel></span>
           <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
         </label>
 
@@ -958,6 +1045,31 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
           </p>
         )}
       </form>
+      )}
+
+      {!mostrandoAlta && informeGeneral && (
+        <InformesModal
+          titulo={t("artistas.informes")}
+          opciones={[
+            { id: "listado", label: t("artistas.listadoTitulo") },
+            { id: "planilla", label: t("artistas.planillaTitulo") },
+          ]}
+          selectedId={informeGeneral}
+          onSelectId={(id) => setInformeGeneral(id as "listado" | "planilla")}
+          idioma={informeIdioma}
+          onIdiomaChange={setInformeIdioma}
+          incluirLogo={informeIncluirLogo}
+          onIncluirLogoChange={setInformeIncluirLogo}
+          firma={informeFirma}
+          onFirmaChange={setInformeFirma}
+          firmaDigitalDisponible={firmaBytesDisponibles !== null}
+          sinFirma
+          onGenerar={handleGenerarInformeGeneral}
+          generando={generandoPdf}
+          mensaje={pdfMensaje}
+          error={error}
+          onClose={() => setInformeGeneral(null)}
+        />
       )}
 
       {!mostrandoAlta && (
@@ -1057,6 +1169,7 @@ function ArtistaRowView({
   const [bio, setBio] = useState(artista.bio ?? "");
   const [bioEn, setBioEn] = useState(artista.bio_en ?? "");
   const [telefono, setTelefono] = useState(artista.telefono ?? "");
+  const [whatsapp, setWhatsapp] = useState(artista.whatsapp ?? "");
   const [email, setEmail] = useState(artista.email ?? "");
   const [web, setWeb] = useState(artista.web ?? "");
   const [instagram, setInstagram] = useState(artista.instagram ?? "");
@@ -1151,6 +1264,7 @@ function ArtistaRowView({
           bioEn,
           notas,
           telefono,
+          whatsapp,
           email,
           web,
           instagram,
@@ -1210,6 +1324,7 @@ function ArtistaRowView({
           bio,
           bioEn,
           telefono,
+          whatsapp,
           email,
           web,
           instagram,
@@ -1242,6 +1357,25 @@ function ArtistaRowView({
       setSaving(false);
     }
   }
+
+  const modalInforme = informesMenuAbierto && (
+          <InformesModal
+            titulo={t("informes.tituloDe", { nombre: artista.nombre_completo })}
+            opciones={[{ id: "ficha", label: t("artistas.informeOpcionFichaPdf") }]}
+            selectedId="ficha"
+            onSelectId={() => {}}
+            idioma={informeIdioma}
+            onIdiomaChange={setInformeIdioma}
+            incluirLogo={informeIncluirLogo}
+            onIncluirLogoChange={setInformeIncluirLogo}
+            firma={informeFirma}
+            onFirmaChange={setInformeFirma}
+            firmaDigitalDisponible={firmaBytesDisponibles !== null}
+            onGenerar={handleGenerarPdf}
+            generando={generandoPdf}
+            onClose={() => setInformesMenuAbierto(false)}
+          />
+  );
 
   if (modo !== "compacto") {
     const soloLectura = modo === "consultar";
@@ -1351,24 +1485,18 @@ function ArtistaRowView({
           <div className="form-row-2">
             <label>
               <span className="field-label">{t("artistas.telefono")}</span>
-              <input
-                type="text"
-                value={telefono}
-                onChange={(e) => setTelefono(e.target.value)}
-                disabled={soloLectura}
-              />
+              <CampoTelefono value={telefono} onChange={setTelefono} disabled={soloLectura} />
             </label>
             <label>
-              <span className="field-label">{t("artistas.email")}</span>
-              <LinkField
-                type="email"
-                value={email}
-                onChange={setEmail}
-                buildUrl={buildMailtoUrl}
-                disabled={soloLectura}
-              />
+              <span className="field-label">{t("artistas.whatsapp")}</span>
+              <CampoTelefono value={whatsapp} onChange={setWhatsapp} whatsapp disabled={soloLectura} />
             </label>
           </div>
+
+          <label>
+            <span className="field-label">{t("artistas.email")}</span>
+            <LinkField type="email" value={email} onChange={setEmail} buildUrl={buildMailtoUrl} disabled={soloLectura} />
+          </label>
 
           <label>
             <span className="field-label">{t("artistas.direccion")}</span>
@@ -1428,21 +1556,27 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.bio")} <HelpIcon fieldKey="artista_bio_corta" />
+              <NotasLabel texto={bio} onChange={soloLectura ? undefined : setBio}>
+                {t("artistas.bio")}
+              </NotasLabel> <HelpIcon fieldKey="artista_bio_corta" />
             </span>
             <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} disabled={soloLectura} />
           </label>
 
           <label>
             <span className="field-label">
-              {t("artistas.bioEnLabel")} <HelpIcon fieldKey="bio_en" />
+              <NotasLabel texto={bioEn} onChange={soloLectura ? undefined : setBioEn}>
+                {t("artistas.bioEnLabel")}
+              </NotasLabel> <HelpIcon fieldKey="bio_en" />
             </span>
             <textarea rows={3} value={bioEn} onChange={(e) => setBioEn(e.target.value)} disabled={soloLectura} />
           </label>
 
           <label>
             <span className="field-label">
-              {t("artistas.declaracionArtistaLabel")} <HelpIcon fieldKey="artista_declaracion" />
+              <NotasLabel texto={declaracionArtista} onChange={soloLectura ? undefined : setDeclaracionArtista}>
+                {t("artistas.declaracionArtistaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_declaracion" />
             </span>
             <textarea
               rows={3}
@@ -1458,7 +1592,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.formacionAcademicaLabel")} <HelpIcon fieldKey="artista_formacion_academica" />
+              <NotasLabel texto={formacionAcademica} onChange={soloLectura ? undefined : setFormacionAcademica}>
+                {t("artistas.formacionAcademicaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_formacion_academica" />
             </span>
             <textarea
               rows={3}
@@ -1470,7 +1606,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.exposicionesIndividualesLabel")}{" "}
+              <NotasLabel texto={exposicionesIndividuales} onChange={soloLectura ? undefined : setExposicionesIndividuales}>
+                {t("artistas.exposicionesIndividualesLabel")}
+              </NotasLabel>{" "}
               <HelpIcon fieldKey="artista_exposiciones_individuales" />
             </span>
             <textarea
@@ -1483,7 +1621,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.exposicionesColectivasLabel")}{" "}
+              <NotasLabel texto={exposicionesColectivas} onChange={soloLectura ? undefined : setExposicionesColectivas}>
+                {t("artistas.exposicionesColectivasLabel")}
+              </NotasLabel>{" "}
               <HelpIcon fieldKey="artista_exposiciones_colectivas" />
             </span>
             <textarea
@@ -1496,7 +1636,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.premiosBecasReconocimientosLabel")} <HelpIcon fieldKey="artista_premios_becas" />
+              <NotasLabel texto={premiosBecasReconocimientos} onChange={soloLectura ? undefined : setPremiosBecasReconocimientos}>
+                {t("artistas.premiosBecasReconocimientosLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_premios_becas" />
             </span>
             <textarea
               rows={3}
@@ -1508,7 +1650,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.coleccionesLabel")} <HelpIcon fieldKey="artista_colecciones" />
+              <NotasLabel texto={colecciones} onChange={soloLectura ? undefined : setColecciones}>
+                {t("artistas.coleccionesLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_colecciones" />
             </span>
             <textarea
               rows={3}
@@ -1520,7 +1664,9 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              {t("artistas.publicacionesPrensaLabel")} <HelpIcon fieldKey="artista_publicaciones_prensa" />
+              <NotasLabel texto={publicacionesPrensa} onChange={soloLectura ? undefined : setPublicacionesPrensa}>
+                {t("artistas.publicacionesPrensaLabel")}
+              </NotasLabel> <HelpIcon fieldKey="artista_publicaciones_prensa" />
             </span>
             <textarea
               rows={3}
@@ -1532,7 +1678,9 @@ function ArtistaRowView({
         </fieldset>
 
         <label>
-          <span className="field-label">{t("artistas.notas")}</span>
+          <span className="field-label"><NotasLabel texto={notas} onChange={soloLectura ? undefined : setNotas}>
+                {t("artistas.notas")}
+              </NotasLabel></span>
           <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
         </label>
 
@@ -1561,24 +1709,7 @@ function ArtistaRowView({
           )}
         </div>
 
-        {informesMenuAbierto && (
-          <InformesModal
-            titulo={t("informes.tituloDe", { nombre: artista.nombre_completo })}
-            opciones={[{ id: "ficha", label: t("artistas.informeOpcionFichaPdf") }]}
-            selectedId="ficha"
-            onSelectId={() => {}}
-            idioma={informeIdioma}
-            onIdiomaChange={setInformeIdioma}
-            incluirLogo={informeIncluirLogo}
-            onIncluirLogoChange={setInformeIncluirLogo}
-            firma={informeFirma}
-            onFirmaChange={setInformeFirma}
-            firmaDigitalDisponible={firmaBytesDisponibles !== null}
-            onGenerar={handleGenerarPdf}
-            generando={generandoPdf}
-            onClose={() => setInformesMenuAbierto(false)}
-          />
-        )}
+        {modalInforme}
 
         {pdfMensaje && (
           <p className="success" role="status">
@@ -1607,10 +1738,19 @@ function ArtistaRowView({
         <button type="button" onClick={onEditar}>
           {t("common.edit")}
         </button>
+        <button type="button" onClick={handleAbrirInformesMenu} disabled={generandoPdf}>
+          {generandoPdf ? t("common.saving") : t("artistas.informeFicha")}
+        </button>
         <button type="button" onClick={() => setConfirming(true)}>
           {t("common.delete")}
         </button>
       </div>
+      {modalInforme}
+      {pdfMensaje && (
+        <p className="success" role="status">
+          ✅ {pdfMensaje}
+        </p>
+      )}
 
       {confirming && (
         <div className="confirm-box">

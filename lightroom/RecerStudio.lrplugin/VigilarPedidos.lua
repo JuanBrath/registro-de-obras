@@ -16,7 +16,7 @@ local LrPathUtils = import 'LrPathUtils'
 local LrTasks = import 'LrTasks'
 
 local function mostrar(mensaje)
-  LrDialogs.message(LOC "$$$/RecerStudio/Titulo=Recer Studio", mensaje, 'info')
+  LrDialogs.message(LOC "$$$/RecerStudio/Titulo=Recer", mensaje, 'info')
 end
 
 local function revisarPedido(carpeta)
@@ -56,9 +56,9 @@ LrTasks.startAsyncTask(function()
   local casa = LrPathUtils.getStandardFilePath('home')
   local datosRecer
   if WIN_ENV then
-    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), 'com.registrodeobras.app')
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), '__IDENTIFICADOR__')
   else
-    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app')
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), '__IDENTIFICADOR__')
   end
   local carpeta = LrPathUtils.child(datosRecer, 'lightroom-pedido')
   while true do

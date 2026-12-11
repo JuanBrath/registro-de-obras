@@ -8,6 +8,8 @@ import { HelpIcon } from "../components/HelpIcon.js";
 import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { LinkField } from "../components/LinkField.js";
+import { CampoCuit } from "../components/CampoCuit.js";
+import { CampoTelefono } from "../components/CampoTelefono.js";
 import { NotasLabel } from "../components/NotasLabel.js";
 import { Modal } from "../components/Modal.js";
 import { InformesModal } from "../components/InformesModal.js";
@@ -467,7 +469,7 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
         </label>
         <label>
           {t("artistas.telefono")}
-          <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          <CampoTelefono value={telefono} onChange={setTelefono} />
         </label>
         <label>
           {t("artistas.direccion")}
@@ -479,7 +481,7 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
         </label>
         <label>
           {t("common.cuit")}
-          <input type="text" value={cuit} onChange={(e) => setCuit(e.target.value)} />
+          <CampoCuit value={cuit} onChange={setCuit} />
         </label>
         <label>
           {t("profile.paginaWeb")}

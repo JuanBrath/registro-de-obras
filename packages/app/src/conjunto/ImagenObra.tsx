@@ -1,7 +1,7 @@
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 import { columnasDe, leerConjunto, recortesDe } from "./conjunto.js";
 
-const LADO_MAXIMO = 3000;
+const LADO_MAXIMO = 5000;
 
 /**
  * La imagen de la obra repartida en sus piezas, con la separación transparente. En una obra de una sola pieza

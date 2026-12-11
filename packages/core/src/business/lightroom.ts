@@ -22,6 +22,8 @@ export interface EnvioLightroom {
   distanciaFocal: string;
   /** Donde esta el archivo original (el de Lightroom), o "". */
   rutaOriginal: string;
+  /** A qué registro va: "personal" (Recer Studio), "galeria" (Recer Space) o "" si el complemento no lo dice. */
+  destino: "personal" | "galeria" | "";
   /** Nombre de la foto preparada, dentro de la misma carpeta, o "" si no sirve. */
   imagen: string;
 }
@@ -90,6 +92,7 @@ export function interpretarEnvioLightroom(contenido: string): EnvioLightroom | n
     diafragma: normalizarDiafragma(texto(d.diafragma)),
     distanciaFocal: normalizarDistanciaFocal(texto(d.distanciaFocal)),
     rutaOriginal: texto(d.rutaOriginal).slice(0, 1000),
+    destino: d.destino === "personal" || d.destino === "galeria" ? d.destino : "",
     imagen: imagenValida ? imagen : "",
   };
 }

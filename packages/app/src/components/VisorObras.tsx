@@ -117,6 +117,8 @@ export function VisorObras({
   const [indice, setIndice] = useState(indiceInicial);
   const [url, setUrl] = useState<string | null>(null);
   const [conjunto, setConjunto] = useState<string | null>(null);
+  const [artista, setArtista] = useState<string | null>(null);
+  const esGaleria = context?.workspace === "galeria";
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoAbierta, setInfoAbierta] = useState(false);
@@ -133,8 +135,8 @@ export function VisorObras({
     setCargando(true);
     setError(null);
     (async () => {
-      const [fila] = await context.db.query<{ imagen_alta_resolucion_path: string | null; conjunto: string | null }>(
-        "SELECT imagen_alta_resolucion_path, conjunto FROM obra WHERE id = ?",
+      const [fila] = await context.db.query<{ imagen_alta_resolucion_path: string | null; conjunto: string | null; artista: string | null }>(
+        "SELECT imagen_alta_resolucion_path, conjunto, artista.nombre_completo AS artista FROM obra LEFT JOIN artista ON artista.id = obra.artista_id WHERE obra.id = ?",
         [actual.id],
       );
       const ruta = fila?.imagen_alta_resolucion_path || actual.miniatura_path;
@@ -144,6 +146,7 @@ export function VisorObras({
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       urlRef.current = bytesToObjectUrl(bytes);
       setConjunto(fila?.conjunto ?? null);
+      setArtista(fila?.artista ?? null);
       setUrl(urlRef.current);
     })()
       .catch((e) => {
@@ -262,6 +265,7 @@ export function VisorObras({
               ⓘ
             </button>
           </p>
+          {esGaleria && artista && <p className="lightbox-artista">{artista}</p>}
         </div>
       </Modal>
 

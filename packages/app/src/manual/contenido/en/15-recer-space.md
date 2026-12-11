@@ -42,3 +42,16 @@ The **Sales report** also totals how much is owed to each artist (net commission
 ## In certificates
 
 Besides **Classic**, **Simple** and **Data sheet, no gallery signature**, Recer Space offers the **Data sheet** design, with the signature line of the gallery owner and the gallery's contact details at the bottom. See [Certificate of authenticity](cap:certificado).
+
+## Contact details and CUIT
+
+- In **Artists**, **Phone** and **WhatsApp** sit side by side with the **Email** below. Each number has a button to **copy** it; the WhatsApp one also opens the chat.
+- The **CUIT** (of the gallery, of your profile and of clients) is checked: if the number is not valid the program warns you and does not let you save until it is fixed. It is not checked for a client abroad.
+
+## Artist reports
+
+With **Reports**, at the top of **Artists**, you get the **List of artists** (name, number, nationality, phone, WhatsApp and email of everyone) or a **Blank form for a new artist** with every field of the data sheet to fill in by hand. Each artist's **Data sheet report** is in their row of the list.
+
+## Lightroom Classic in Recer Space
+
+**Original file location** and **Included in Lightroom Classic** are also available for photographs in Recer Space. With Recer Suite, the Lightroom plug-in (in **Settings**) offers two entries, **Add artwork to Recer Studio…** and **Add artwork to Recer Space…**, and each artwork opens in its own registry. After changing license, click **Update** in that section.

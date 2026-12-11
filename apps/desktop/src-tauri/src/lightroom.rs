@@ -9,18 +9,42 @@ use tauri::{AppHandle, Manager, Runtime};
 // dentro del programa y se copia a la carpeta donde Lightroom busca sus complementos; deja la foto y
 // sus datos en la carpeta "lightroom-entrada" de los datos del programa, que se lee de aca. Recer
 // Studio funciona igual sin todo esto.
-const ARCHIVOS: [(&str, &str); 4] = [
-    ("Info.lua", include_str!("../../../../lightroom/RecerStudio.lrplugin/Info.lua")),
-    ("CargarObra.lua", include_str!("../../../../lightroom/RecerStudio.lrplugin/CargarObra.lua")),
-    (
-        "VigilarPedidos.lua",
-        include_str!("../../../../lightroom/RecerStudio.lrplugin/VigilarPedidos.lua"),
-    ),
-    (
-        "TranslatedStrings_es.txt",
-        include_str!("../../../../lightroom/RecerStudio.lrplugin/TranslatedStrings_es.txt"),
-    ),
-];
+const INFO_LUA: &str = include_str!("../../../../lightroom/RecerStudio.lrplugin/Info.lua");
+const CARGAR_OBRA_LUA: &str = include_str!("../../../../lightroom/RecerStudio.lrplugin/CargarObra.lua");
+const VIGILAR_PEDIDOS_LUA: &str = include_str!("../../../../lightroom/RecerStudio.lrplugin/VigilarPedidos.lua");
+const TEXTOS_ES: &str = include_str!("../../../../lightroom/RecerStudio.lrplugin/TranslatedStrings_es.txt");
+
+/// Los archivos del complemento para esta instalacion: el identificador del programa va dentro de los
+/// archivos (asi cada programa instalado recibe lo suyo) y, segun la licencia, hay un acceso para Recer
+/// Studio ("personal"), uno para Recer Space ("galeria") o los dos.
+fn archivos(identificador: &str, edicion: &str) -> Vec<(String, String)> {
+    let studio = edicion == "personal" || edicion == "personal_galeria";
+    let space = edicion == "galeria" || edicion == "personal_galeria";
+    let mut menus: Vec<String> = Vec::new();
+    let mut lista: Vec<(String, String)> = Vec::new();
+    let mut agregar = |destino: &str, clave: &str, texto: &str, archivo: &str| {
+        menus.push(format!(
+            "    {{\n      title = LOC \"$$$/RecerStudio/{clave}={texto}\",\n      file = '{archivo}',\n      enabledWhen = 'photosSelected',\n    }},"
+        ));
+        lista.push((
+            archivo.to_string(),
+            CARGAR_OBRA_LUA.replace("__IDENTIFICADOR__", identificador).replace("__DESTINO__", destino),
+        ));
+    };
+    if studio {
+        agregar("personal", "MenuStudio", "Add artwork to Recer Studio…", "CargarEnStudio.lua");
+    }
+    if space {
+        agregar("galeria", "MenuSpace", "Add artwork to Recer Space…", "CargarEnSpace.lua");
+    }
+    lista.push(("Info.lua".to_string(), INFO_LUA.replace("__MENUS__", &menus.join("\n"))));
+    lista.push((
+        "VigilarPedidos.lua".to_string(),
+        VIGILAR_PEDIDOS_LUA.replace("__IDENTIFICADOR__", identificador),
+    ));
+    lista.push(("TranslatedStrings_es.txt".to_string(), TEXTOS_ES.to_string()));
+    lista
+}
 
 const NOMBRE_CARPETA: &str = "RecerStudio.lrplugin";
 // Nombre que tenia el complemento antes del cambio de marca (Galeris Studio).
@@ -92,14 +116,16 @@ fn carpeta_pedido<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-pub fn estado_lightroom() -> Result<EstadoLightroom, String> {
+pub fn estado_lightroom<R: Runtime>(app: AppHandle<R>, edicion: String) -> Result<EstadoLightroom, String> {
+    let archivos = archivos(&app.config().identifier, &edicion);
     let complemento = carpeta_complemento()?;
     let modulos = carpeta_modulos()?;
     let instalado = complemento.join("Info.lua").exists();
     let desactualizado = instalado
-        && ARCHIVOS
+        && (archivos
             .iter()
-            .any(|(nombre, contenido)| fs::read_to_string(complemento.join(nombre)).map(|c| c != *contenido).unwrap_or(true));
+            .any(|(nombre, contenido)| fs::read_to_string(complemento.join(nombre)).map(|c| c != *contenido).unwrap_or(true))
+            || sobran_archivos(&complemento, &archivos));
     Ok(EstadoLightroom {
         instalado,
         desactualizado,
@@ -109,14 +135,36 @@ pub fn estado_lightroom() -> Result<EstadoLightroom, String> {
 }
 
 #[tauri::command]
-pub fn instalar_complemento_lightroom() -> Result<(), String> {
+pub fn instalar_complemento_lightroom<R: Runtime>(app: AppHandle<R>, edicion: String) -> Result<(), String> {
     quitar_complemento_antiguo();
     let carpeta = carpeta_complemento()?;
     fs::create_dir_all(&carpeta).map_err(|e| e.to_string())?;
-    for (nombre, contenido) in ARCHIVOS {
+    let archivos = archivos(&app.config().identifier, &edicion);
+    // Si antes habia un acceso que esta licencia ya no incluye (o el archivo viejo CargarObra.lua), se saca.
+    if let Ok(entradas) = fs::read_dir(&carpeta) {
+        for entrada in entradas.flatten() {
+            let nombre = entrada.file_name().to_string_lossy().into_owned();
+            if nombre.ends_with(".lua") && !archivos.iter().any(|(n, _)| *n == nombre) {
+                let _ = fs::remove_file(entrada.path());
+            }
+        }
+    }
+    for (nombre, contenido) in &archivos {
         fs::write(carpeta.join(nombre), contenido).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+// Hay algun .lua en la carpeta del complemento que esta instalacion ya no trae (ej. el acceso a Space tras un cambio de licencia).
+fn sobran_archivos(carpeta: &Path, archivos: &[(String, String)]) -> bool {
+    fs::read_dir(carpeta)
+        .map(|entradas| {
+            entradas.flatten().any(|e| {
+                let nombre = e.file_name().to_string_lossy().into_owned();
+                nombre.ends_with(".lua") && !archivos.iter().any(|(n, _)| *n == nombre)
+            })
+        })
+        .unwrap_or(false)
 }
 
 // Solo borra la carpeta propia del complemento (RecerStudio.lrplugin), nunca la de los demas complementos.

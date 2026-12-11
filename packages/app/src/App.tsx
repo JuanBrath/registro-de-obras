@@ -1,3 +1,4 @@
+import { edicionIncluyeGaleria, edicionIncluyePersonal } from "@registro/core";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ask } from "@tauri-apps/plugin-dialog";
 import "./App.css";
@@ -48,9 +49,9 @@ type Screen =
   | { name: "selecciones"; seleccionId?: number };
 
 function WorkspaceScreens({ onManual }: { onManual: () => void }) {
-  const { context, personalArtista, close } = useWorkspace();
+  const { context, personalArtista, close, open } = useWorkspace();
   const { t } = useLanguage();
-  const { soloLectura } = useEdicion();
+  const { soloLectura, edicion } = useEdicion();
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   // Obra que llego desde Lightroom Classic y todavia no se guardo (ver lightroom/lightroom.ts).
   const [precarga, setPrecarga] = useState<RecibidoDeLightroom | null>(null);
@@ -77,6 +78,19 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
       try {
         const recibido = await leerEnvioLightroom();
         if (!recibido) return;
+        // Si es para el otro registro (Recer Studio o Recer Space), lo abre ese: se la deja esperando.
+        const destino = recibido.envio.destino;
+        if (destino && destino !== context!.workspace) {
+          const habilitado = edicion !== null && (destino === "personal" ? edicionIncluyePersonal(edicion) : edicionIncluyeGaleria(edicion));
+          if (!habilitado) {
+            await borrarEnvioLightroom();
+            return;
+          }
+          if (await ask(t(destino === "galeria" ? "lightroom.irASpace" : "lightroom.irAStudio"), { title: "Lightroom Classic", kind: "warning" })) {
+            await open(destino);
+          }
+          return;
+        }
         const abiertaConCambios = pantallaActual.current === "nueva-obra" || pantallaActual.current === "obra-detail";
         if (
           abiertaConCambios &&
@@ -95,7 +109,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
         // Si el archivo original ya se habia cargado antes (misma ruta guardada en otra obra),
         // se abre esa ficha en vez de armar una obra nueva y duplicada.
         const ruta = recibido.envio.rutaOriginal;
-        if (ruta && context!.workspace === "personal") {
+        if (ruta) {
           const existentes = await context!.db.query<{ id: number }>(
             `SELECT id FROM obra WHERE ubicacion_fisica_actual = ? LIMIT 1`,
             [ruta],
@@ -120,7 +134,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
     void revisarLightroom();
     window.addEventListener("focus", revisarLightroom);
     return () => window.removeEventListener("focus", revisarLightroom);
-  }, [context, faltaPerfil, t]);
+  }, [context, faltaPerfil, t, edicion]);
 
   // Sin esto, cambiar de pantalla arrastra el scroll de la pantalla
   // anterior a la nueva: entre dos pantallas largas como Obras y Galeria de

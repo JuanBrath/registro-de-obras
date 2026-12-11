@@ -8,7 +8,7 @@ import { BrandHeader } from "../components/BrandHeader.js";
 import { PorQueRecerModal } from "../components/PorQueRecerModal.js";
 import { isTauri } from "../adapters/detectPlatform.js";
 import { useAutoHoverCollage } from "../utils/useAutoHoverCollage.js";
-import { hayEnvioLightroom } from "../lightroom/lightroom.js";
+import { destinoEnvioLightroom } from "../lightroom/lightroom.js";
 
 const CANTIDAD_MINIATURAS_COLLAGE = 10;
 
@@ -30,24 +30,27 @@ export function WorkspacePicker({ onManual }: { onManual: () => void }) {
   const cargandoRef = useRef(loading);
   cargandoRef.current = loading;
   const yaIntentoAbrir = useRef(false);
-  const mostrarPersonalRef = edicion !== null && edicionIncluyePersonal(edicion);
+  const incluyePersonal = edicion !== null && edicionIncluyePersonal(edicion);
+  const incluyeGaleria = edicion !== null && edicionIncluyeGaleria(edicion);
   useEffect(() => {
-    if (!isTauri() || !mostrarPersonalRef) return;
+    if (!isTauri() || (!incluyePersonal && !incluyeGaleria)) return;
     async function revisar() {
       if (cargandoRef.current) return;
-      const hay = await hayEnvioLightroom().catch(() => false);
-      if (!hay) {
+      const destino = await destinoEnvioLightroom().catch(() => null);
+      if (destino === null) {
         yaIntentoAbrir.current = false;
         return;
       }
       if (yaIntentoAbrir.current) return;
       yaIntentoAbrir.current = true;
-      void abrirRegistro.current("personal");
+      // El complemento dice a qué registro va; si no lo dice (o esa licencia no lo incluye), al que haya.
+      const elegido = destino === "galeria" && incluyeGaleria ? "galeria" : incluyePersonal ? "personal" : "galeria";
+      void abrirRegistro.current(elegido);
     }
     void revisar();
     window.addEventListener("focus", revisar);
     return () => window.removeEventListener("focus", revisar);
-  }, [mostrarPersonalRef]);
+  }, [incluyePersonal, incluyeGaleria]);
 
   const cargandoEdicion = edicion === null;
   const mostrarPersonal = edicion !== null && edicionIncluyePersonal(edicion);

@@ -39,6 +39,13 @@ export async function hayEnvioLightroom(): Promise<boolean> {
   return (await invoke<string | null>("leer_envio_lightroom")) !== null;
 }
 
+/** A qué registro va lo que dejó Lightroom ("" si no lo dice), o null si no hay nada esperando. */
+export async function destinoEnvioLightroom(): Promise<"personal" | "galeria" | "" | null> {
+  const contenido = await invoke<string | null>("leer_envio_lightroom");
+  if (contenido === null) return null;
+  return interpretarEnvioLightroom(contenido)?.destino ?? "";
+}
+
 /** Vacia la carpeta de entrada, para que el mismo envio no se cargue dos veces. */
 export const borrarEnvioLightroom = () => invoke<void>("borrar_envio_lightroom");
 
@@ -49,8 +56,9 @@ export interface EstadoLightroom {
   carpeta: string;
 }
 
-export const estadoLightroom = () => invoke<EstadoLightroom>("estado_lightroom");
-export const instalarComplementoLightroom = () => invoke<void>("instalar_complemento_lightroom");
+/** `edicion` es la de la licencia: define si el complemento ofrece el acceso a Recer Studio, a Recer Space o a los dos. */
+export const estadoLightroom = (edicion: string) => invoke<EstadoLightroom>("estado_lightroom", { edicion });
+export const instalarComplementoLightroom = (edicion: string) => invoke<void>("instalar_complemento_lightroom", { edicion });
 export const quitarComplementoLightroom = () => invoke<void>("quitar_complemento_lightroom");
 
 /**

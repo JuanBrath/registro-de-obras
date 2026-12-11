@@ -1,12 +1,16 @@
--- Manda la foto activa de Lightroom Classic a Recer Studio, para cargarla como una obra nueva.
+-- Manda la foto activa de Lightroom Classic a Recer, para cargarla como una obra nueva.
+--
+-- Este archivo es una plantilla: al instalar el complemento, Recer escribe una copia para Recer Studio
+-- (destino 'personal') y otra para Recer Space (destino 'galeria'), segun la licencia, completando
+-- __IDENTIFICADOR__ (el identificador del programa instalado) y __DESTINO__.
 --
 -- Como funciona: prepara una copia de la foto en JPG y un archivo de datos (titulo, palabras clave,
 -- calificacion, fecha de captura, camara, ruta del original...) en la carpeta "lightroom-entrada" de
--- Recer Studio, y abre Recer Studio. Recer Studio lee esa carpeta al abrirse (o al volver a primer
+-- Recer, y abre Recer. Recer lee esa carpeta al abrirse (o al volver a primer
 -- plano), abre "Nueva obra" con eso ya cargado y la vacia. No se cambia nada en la foto ni en el catalogo.
 --
 -- Los datos se escriben en JSON a mano (Lightroom no trae una libreria para eso): ver
--- packages/core/src/business/lightroom.ts en Recer Studio, que es quien los interpreta.
+-- packages/core/src/business/lightroom.ts en Recer, que es quien los interpreta.
 
 local LrApplication = import 'LrApplication'
 local LrDialogs = import 'LrDialogs'
@@ -35,7 +39,7 @@ local function escribirArchivo(ruta, contenido)
 end
 
 local function mostrar(mensaje)
-  LrDialogs.message(LOC "$$$/RecerStudio/Titulo=Recer Studio", mensaje, 'info')
+  LrDialogs.message(LOC "$$$/RecerStudio/Titulo=Recer", mensaje, 'info')
 end
 
 -- Los valores de Lightroom pueden venir vacios (nil): en el archivo de datos quedan como "".
@@ -43,11 +47,11 @@ local function metadato(foto, nombre)
   return foto:getFormattedMetadata(nombre)
 end
 
--- Abre Recer Studio. En Mac por su identificador; en Windows se busca el programa en las carpetas
+-- Abre Recer. En Mac por su identificador; en Windows se busca el programa en las carpetas
 -- donde lo deja el instalador (por usuario o para todos).
 local function abrirRecer()
   if not WIN_ENV then
-    return LrTasks.execute('open -b com.registrodeobras.app')
+    return LrTasks.execute('open -b __IDENTIFICADOR__')
   end
   local locales = LrPathUtils.child(LrPathUtils.child(LrPathUtils.getStandardFilePath('home'), 'AppData'), 'Local')
   local candidatos = {
@@ -71,21 +75,21 @@ local function mandarFoto()
     return
   end
 
-  -- La carpeta de datos de Recer Studio: ~/Library/Application Support/com.registrodeobras.app.
+  -- La carpeta de datos de Recer: ~/Library/Application Support/__IDENTIFICADOR__.
   -- No sirve getStandardFilePath('appData'): en Lightroom eso es SU propia carpeta.
   local casa = LrPathUtils.getStandardFilePath('home')
   local datosRecer
   if WIN_ENV then
-    -- Windows: la carpeta "Roaming" del usuario, dentro com.registrodeobras.app.
-    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), 'com.registrodeobras.app')
+    -- Windows: la carpeta "Roaming" del usuario, dentro __IDENTIFICADOR__.
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'AppData'), 'Roaming'), '__IDENTIFICADOR__')
   else
-    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), 'com.registrodeobras.app')
+    datosRecer = LrPathUtils.child(LrPathUtils.child(LrPathUtils.child(casa, 'Library'), 'Application Support'), '__IDENTIFICADOR__')
   end
   local buzon = LrPathUtils.child(datosRecer, 'lightroom-entrada')
   LrFileUtils.createAllDirectories(buzon)
   local rutaDatos = LrPathUtils.child(buzon, 'entrada.json')
   local rutaImagen = LrPathUtils.child(buzon, 'imagen.jpg')
-  -- Se borra lo anterior primero: Recer Studio solo actua cuando aparece el archivo de datos, y ese va al final.
+  -- Se borra lo anterior primero: Recer solo actua cuando aparece el archivo de datos, y ese va al final.
   LrFileUtils.delete(rutaDatos)
   LrFileUtils.delete(rutaImagen)
 
@@ -149,18 +153,19 @@ local function mandarFoto()
     .. '"diafragma":' .. jsonTexto(metadato(foto, 'aperture')) .. ','
     .. '"distanciaFocal":' .. jsonTexto(metadato(foto, 'focalLength')) .. ','
     .. '"rutaOriginal":' .. jsonTexto(foto:getRawMetadata('path')) .. ','
+    .. '"destino":"__DESTINO__",'
     .. '"imagen":"imagen.jpg"'
     .. '}'
   escribirArchivo(rutaDatos, datos)
 
   if abrirRecer() ~= 0 then
-    mostrar(LOC "$$$/RecerStudio/NoAbrio=The photo and its details are ready, but Recer Studio could not be opened. Open it by hand and they will load by themselves.")
+    mostrar(LOC "$$$/RecerStudio/NoAbrio=The photo and its details are ready, but Recer could not be opened. Open it by hand and they will load by themselves.")
   end
 end
 
 LrTasks.startAsyncTask(function()
   local ok, problema = LrTasks.pcall(mandarFoto)
   if not ok then
-    mostrar(LOC("$$$/RecerStudio/ErrorGeneral=The photo could not be sent to Recer Studio: ^1", tostring(problema)))
+    mostrar(LOC("$$$/RecerStudio/ErrorGeneral=The photo could not be sent to Recer: ^1", tostring(problema)))
   end
 end)

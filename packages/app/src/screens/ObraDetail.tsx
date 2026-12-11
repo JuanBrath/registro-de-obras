@@ -1837,7 +1837,7 @@ export function ObraDetail({
         [
           fields.titulo,
           fields.categoria,
-          esRegistroPersonal ? fields.ubicacion || null : obra.ubicacion_fisica_actual,
+          fields.ubicacion || null,
           formatTags(fields.tags) || null,
           fields.esSeriada ? 1 : 0,
           fields.sinLimite && !fields.esSeriada ? 1 : 0,
@@ -1852,7 +1852,7 @@ export function ObraDetail({
           fields.notasEn || null,
           fields.statementEn || null,
           fields.calificacion,
-          esRegistroPersonal ? fields.enLightroom || null : obra.en_lightroom,
+          fields.enLightroom || null,
           guardarConjunto(fields.conjunto),
           obraId,
         ],
@@ -2571,7 +2571,6 @@ export function ObraDetail({
   // cargado y es una foto digital (no una analogica o un negativo escaneado
   // sin master digital propio).
   const mostrarBotonLightroomVista =
-    esRegistroPersonal &&
     !!obra && !!rutaEnLightroom(obra) &&
     (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia");
 
@@ -2646,7 +2645,7 @@ export function ObraDetail({
         </p>
       )}
 
-      {obra && !editingObra && !loading && esRegistroPersonal && leerConjunto(obra.conjunto)?.imagen === "separadas" &&
+      {obra && !editingObra && !loading && leerConjunto(obra.conjunto)?.imagen === "separadas" &&
         (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") &&
         (() => {
           const conjunto = leerConjunto(obra.conjunto)!;
@@ -2658,7 +2657,7 @@ export function ObraDetail({
           ) : null;
         })()}
 
-      {obra && !editingObra && !loading && esRegistroPersonal && leerConjunto(obra.conjunto)?.imagen !== "separadas" && (
+      {obra && !editingObra && !loading && leerConjunto(obra.conjunto)?.imagen !== "separadas" && (
         <AvisoArchivoOriginal
           key={obra.id}
           obraId={obra.id}
@@ -2685,7 +2684,7 @@ export function ObraDetail({
           )}
           <div className="obra-detail-info">
             <p className="ficha-resumen">{ficha?.resumen}</p>
-            {esRegistroPersonal && <ArchivosDePiezas conjuntoTexto={obra.conjunto} enLightroom={obra.en_lightroom} />}
+            <ArchivosDePiezas conjuntoTexto={obra.conjunto} enLightroom={obra.en_lightroom} />
             <div className="ficha-chips">
               {obra.codigo_inventario && (
                 <span className="ficha-chip" title={t("obraForm.codigoInventarioLabel")}>
@@ -2693,8 +2692,7 @@ export function ObraDetail({
                 </span>
               )}
               {disponibilidad && <span className="ficha-chip ficha-chip-disponibilidad">{disponibilidad}</span>}
-              {esRegistroPersonal &&
-                obra.en_lightroom === "si" &&
+              {obra.en_lightroom === "si" &&
                 (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") && (
                   <span className="ficha-chip ficha-chip-lightroom">{t("fichaObra.enLightroom")}</span>
                 )}
@@ -3816,7 +3814,7 @@ function ObraEditForm({
         onEnLightroomChange={setEnLightroom}
         onUbicacionChange={setUbicacion}
         onUbicacionMetadata={aplicarMetadataFotografia}
-        mostrarUbicacion={esRegistroPersonal}
+        mostrarUbicacion
         statement={statement}
         onStatementChange={setStatement}
       />
@@ -4668,6 +4666,7 @@ function EjemplarRowView({
         {permiteEnmarcado && (
           <>
             <UsarEnmarcado
+              tipoActual={tipoEnmarcado}
               obraId={obraId}
               dimensiones={dimensiones}
               onUsar={(tipo, tamano) => {

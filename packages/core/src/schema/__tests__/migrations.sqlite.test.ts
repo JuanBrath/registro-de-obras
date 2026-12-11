@@ -220,6 +220,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0094_obra_textos_ingles",
       "0095_enmarcado",
       "0096_conjunto",
+      "0097_artista_whatsapp",
     ]);
   });
 

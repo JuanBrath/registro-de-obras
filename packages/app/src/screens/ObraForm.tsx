@@ -171,7 +171,7 @@ export function ObraForm({
       diafragma: envio.diafragma || prev.diafragma,
       distanciaFocal: envio.distanciaFocal || prev.distanciaFocal,
     }));
-    if (envio.rutaOriginal && esRegistroPersonal) setUbicacion(envio.rutaOriginal);
+    if (envio.rutaOriginal) setUbicacion(envio.rutaOriginal);
     setEnLightroom("si");
     if (envio.palabrasClave.length > 0) setTags(envio.palabrasClave);
     if (envio.calificacion !== null) setCalificacionDesdeArchivo(envio.calificacion);
@@ -753,7 +753,7 @@ export function ObraForm({
               onEnLightroomChange={setEnLightroom}
               onUbicacionChange={setUbicacion}
               onUbicacionMetadata={aplicarMetadataFotografia}
-              mostrarUbicacion={esRegistroPersonal}
+              mostrarUbicacion
               statement={statement}
               onStatementChange={setStatement}
             />

@@ -38,6 +38,7 @@ export function InformesModal({
   firma,
   onFirmaChange,
   firmaDigitalDisponible,
+  sinFirma = false,
   onGenerar,
   generando,
   disabled,
@@ -65,6 +66,8 @@ export function InformesModal({
   firma: FirmaEleccion;
   onFirmaChange: (firma: FirmaEleccion) => void;
   firmaDigitalDisponible: boolean;
+  /** Para listados y planillas, que no se firman. */
+  sinFirma?: boolean;
   onGenerar: () => void;
   generando: boolean;
   /** Deshabilita el boton "Generar" por una razon distinta a estar generando (ej. falta elegir series). */
@@ -213,7 +216,7 @@ export function InformesModal({
         </div>
       )}
 
-      <fieldset className="informes-fieldset">
+      <fieldset className="informes-fieldset" hidden={sinFirma}>
         <legend>{t("informes.firmaLegend")}</legend>
         <div className="radio-row">
           <label>

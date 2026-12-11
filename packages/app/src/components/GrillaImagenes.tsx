@@ -2,6 +2,7 @@ import { rutasDePiezas } from "../conjunto/conjunto.js";
 import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useMasonryGrid } from "../utils/useMasonryGrid.js";
 import { marcarSiMiniaturaMuyVertical } from "../utils/miniaturaVertical.js";
 import { abrirEnPhotoshop } from "../utils/photoshop.js";
@@ -15,13 +16,14 @@ import { VisorObras } from "./VisorObras.js";
 import type { ObraRow } from "./ObraVista.js";
 
 /** Nombre de la obra y, en la misma línea, su calificación como "3 ★". */
-function PieObra({ titulo, calificacion, onCalificar }: { titulo: string; calificacion: number; onCalificar: (n: number) => void }) {
+function PieObra({ titulo, artista, calificacion, onCalificar }: { titulo: string; artista?: string | null; calificacion: number; onCalificar: (n: number) => void }) {
   return (
     <div className="galeria-foto-pie">
       <span className="galeria-foto-titulo" title={titulo}>
         {titulo}
       </span>
       <CalificacionCompacta calificacion={calificacion} onCalificar={onCalificar} />
+      {artista && <span className="galeria-foto-artista">{artista}</span>}
     </div>
   );
 }
@@ -58,6 +60,7 @@ export function GrillaImagenes({
   seleccion?: { elegidas: Set<number>; yaEnSeleccion: Set<number>; alternar: (obraId: number) => void };
 }) {
   const { t } = useLanguage();
+  const esGaleria = useWorkspace().context?.workspace === "galeria";
   const gridRef = useRef<HTMLDivElement>(null);
   useMasonryGrid(gridRef);
   const visibles = obras.filter((o) => thumbs[o.id]);
@@ -165,7 +168,7 @@ export function GrillaImagenes({
                 )}
               </button>
               {accesos && !seleccion && <AccesosEditores obra={obra} activos={accesos} onError={onError} />}
-              <PieObra titulo={obra.titulo} calificacion={obra.calificacion} onCalificar={(n) => onCalificar(obra.id, n)} />
+              <PieObra titulo={obra.titulo} artista={esGaleria ? obra.nombre_completo : null} calificacion={obra.calificacion} onCalificar={(n) => onCalificar(obra.id, n)} />
               {orden && (
                 <div className="form-actions galeria-foto-orden">
                   <button type="button" onClick={() => orden.mover(i, i - 1)} disabled={i === 0} aria-label={t("selecciones.subir")} title={t("selecciones.subir")}>

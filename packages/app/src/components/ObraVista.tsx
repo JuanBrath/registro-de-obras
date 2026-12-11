@@ -1,3 +1,4 @@
+import { useWorkspace } from "../state/WorkspaceContext.js";
 import { leerConjunto } from "../conjunto/conjunto.js";
 import type { CategoriaObra } from "@registro/core";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
@@ -110,10 +111,12 @@ export function salidasSinSerie(obra: ObraRow): number {
 /** Texto de la tarjeta de una obra: título, SKU, categoría, estado y disponibilidad. */
 export function ObraTarjetaInfo({ obra }: { obra: ObraRow }) {
   const { t } = useLanguage();
+  const esGaleria = useWorkspace().context?.workspace === "galeria";
   const formato = leerConjunto(obra.conjunto)?.formato;
   return (
   <div className="obra-card-info">
         <strong>{obra.titulo}</strong>
+        {esGaleria && obra.nombre_completo && <span className="obra-card-artista">{obra.nombre_completo}</span>}
         {obra.codigo_inventario && (
           <span className="obra-card-sku">
             {t("obrasList.skuPrefix")} {obra.codigo_inventario}

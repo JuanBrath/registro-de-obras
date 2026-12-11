@@ -40,8 +40,15 @@ describe("lo que manda Lightroom a Studio", () => {
       diafragma: "f/2.8",
       distanciaFocal: "50mm",
       rutaOriginal: "/Users/ana/Fotos/IMG_0001.CR3",
+      destino: "",
       imagen: "imagen.jpg",
     });
+  });
+
+  it("toma el registro de destino (Studio o Space) y descarta cualquier otro valor", () => {
+    expect(interpretarEnvioLightroom(envio({ destino: "personal" }))?.destino).toBe("personal");
+    expect(interpretarEnvioLightroom(envio({ destino: "galeria" }))?.destino).toBe("galeria");
+    expect(interpretarEnvioLightroom(envio({ destino: "otro" }))?.destino).toBe("");
   });
 
   it("acepta un envio casi vacio (Lightroom no tenia nada cargado)", () => {

@@ -1,12 +1,12 @@
 -- Complemento opcional de Lightroom Classic para cargar la foto elegida como una obra nueva en Recer Studio.
--- Recer Studio funciona igual sin este complemento. Para quitarlo: Recer Studio > Configuracion
+-- Recer Studio funciona igual sin este complemento. Para quitarlo: Recer > Configuracion
 -- > Lightroom Classic > Quitar complemento (o borrar esta carpeta de
 -- ~/Library/Application Support/Adobe/Lightroom/Modules/).
 return {
   LrSdkVersion = 6.0,
   LrSdkMinimumVersion = 5.0,
   LrToolkitIdentifier = 'com.recer.studio',
-  LrPluginName = 'Recer Studio',
+  LrPluginName = 'Recer',
 
   -- Tarea en segundo plano que revisa pedidos de "Abrir en Lightroom" desde una obra (ver
   -- VigilarPedidos.lua). LrForceInitPlugin hace que arranque apenas Lightroom carga el complemento, en
@@ -16,19 +16,11 @@ return {
   LrForceInitPlugin = true,
 
   LrLibraryMenuItems = {
-    {
-      title = LOC "$$$/RecerStudio/Menu=Add artwork to Recer Studio…",
-      file = 'CargarObra.lua',
-      enabledWhen = 'photosSelected',
-    },
+__MENUS__
   },
 
   LrExportMenuItems = {
-    {
-      title = LOC "$$$/RecerStudio/Menu=Add artwork to Recer Studio…",
-      file = 'CargarObra.lua',
-      enabledWhen = 'photosSelected',
-    },
+__MENUS__
   },
 
   VERSION = { major = 0, minor = 1, revision = 0 },

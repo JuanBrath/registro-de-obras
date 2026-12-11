@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext.js";
+import { useEdicion } from "../state/EdicionContext.js";
 import {
   estadoLightroom,
   instalarComplementoLightroom,
@@ -13,20 +14,21 @@ import {
  */
 export function LightroomSettings() {
   const { t } = useLanguage();
+  const { edicion } = useEdicion();
   const [estado, setEstado] = useState<EstadoLightroom | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
 
   useEffect(() => {
-    estadoLightroom().then(setEstado).catch(() => setEstado(null));
-  }, []);
+    estadoLightroom(edicion ?? "personal").then(setEstado).catch(() => setEstado(null));
+  }, [edicion]);
 
   async function ejecutar(accion: () => Promise<void>, textoOk: string) {
     setOcupado(true);
     setMensaje(null);
     try {
       await accion();
-      setEstado(await estadoLightroom());
+      setEstado(await estadoLightroom(edicion ?? "personal"));
       setMensaje({ tipo: "ok", texto: textoOk });
     } catch (e) {
       setMensaje({ tipo: "error", texto: t("lightroom.error", { error: String(e) }) });
@@ -46,7 +48,7 @@ export function LightroomSettings() {
         {!estado.lightroomEncontrado && ` ${t("lightroom.noEncontrado")}`}
       </p>
       <div className="obra-form-saved-actions">
-        <button type="button" disabled={ocupado} onClick={() => ejecutar(instalarComplementoLightroom, t("lightroom.instaladoOk"))}>
+        <button type="button" disabled={ocupado} onClick={() => ejecutar(() => instalarComplementoLightroom(edicion ?? "personal"), t("lightroom.instaladoOk"))}>
           {estado.desactualizado ? t("lightroom.actualizar") : estado.instalado ? t("lightroom.reinstalar") : t("lightroom.instalar")}
         </button>
         {estado.instalado && (

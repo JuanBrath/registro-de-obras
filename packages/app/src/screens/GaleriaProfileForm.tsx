@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { galeriaFirmaPath, galeriaLogoPath } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { LinkField } from "../components/LinkField.js";
+import { CampoCuit } from "../components/CampoCuit.js";
+import { CampoTelefono } from "../components/CampoTelefono.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
+import { NotasLabel } from "../components/NotasLabel.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { savePdfWithDialog } from "../utils/savePdfDialog.js";
@@ -276,7 +279,12 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
 
   return (
     <form className="obra-form profile-form" onSubmit={handleSubmit}>
-      <h2>{t("galeriaProfile.titulo")}</h2>
+      <div className="obra-form-header">
+        <h2>{t("galeriaProfile.titulo")}</h2>
+        <button type="button" className="header-close-button" onClick={handleVolver} aria-label={t("common.back")} title={t("common.back")}>
+          ✕
+        </button>
+      </div>
 
       <div className="perfil-imagenes">
       <div className="imagen-campo">
@@ -300,7 +308,9 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
       </label>
 
       <label>
-        {t("artistas.notas")}
+        <NotasLabel texto={notas} onChange={setNotas}>
+          {t("artistas.notas")}
+        </NotasLabel>
         <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
 
@@ -312,7 +322,7 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
         </label>
         <label>
           {t("artistas.telefono")}
-          <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          <CampoTelefono value={telefono} onChange={setTelefono} />
         </label>
         <label>
           {t("artistas.direccion")}
@@ -324,7 +334,7 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
         </label>
         <label>
           {t("common.cuit")}
-          <input type="text" value={cuit} onChange={(e) => setCuit(e.target.value)} />
+          <CampoCuit value={cuit} onChange={setCuit} />
         </label>
         <label>
           {t("profile.paginaWeb")}

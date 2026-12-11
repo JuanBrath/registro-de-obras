@@ -42,3 +42,16 @@ El **Reporte de ventas**, además, totaliza cuánto se le debe a cada artista (c
 ## En los certificados
 
 Además de **Clásico**, **Simple** y **Ficha sin firma de galería**, Recer Space ofrece el modelo **Ficha**, con la línea de firma del titular de la galería y los datos de contacto de la galería al pie. Ver [Certificado de autenticidad](cap:certificado).
+
+## Datos de contacto y CUIT
+
+- En **Artistas**, el **Teléfono** y el **WhatsApp** van uno al lado del otro y el **Mail** debajo. Al lado de cada número hay un botón para **copiarlo**; el de WhatsApp además abre el chat.
+- El **CUIT** (de la galería, de tu perfil y de los clientes) se controla: si el número no es válido, el programa avisa y no deja guardar hasta corregirlo. En un cliente del exterior no se controla.
+
+## Informes de artistas
+
+Con **Informes**, arriba en **Artistas**, sacás el **Listado de artistas** (nombre, número, nacionalidad, teléfono, WhatsApp y mail de todos) o una **Planilla para un artista nuevo**, en blanco, con todos los datos de la ficha para completar a mano. El **Informe de ficha** de cada artista está en su fila de la lista.
+
+## Lightroom Classic en Recer Space
+
+La **Ubicación del archivo original** y **Incluido en Lightroom Classic** también están en las fotografías de Recer Space. Con Recer Suite, el complemento de Lightroom (en **Configuración**) ofrece dos accesos, **Cargar obra en Recer Studio…** y **Cargar obra en Recer Space…**, y cada obra se abre en su registro. Después de cambiar de licencia, tocá **Actualizar** en esa sección.

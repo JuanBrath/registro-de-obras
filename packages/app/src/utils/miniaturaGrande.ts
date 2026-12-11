@@ -88,6 +88,46 @@ function anchoDeLaVentana(): number {
   return typeof window === "undefined" ? 0 : window.innerWidth;
 }
 
+/** Las imágenes de la ficha de las obras a la vista, solo mientras hacen falta. */
+function useImagenesDeFicha(
+  context: Pick<WorkspaceContext, "db" | "fs"> | null,
+  obras: { id: number }[],
+  activo: boolean,
+): Map<number, string> {
+  const [urls, setUrls] = useState(() => new Map<number, string>());
+  const clave = activo ? obras.map((o) => o.id).join(",") : "";
+
+  useEffect(() => {
+    if (!context || !clave) return;
+    let cancelado = false;
+    const hechas = new Map<number, string>();
+    void (async () => {
+      for (const id of clave.split(",").map(Number)) {
+        try {
+          const [fila] = await context.db.query<{ imagen_alta_resolucion_path: string | null }>(
+            "SELECT imagen_alta_resolucion_path FROM obra WHERE id = ?",
+            [id],
+          );
+          if (!fila?.imagen_alta_resolucion_path) continue;
+          const bytes = await context.fs.readFile(fila.imagen_alta_resolucion_path);
+          if (cancelado) return;
+          hechas.set(id, bytesToObjectUrl(bytes));
+          setUrls(new Map(hechas));
+        } catch {
+          // Sin la imagen de la ficha queda la miniatura.
+        }
+      }
+    })();
+    return () => {
+      cancelado = true;
+      for (const url of hechas.values()) URL.revokeObjectURL(url);
+      setUrls(new Map());
+    };
+  }, [context, clave]);
+
+  return urls;
+}
+
 /**
  * Devuelve el mapa de miniaturas a mostrar: el mismo `thumbs` de siempre o,
  * cuando las celdas son grandes, con la miniatura grande en lugar de la chica
@@ -130,6 +170,8 @@ export function useMiniaturasGrandes(
   const anchoCelda = Math.min(anchoVentana, 1800) / Math.max(1, columnas);
   const hacenFalta = activo && anchoCelda * densidad > UMBRAL_PIXELES_REALES;
 
+  // Con una o dos columnas, 1600 px tampoco alcanzan: se muestra directamente la imagen de la ficha.
+  const originales = useImagenesDeFicha(context, obras, activo && anchoCelda * densidad > LADO_MINIATURA_GRANDE);
   const idsPendientes = hacenFalta
     ? obras.filter((o) => thumbs[o.id] && !grandesRef.current.has(o.id) && !fallidasRef.current.has(o.id)).map((o) => o.id)
     : [];
@@ -162,12 +204,12 @@ export function useMiniaturasGrandes(
 
   const version = grandesRef.current.size;
   return useMemo(() => {
-    if (!hacenFalta || grandesRef.current.size === 0) return thumbs;
+    if (!hacenFalta || (grandesRef.current.size === 0 && originales.size === 0)) return thumbs;
     const combinado: Record<number, string> = { ...thumbs };
-    for (const [id, url] of grandesRef.current) {
+    for (const [id, url] of [...grandesRef.current, ...originales]) {
       if (thumbs[id]) combinado[id] = url;
     }
     return combinado;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [thumbs, hacenFalta, version]);
+  }, [thumbs, hacenFalta, version, originales]);
 }
