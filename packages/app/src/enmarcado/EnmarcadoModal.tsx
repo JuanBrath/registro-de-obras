@@ -32,6 +32,7 @@ import {
 } from "./datos.js";
 import { leerConjunto, medidaDePieza } from "../conjunto/conjunto.js";
 import { cargarImagen, colgadoDe, cortarPiezas } from "./render.js";
+import { dibujarMedidasSuperpuestas } from "./cotas.js";
 
 interface ObraAEnmarcar {
   id: number;
@@ -82,6 +83,7 @@ export function EnmarcadoModal({
   const [fondoNuevo, setFondoNuevo] = useState<Uint8Array | null>(null);
   const [serie, setSerie] = useState<{ serie: string; obras: ObraDeSerie[] }>({ serie: "", obras: [] });
   const [escribiendo, setEscribiendo] = useState<{ campo: "ancho" | "alto"; valor: string } | null>(null);
+  const [mostrarMedidas, setMostrarMedidas] = useState(false);
   const [modificado, setModificado] = useState(false);
   const [pregunta, setPregunta] = useState<"salir" | "eliminar" | "serie" | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -143,10 +145,18 @@ export function EnmarcadoModal({
     if (!lienzo || !piezas) return;
     const ctx = lienzo.getContext("2d")!;
     const med = medidasDelConjunto(cfgVista, piezas, colgado);
-    const escala = Math.min((lienzo.width * 0.84) / med.tw, (lienzo.height * 0.82) / med.th);
+    // Con las medidas mostradas el cuadro se ve más chico a propósito: deja lugar alrededor para las flechas.
+    const [fAncho, fAlto] = mostrarMedidas ? [0.64, 0.6] : [0.84, 0.82];
+    const escala = Math.min((lienzo.width * fAncho) / med.tw, (lienzo.height * fAlto) / med.th);
     dibujarConjunto(ctx, { config: cfgVista, piezas, colgado, fondo, escala, conPared: true });
+    if (mostrarMedidas) {
+      // El CSS achica el lienzo para que entre en la ventana: este factor agranda el texto y las
+      // flechas en la misma medida, para que se vean igual de legibles que en la imagen descargada.
+      const factor = lienzo.width / (lienzo.getBoundingClientRect().width || lienzo.width);
+      dibujarMedidasSuperpuestas(ctx, cfgVista, piezas, colgado, escala, true, tx, factor);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg, piezas, fondo]);
+  }, [cfg, piezas, fondo, mostrarMedidas]);
 
   async function guardar(comoNueva: boolean): Promise<void> {
     if (!context) return;
@@ -208,10 +218,28 @@ export function EnmarcadoModal({
       if (!piezas) return;
       const med = medidasDelConjunto(cfgVista, piezas, colgado);
       const lienzo = document.createElement("canvas");
-      const escala = conPared ? Math.min((2400 * 0.84) / med.tw, (2000 * 0.82) / med.th) : 2400 / Math.max(med.tw, med.th);
-      lienzo.width = conPared ? 2400 : Math.round(med.tw * escala);
-      lienzo.height = conPared ? 2000 : Math.round(med.th * escala);
-      dibujarConjunto(lienzo.getContext("2d")!, { config: cfgVista, piezas, colgado, fondo, escala, conPared });
+      // "Solo el cuadro" normalmente queda justo del tamaño de la obra, sin fondo (transparente). Pero con
+      // las medidas puestas, eso deja las flechas cortadas o sobre un fondo vacío: en ese caso se arma
+      // como con pared, centrado y con la pared de fondo, aunque recortado más cerca del cuadro.
+      const conFondo = conPared || mostrarMedidas;
+      let escala: number;
+      if (conPared) {
+        escala = Math.min((2400 * 0.84) / med.tw, (2000 * 0.82) / med.th);
+        lienzo.width = 2400;
+        lienzo.height = 2000;
+      } else if (mostrarMedidas) {
+        const margen = Math.max(med.tw, med.th) * 0.14;
+        escala = 2400 / (Math.max(med.tw, med.th) + 2 * margen);
+        lienzo.width = Math.round((med.tw + 2 * margen) * escala);
+        lienzo.height = Math.round((med.th + 2 * margen) * escala);
+      } else {
+        escala = 2400 / Math.max(med.tw, med.th);
+        lienzo.width = Math.round(med.tw * escala);
+        lienzo.height = Math.round(med.th * escala);
+      }
+      dibujarConjunto(lienzo.getContext("2d")!, { config: cfgVista, piezas, colgado, fondo, escala, conPared: conFondo });
+      // Más grande que en la vista en vivo: en el archivo no hay achique de CSS que compensar.
+      if (mostrarMedidas) dibujarMedidasSuperpuestas(lienzo.getContext("2d")!, cfgVista, piezas, colgado, escala, conFondo, tx, 1.8);
       const bytes = await bytesDelLienzo(lienzo, conPared ? "image/jpeg" : "image/png");
       const base = obra.titulo.replace(/[^\p{L}\p{N}]+/gu, "_");
       if (await saveImagenWithDialog(bytes, `${base}_${tx("archivo")}.${conPared ? "jpg" : "png"}`, conPared ? "jpg" : "png")) {
@@ -301,7 +329,7 @@ export function EnmarcadoModal({
   );
 
   const palanca = (
-    campo: "luminosidad" | "ancho" | "margen" | "borde" | "separacion" | "luzFondo" | "ranura",
+    campo: "luminosidad" | "ancho" | "margen" | "margenSup" | "margenInf" | "borde" | "separacion" | "luzFondo" | "ranura",
     etiqueta: string,
     min: number,
     max: number,
@@ -316,6 +344,17 @@ export function EnmarcadoModal({
     </label>
   );
   const cm = (v: number) => `${num(v)} cm`;
+  /** Casilla para dar un margen distinto arriba y abajo; al tildarla, los tres arrancan con el valor actual. */
+  const casillaMargenDistinto = (actual: number) => (
+    <label className="enmarcado-casilla">
+      <input
+        type="checkbox"
+        checked={cfg.margenDistinto}
+        onChange={(e) => cambiar(e.target.checked ? { margenDistinto: true, margenSup: actual, margenInf: actual } : { margenDistinto: false })}
+      />
+      {tx("margenDistinto")}
+    </label>
+  );
   const conSigno = (v: number) => (v > 0 ? `+${v}` : String(v));
 
   const medida = (campo: "ancho" | "alto") => (
@@ -462,10 +501,14 @@ export function EnmarcadoModal({
             opciones(
               "tipo",
               [["clasico", "clasico"], ["flotante", "flotante"], ["invertido", "invertido"], ["ninguno", "sinMarco"]],
-              (tipo) =>
-                (tipo === "invertido") === (cfg.tipo === "invertido")
+              (tipo) => ({
+                // El margen distinto de un tipo de marco no tiene por qué servir en otro (una separación
+                // flotante de pocos cm no es lo mismo que un paspartú de varios cm).
+                ...(cfg.margenDistinto ? { margenDistinto: false } : {}),
+                ...((tipo === "invertido") === (cfg.tipo === "invertido")
                   ? {}
-                  : { ancho: anchoSugerido(tipo, cfg.material), superficie: tipo === "invertido" ? "canvas" : "papel" },
+                  : { ancho: anchoSugerido(tipo, cfg.material), superficie: tipo === "invertido" ? "canvas" : "papel" }),
+              }),
             ),
           )}
 
@@ -515,7 +558,15 @@ export function EnmarcadoModal({
                 {opciones("ajuste", [["separado", "separado"], ["filo", "aFilo"]])}
                 {cfg.ajuste === "separado" && (
                   <>
-                    {palanca("separacion", "distancia", 0.2, 10, 0.1, cm(cfg.separacion))}
+                    {!cfg.margenDistinto && palanca("separacion", "distancia", 0.2, 10, 0.1, cm(cfg.separacion))}
+                    {casillaMargenDistinto(cfg.separacion)}
+                    {cfg.margenDistinto && (
+                      <>
+                        {palanca("separacion", "margenAncho", 0.2, 10, 0.1, cm(cfg.separacion))}
+                        {palanca("margenSup", "margenSuperior", 0.2, 10, 0.1, cm(cfg.margenSup))}
+                        {palanca("margenInf", "margenInferior", 0.2, 10, 0.1, cm(cfg.margenInf))}
+                      </>
+                    )}
                     <p>{tx("fondo")}</p>
                     {opciones("trama", [
                       ["liso", "liso"], ["rustico", "rustico"], ["espejo", "espejo"],
@@ -555,7 +606,15 @@ export function EnmarcadoModal({
                 {cfg.paspartu && (
                   <>
                     {muestras("pColor", COLORES_PASPARTU)}
-                    {palanca("margen", "margen", 2, 20, 0.5, cm(cfg.margen))}
+                    {!cfg.margenDistinto && palanca("margen", "margen", 2, 20, 0.5, cm(cfg.margen))}
+                    {casillaMargenDistinto(cfg.margen)}
+                    {cfg.margenDistinto && (
+                      <>
+                        {palanca("margen", "margenAncho", 2, 20, 0.5, cm(cfg.margen))}
+                        {palanca("margenSup", "margenSuperior", 2, 20, 0.5, cm(cfg.margenSup))}
+                        {palanca("margenInf", "margenInferior", 2, 20, 0.5, cm(cfg.margenInf))}
+                      </>
+                    )}
                     <p>{tx("juntoFoto")}</p>
                     {opciones("montaje", [["pisa", "pisaFoto"], ["borde", "bordeBlanco"]])}
                     {cfg.montaje === "borde" && palanca("borde", "anchoBorde", 0.2, 5, 0.1, cm(cfg.borde))}
@@ -577,6 +636,10 @@ export function EnmarcadoModal({
                   ? t("conjunto.medidaTotal", { n: conjunto.cantidad, tw: num(total.tw), th: num(total.th) })
                   : tx("medidaTotal", { aw: num(med.aw), ah: num(med.ah), tw: num(med.tw), th: num(med.th) })}
               </p>
+              <label className="enmarcado-casilla">
+                <input type="checkbox" checked={mostrarMedidas} onChange={(e) => setMostrarMedidas(e.target.checked)} />
+                {tx("mostrarMedidas")}
+              </label>
               <div className="enmarcado-fila">
                 <button type="button" onClick={() => handleDescargar(true)} disabled={ocupado}>
                   {tx("descargarPared")}

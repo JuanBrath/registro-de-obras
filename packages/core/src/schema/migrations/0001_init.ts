@@ -99,6 +99,8 @@ import { migration0098LugarCaptura } from "./0098_lugar_captura.js";
 export interface Migration {
   name: string;
   sql: string;
+  /** Nombres con los que otra versión del programa ya aplicó este mismo cambio: si alguno figura aplicado, no se repite. */
+  equivalentes?: string[];
 }
 
 export const migration0001Init: Migration = {

@@ -16,6 +16,10 @@ export interface ConfigEnmarcado {
   paspartu: boolean;
   pColor: string;
   margen: number;
+  /** Si el paspartú puede llevar un ancho distinto arriba y abajo del que tiene a los costados. */
+  margenDistinto: boolean;
+  margenSup: number;
+  margenInf: number;
   montaje: "pisa" | "borde";
   borde: number;
   superficie: "papel" | "canvas";
@@ -47,7 +51,8 @@ export const COLORES_PARED: Muestra[] = [["blanco", "#e8e6e1"], ["greige", "#c9c
 
 export const CONFIG_INICIAL: ConfigEnmarcado = {
   tipo: "clasico", material: "madera", color: "#a8763f", acabado: "veta", perfil: "chata", luminosidad: 0, ancho: 2.5,
-  paspartu: true, pColor: "#f6f5f1", margen: 7, montaje: "pisa", borde: 1, superficie: "papel", brillo: "mate",
+  paspartu: true, pColor: "#f6f5f1", margen: 7, margenDistinto: false, margenSup: 7, margenInf: 7,
+  montaje: "pisa", borde: 1, superficie: "papel", brillo: "mate",
   ajuste: "separado", separacion: 0.8, trama: "liso", fondo: "#161616", luzFondo: 0, ranura: 0.4, fondoR: "#161616",
   pared: "#e8e6e1", ladoMayor: 50,
 };
@@ -74,10 +79,15 @@ export function medidasDelCuadro(E: ConfigEnmarcado, proporcion: number) {
   const conP = E.tipo !== "flotante" && !invertido && !bastidor && E.paspartu;
   const separacion = E.ajuste === "filo" ? 0 : E.separacion;
   const interior = conP ? E.margen : E.tipo === "flotante" ? separacion : invertido ? E.ranura : 0; // margen o ranura
+  // Con paspartú o con marco flotante separado puede pedirse una medida distinta arriba y abajo
+  // (más ancho abajo, por ejemplo). A filo no tiene sentido: la separación ahí siempre es 0.
+  const distinto = E.margenDistinto && (conP || (E.tipo === "flotante" && E.ajuste === "separado"));
+  const iSup = distinto ? E.margenSup : interior;
+  const iInf = distinto ? E.margenInf : interior;
   // Con paspartú: o tapa 5 mm de la foto, o se abre más y deja ver el papel blanco.
   const extra = !conP ? 0 : E.montaje === "pisa" ? -0.5 : E.borde;
-  const total = 2 * (extra + interior + marco);
-  return { aw, ah, marco, interior, extra, separacion, invertido, bastidor, conP, tw: aw + total, th: ah + total };
+  const base = 2 * (extra + marco);
+  return { aw, ah, marco, interior, iSup, iInf, extra, separacion, invertido, bastidor, conP, tw: aw + base + 2 * interior, th: ah + base + iSup + iInf };
 }
 
 const negro = (a: number) => `rgba(0,0,0,${a})`;
@@ -418,7 +428,7 @@ export function dibujarEnmarcado(ctx: CanvasRenderingContext2D, { config: E, obr
 
   const hx = x + m, hy = y + m, hw = w - 2 * m, hh = h - 2 * m; // hueco del marco
   const e = med.extra * s;
-  const vx = hx + i, vy = hy + i, vw = med.aw * s + 2 * e, vh = med.ah * s + 2 * e; // ventana
+  const vx = hx + i, vy = hy + med.iSup * s, vw = med.aw * s + 2 * e, vh = med.ah * s + 2 * e; // ventana
   const ox = vx + e, oy = vy + e, ow = med.aw * s, oh = med.ah * s; // obra
 
   if (E.tipo === "flotante") {

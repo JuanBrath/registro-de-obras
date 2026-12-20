@@ -16,6 +16,11 @@ export async function applyMigrations(db: DatabaseAdapter, migrations: Migration
 
   for (const migration of migrations) {
     if (appliedNames.has(migration.name)) continue;
+    // Otra versión ya aplicó este cambio con otro nombre: solo se anota, sin repetir el SQL.
+    if (migration.equivalentes?.some((n) => appliedNames.has(n))) {
+      await db.execute("INSERT INTO _migrations (name) VALUES (?)", [migration.name]);
+      continue;
+    }
 
     // Las migraciones corren sin FK enforcement: algunas reconstruyen una
     // tabla completa (CREATE + INSERT + DROP + RENAME) y, con FK activas, el

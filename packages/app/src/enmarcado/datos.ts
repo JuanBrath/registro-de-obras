@@ -161,10 +161,12 @@ export function describirEnmarcado(config: ConfigEnmarcado, proporcion: number, 
       `${tx(config.tipo)}: ${min(config.material)} ${min(terminacion)},${color(COLORES_VARILLA[config.material], config.color)}, ${cm(config.ancho)}`,
     );
   }
-  if (config.tipo === "flotante") partes.push(med.separacion ? `${tx("distancia")} ${cm(med.separacion)}` : tx("aFilo"));
+  const distinto = med.iSup !== med.iInf;
+  const arribaAbajo = (clave: string) => (distinto ? ` (${tx(clave)} ${cm(med.iSup)} / ${cm(med.iInf)})` : "");
+  if (config.tipo === "flotante") partes.push(med.separacion ? `${tx("distancia")} ${cm(med.separacion)}${arribaAbajo("margenArribaAbajo")}` : tx("aFilo"));
   if (med.invertido) partes.push(`${tx("ranura")} ${config.ranura ? cm(config.ranura) : tx("alRas")}`);
   if (med.conP) {
-    partes.push(`${tx("paspartu")}${color(COLORES_PASPARTU, config.pColor)}, ${min("margen")} ${cm(config.margen)}`);
+    partes.push(`${tx("paspartu")}${color(COLORES_PASPARTU, config.pColor)}, ${min("margen")} ${cm(config.margen)}${arribaAbajo("margenArribaAbajo")}`);
     partes.push(config.montaje === "pisa" ? tx("pisaFoto") : `${tx("bordeBlanco")} ${cm(config.borde)}`);
   }
   partes.push(`${tx("impresion")}: ${min(config.superficie)} ${min(config.brillo)}`);
