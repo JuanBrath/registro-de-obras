@@ -268,9 +268,11 @@ export function armarFichaObra(
   // Con datos de cámara, la fecha encabeza la franja de la toma; sin ellos, queda en el bloque.
   if (camara.length > 0) {
     fila(toma, etiquetaFecha, fecha(e.fecha_captura));
+    if (esFoto) fila(toma, t("fields.fotografia.lugarCaptura"), e.lugar_captura);
     toma.push(...camara);
   } else {
     fila(captura, etiquetaFecha, fecha(e.fecha_captura));
+    if (esFoto) fila(captura, t("fields.fotografia.lugarCaptura"), e.lugar_captura);
   }
   fila(captura, t("field.fechaCreacion"), fecha(e.fecha_creacion));
   fila(captura, t("fields.fotografia.anioEdicion"), e.anio_edicion);

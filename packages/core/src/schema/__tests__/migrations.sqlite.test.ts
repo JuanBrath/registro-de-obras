@@ -221,6 +221,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0095_enmarcado",
       "0096_conjunto",
       "0097_artista_whatsapp",
+      "0098_lugar_captura",
     ]);
   });
 

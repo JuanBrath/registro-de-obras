@@ -400,6 +400,10 @@ export function ObraForm({
               fotografia.declaracionDerechosIa || null,
             ],
           );
+          await tx.execute(`UPDATE obra_fotografia SET lugar_captura = ? WHERE obra_id = ?`, [
+            fotografia.lugarCaptura || null,
+            id,
+          ]);
         } else {
           await tx.execute(
             `INSERT INTO obra_detalle (

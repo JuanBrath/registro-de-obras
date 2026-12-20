@@ -7,6 +7,7 @@ import { SelectorObras } from "../components/SelectorObras.js";
 import { useMenuExportarImagen } from "../components/useMenuExportarImagen.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { ExportarSeleccionModal } from "../components/ExportarSeleccionModal.js";
+import { PosteoInstagramModal, textoPosteoSeleccion, useInstagramUsuario } from "../components/PosteoInstagramModal.js";
 import { DossierModal } from "../components/DossierModal.js";
 import { DossiersGuardadosModal } from "../components/DossiersGuardadosModal.js";
 import { GrillaImagenes } from "../components/GrillaImagenes.js";
@@ -187,6 +188,8 @@ export function SeleccionesScreen({
   const [dossierAbierto, setDossierAbierto] = useState(false);
   const [guardadosAbierto, setGuardadosAbierto] = useState(false);
   const [exportarAbierto, setExportarAbierto] = useState(false);
+  const [instagramAbierto, setInstagramAbierto] = useState(false);
+  const instagramUsuario = useInstagramUsuario();
   const [informeObras, setInformeObras] = useState<InformeObraRow[] | null>(null);
   const [cantidadDossiers, setCantidadDossiers] = useState(0);
   // Modo "ordenar y quitar": solo mientras está activo se puede arrastrar, mover con flechas y quitar obras, y tocar una
@@ -890,6 +893,11 @@ export function SeleccionesScreen({
               <button type="button" data-recorrido="sel-exportar" onClick={() => setExportarAbierto(true)} disabled={obras.length === 0}>
                 {t("selecciones.exportarFotos")}
               </button>
+              {instagramUsuario && (
+                <button type="button" onClick={() => setInstagramAbierto(true)} disabled={obras.length === 0}>
+                  {t("instagram.publicarSeleccion")}
+                </button>
+              )}
               <button type="button" data-recorrido="sel-informes" onClick={abrirInformes} disabled={obras.length === 0}>
                 {t("selecciones.informesBoton")}
               </button>
@@ -1179,6 +1187,17 @@ export function SeleccionesScreen({
           seleccionNombre={activa.nombre}
           obras={obras.map((o) => ({ titulo: o.titulo, nombreArtista: o.nombre_completo, rutaOriginal: o.ubicacion_fisica_actual }))}
           onClose={() => setExportarAbierto(false)}
+        />
+      )}
+      {instagramAbierto && activa && (
+        <PosteoInstagramModal
+          imagenes={obras.map((o) => ({ titulo: o.titulo, rutaOriginal: o.ubicacion_fisica_actual }))}
+          textoInicial={textoPosteoSeleccion(
+            activa.nombre,
+            obras.map((o) => ({ titulo: o.titulo, nombreArtista: o.nombre_completo })),
+          )}
+          nombreArchivoBase={activa.nombre}
+          onClose={() => setInstagramAbierto(false)}
         />
       )}
       {guardadosAbierto && activa && (

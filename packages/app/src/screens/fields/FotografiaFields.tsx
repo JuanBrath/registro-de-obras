@@ -17,6 +17,7 @@ import type { EnLightroom } from "../../utils/rutaEnLightroom.js";
 export interface FotografiaFieldsState {
   subtipoFotografia: SubtipoFotografia;
   fechaCaptura: string;
+  lugarCaptura: string;
   anioEdicion: string;
   softwareEdicion: string;
   tecnica: string;
@@ -66,6 +67,7 @@ export interface FotografiaFieldsState {
 export const initialFotografiaFieldsState: FotografiaFieldsState = {
   subtipoFotografia: "DigitalFineArt",
   fechaCaptura: "",
+  lugarCaptura: "",
   anioEdicion: "",
   softwareEdicion: "",
   tecnica: "",
@@ -245,6 +247,17 @@ export function FotografiaFields({
           />
         </label>
       </div>
+      )}
+
+      {ver("creacion") && value.subtipoFotografia !== "Sintografia" && (
+        <label>
+          {t("fields.fotografia.lugarCaptura")}
+          <input
+            type="text"
+            value={value.lugarCaptura}
+            onChange={(e) => onChange({ ...value, lugarCaptura: e.target.value })}
+          />
+        </label>
       )}
 
       {ver("creacion") && value.subtipoFotografia !== "Sintografia" && (

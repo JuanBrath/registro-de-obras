@@ -18,6 +18,8 @@ export interface ObraFotografia {
   obraId: number;
   subtipoFotografia: SubtipoFotografia;
   fechaCaptura: string | null;
+  /** Lugar donde se hizo la toma (texto libre). */
+  lugarCaptura: string | null;
   anioToma: number | null;
   /** Solo el ano, no la fecha completa: la edicion (post-produccion) no requiere tanta precision. */
   anioEdicion: string | null;
@@ -73,6 +75,7 @@ export interface ObraFotografia {
 export interface NuevaObraFotografia {
   subtipoFotografia: SubtipoFotografia;
   fechaCaptura?: string | null;
+  lugarCaptura?: string | null;
   anioToma?: number | null;
   anioEdicion?: string | null;
   softwareEdicion?: string | null;

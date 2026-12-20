@@ -66,6 +66,7 @@ import { InformesModal } from "../components/InformesModal.js";
 import { MenuContextual } from "../components/MenuContextual.js";
 import { armarFichaObra, FichaObraDetalle } from "../components/FichaObraDatos.js";
 import { ExportarImagenModal } from "../components/ExportarImagenModal.js";
+import { PosteoInstagramModal, textoPosteoObra, useInstagramUsuario } from "../components/PosteoInstagramModal.js";
 import { EnmarcadoModal } from "../enmarcado/EnmarcadoModal.js";
 import { UsarEnmarcado } from "../enmarcado/UsarEnmarcado.js";
 import { abrirObraEnPhotoshop } from "../utils/photoshopObra.js";
@@ -119,6 +120,7 @@ interface ObraRow {
 interface ObraExtRow {
   subtipo_fotografia?: string;
   fecha_captura?: string | null;
+  lugar_captura?: string | null;
   anio_edicion?: string | null;
   software_edicion?: string | null;
   dimensiones?: string | null;
@@ -540,12 +542,15 @@ function buildObraDescripcionLineas(
   if (ext?.peso) lineas.push(tv("obraDetail.peso", { valor: ext.peso }));
   if (
     incluirDetalleTecnico &&
-    (ext?.fecha_captura || ext?.anio_edicion || ext?.fecha_creacion || (incluirSoftwareEdicion && esRegistroPersonal && ext?.software_edicion))
+    (ext?.fecha_captura || ext?.lugar_captura || ext?.anio_edicion || ext?.fecha_creacion || (incluirSoftwareEdicion && esRegistroPersonal && ext?.software_edicion))
   ) {
     lineas.push(MARCA_GRUPO + t(obra.categoria_obra === "Fotografia" ? "fichaObra.bloqueCaptura" : "fichaObra.bloqueCreacion"));
   }
   if (incluirDetalleTecnico && ext?.fecha_captura) {
     lineas.push(`${t("fields.fotografia.fechaCaptura")}: ${formatFechaDDMMYYYY(ext.fecha_captura)}`);
+  }
+  if (incluirDetalleTecnico && ext?.lugar_captura) {
+    lineas.push(`${t("fields.fotografia.lugarCaptura")}: ${ext.lugar_captura}`);
   }
   if (incluirDetalleTecnico && ext?.anio_edicion) {
     lineas.push(`${t("fields.fotografia.anioEdicion")}: ${ext.anio_edicion}`);
@@ -880,6 +885,8 @@ export function ObraDetail({
   const [loadingFullImage, setLoadingFullImage] = useState(false);
   const [menuImagenPos, setMenuImagenPos] = useState<{ x: number; y: number } | null>(null);
   const [exportarImagenAbierto, setExportarImagenAbierto] = useState(false);
+  const [instagramAbierto, setInstagramAbierto] = useState(false);
+  const instagramUsuario = useInstagramUsuario();
   const [enmarcadoAbierto, setEnmarcadoAbierto] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   useEscapeToDismiss(confirmingDelete, () => setConfirmingDelete(false));
@@ -980,7 +987,7 @@ export function ObraDetail({
       if (obraRow) {
         if (obraRow.categoria_obra === "Fotografia") {
           const rows = await context.db.query<ObraExtRow>(
-            `SELECT subtipo_fotografia, fecha_captura, anio_edicion, software_edicion, tecnica,
+            `SELECT subtipo_fotografia, fecha_captura, lugar_captura, anio_edicion, software_edicion, tecnica,
                     dimensiones, escala_por_tamanos,
                     serie_proyecto, clasificacion_positivado, proceso_quimico_analogica,
                     viraje_conservacion, formato_negativo, estado_negativo, formato_archivo_maestro, espacio_color,
@@ -1091,6 +1098,15 @@ export function ObraDetail({
     }
     setError(null);
     setExportarImagenAbierto(true);
+  }
+
+  function handleInstagramClick() {
+    if (!obra?.ubicacion_fisica_actual) {
+      setError(t("obraDetail.errorExportarSinArchivo"));
+      return;
+    }
+    setError(null);
+    setInstagramAbierto(true);
   }
 
   async function handleRehacerImagenes() {
@@ -2139,6 +2155,10 @@ export function ObraDetail({
               obraId,
             ];
         await tx.execute(upsert, params);
+        await tx.execute(`UPDATE obra_fotografia SET lugar_captura = ? WHERE obra_id = ?`, [
+          fields.ext.lugar_captura || null,
+          obraId,
+        ]);
       } else {
         const upsert = cambiaCategoria
           ? `INSERT INTO obra_detalle (
@@ -3210,6 +3230,7 @@ export function ObraDetail({
           onClose={() => setMenuImagenPos(null)}
           items={[
             { label: t("obraDetail.exportarImagen"), onClick: handleExportarImagenClick },
+            ...(instagramUsuario ? [{ label: t("instagram.publicarObra"), onClick: handleInstagramClick }] : []),
             { label: t("obraDetail.abrirEnPhotoshop"), onClick: handleAbrirEnPhotoshopClick },
             ...(mostrarBotonLightroomVista ? [{ label: t("obraDetail.abrirEnLightroom"), onClick: handleAbrirEnLightroomDesdeVista }] : []),
             { label: t("obraDetail.rehacerImagen"), onClick: handleRehacerImagenes },
@@ -3221,7 +3242,27 @@ export function ObraDetail({
         <EnmarcadoModal
           obra={obra}
           medidaTexto={ext?.dimensiones || ejemplares.find((e) => e.dimensiones)?.dimensiones || null}
+          textoInstagram={textoPosteoObra({
+            titulo: obra.titulo,
+            nombreArtista: obra.nombre_completo,
+            anio: obra.anio_periodo,
+            lugar: ext?.lugar_captura,
+          })}
           onClose={() => setEnmarcadoAbierto(false)}
+        />
+      )}
+
+      {instagramAbierto && obra?.ubicacion_fisica_actual && (
+        <PosteoInstagramModal
+          imagenes={[{ titulo: obra.titulo, rutaOriginal: obra.ubicacion_fisica_actual }]}
+          textoInicial={textoPosteoObra({
+            titulo: obra.titulo,
+            nombreArtista: obra.nombre_completo,
+            anio: obra.anio_periodo,
+            lugar: ext?.lugar_captura,
+          })}
+          nombreArchivoBase={obra.titulo}
+          onClose={() => setInstagramAbierto(false)}
         />
       )}
 
@@ -3317,6 +3358,7 @@ function ObraEditForm({
     ...initialFotografiaFieldsState,
     subtipoFotografia: (ext?.subtipo_fotografia ?? "DigitalFineArt") as FotografiaFieldsState["subtipoFotografia"],
     fechaCaptura: ext?.fecha_captura ?? "",
+    lugarCaptura: ext?.lugar_captura ?? "",
     anioEdicion: ext?.anio_edicion ?? "",
     softwareEdicion: ext?.software_edicion ?? "",
     tecnica: ext?.tecnica ?? "",
@@ -3688,6 +3730,7 @@ function ObraEditForm({
             ? {
                 subtipo_fotografia: fotografia.subtipoFotografia,
                 fecha_captura: fotografia.fechaCaptura,
+                lugar_captura: fotografia.lugarCaptura,
                 anio_edicion: fotografia.anioEdicion,
                 software_edicion: fotografia.softwareEdicion,
                 tecnica: fotografia.tecnica,

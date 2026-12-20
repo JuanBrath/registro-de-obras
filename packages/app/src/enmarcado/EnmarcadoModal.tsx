@@ -4,6 +4,7 @@ import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { saveImagenWithDialog } from "../utils/savePdfDialog.js";
+import { PosteoInstagramModal, useInstagramUsuario, type ImagenPosteo } from "../components/PosteoInstagramModal.js";
 import { resolveObraImagenParaPdf } from "../utils/resolveObraImagenPdf.js";
 import {
   anchoSugerido,
@@ -49,9 +50,12 @@ async function bytesDelLienzo(lienzo: HTMLCanvasElement, tipo: "image/jpeg" | "i
 export function EnmarcadoModal({
   obra,
   medidaTexto,
+  textoInstagram,
   onClose,
 }: {
   obra: ObraAEnmarcar;
+  /** Texto inicial del posteo de Instagram (el botón solo aparece si hay un Instagram cargado en los datos personales). */
+  textoInstagram?: string;
   /** Dimensiones cargadas en la obra, para arrancar con su medida real. */
   medidaTexto: string | null;
   onClose: () => void;
@@ -213,6 +217,21 @@ export function EnmarcadoModal({
       if (await saveImagenWithDialog(bytes, `${base}_${tx("archivo")}.${conPared ? "jpg" : "png"}`, conPared ? "jpg" : "png")) {
         setMensaje(tx("descargado"));
       }
+    });
+
+  const instagramUsuario = useInstagramUsuario();
+  const [posteo, setPosteo] = useState<ImagenPosteo | null>(null);
+  // El cuadro con su marco y sin la pared del fondo, como la descarga "solo el cuadro".
+  const handlePublicarInstagram = () =>
+    conEspera(async () => {
+      if (!piezas) return;
+      const med = medidasDelConjunto(cfgVista, piezas, colgado);
+      const lienzo = document.createElement("canvas");
+      const escala = 2400 / Math.max(med.tw, med.th);
+      lienzo.width = Math.round(med.tw * escala);
+      lienzo.height = Math.round(med.th * escala);
+      dibujarConjunto(lienzo.getContext("2d")!, { config: cfgVista, piezas, colgado, fondo, escala, conPared: false });
+      setPosteo({ titulo: obra.titulo, bytes: await bytesDelLienzo(lienzo, "image/png") });
     });
 
   const handleFotoParaPhotoshop = () =>
@@ -565,6 +584,11 @@ export function EnmarcadoModal({
                 <button type="button" onClick={() => handleDescargar(false)} disabled={ocupado}>
                   {tx("descargarCuadro")}
                 </button>
+                {instagramUsuario && (
+                  <button type="button" onClick={handlePublicarInstagram} disabled={ocupado}>
+                    {t("instagram.publicarCuadro")}
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -572,6 +596,14 @@ export function EnmarcadoModal({
             <p className="success" role="status">
               ✅ {mensaje}
             </p>
+          )}
+          {posteo && (
+            <PosteoInstagramModal
+              imagenes={[posteo]}
+              textoInicial={textoInstagram ?? obra.titulo}
+              nombreArchivoBase={obra.titulo}
+              onClose={() => setPosteo(null)}
+            />
           )}
           {pregunta && (
             <div className="enmarcado-pregunta" role="alertdialog" data-esc-propio>
