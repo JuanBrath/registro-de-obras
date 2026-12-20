@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Modal } from "./Modal.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
@@ -77,6 +77,10 @@ export function PosteoInstagramModal({
   const [carpeta, setCarpeta] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [vistas, setVistas] = useState<string[]>([]);
+
+  // Las vistas previas son URLs temporales: se sueltan al cambiarlas o al cerrar la ventana.
+  useEffect(() => () => vistas.forEach((u) => URL.revokeObjectURL(u)), [vistas]);
 
   const usables = imagenes.filter((i) => i.bytes || i.rutaOriginal);
   const aUsar = usables.slice(0, MAX_IMAGENES_INSTAGRAM);
@@ -124,6 +128,13 @@ export function PosteoInstagramModal({
       await navigator.clipboard.writeText(texto).catch(() => {});
       setCarpeta(destino);
       setAviso(t("instagram.listo", { cantidad: aUsar.length }));
+      const urls: string[] = [];
+      for (let i = 0; i < aUsar.length; i++) {
+        const ruta = `${destino}${separador}${String(i + 1).padStart(2, "0")}_${nombreSeguro(aUsar[i].titulo)}.jpg`;
+        const datos = await invoke<number[]>("fs_read_absolute", { path: ruta, maxBytes: null });
+        urls.push(URL.createObjectURL(new Blob([new Uint8Array(datos)], { type: "image/jpeg" })));
+      }
+      setVistas(urls);
       const primera = `${destino}${separador}${String(1).padStart(2, "0")}_${nombreSeguro(aUsar[0].titulo)}.jpg`;
       await revealInFileManager(primera).catch(() => {});
     } catch (err) {
@@ -144,6 +155,48 @@ export function PosteoInstagramModal({
       {sinArchivo > 0 && <p className="warning">{t("instagram.sinArchivo", { cantidad: sinArchivo })}</p>}
       {aUsar.length > 1 && <p className="field-note">{t("instagram.nota.carrusel")}</p>}
 
+      <div className="field-note">
+        <strong>{t("instagram.comoTitulo")}</strong>
+        <ol style={{ margin: "4px 0 10px", paddingLeft: 20 }}>
+          <li>{t("instagram.paso1")}</li>
+          <li>{t("instagram.paso2")}</li>
+          <li>{t("instagram.paso3")}</li>
+          <li>{t("instagram.paso4")}</li>
+        </ol>
+      </div>
+
+      {vistas.length > 0 && (
+        <div>
+          <strong>{t("instagram.asiQueda")}</strong>
+          <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "8px 0" }}>
+            {vistas.map((u, i) => (
+              <div
+                key={u}
+                style={{
+                  flex: "0 0 auto",
+                  width: 150,
+                  height: 188,
+                  background: "#fff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 4,
+                  position: "relative",
+                }}
+              >
+                <img src={u} alt="" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
+                {vistas.length > 1 && (
+                  <span style={{ position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,.65)", color: "#fff", fontSize: 11, padding: "1px 6px", borderRadius: 8 }}>
+                    {i + 1}/{vistas.length}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="field-note">{t("instagram.asiQuedaNota")}</p>
+        </div>
+      )}
+
       <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {t("instagram.textoLabel")}
         <textarea rows={8} style={{ width: "100%" }} value={texto} onChange={(e) => setTexto(e.target.value)} />
@@ -157,7 +210,6 @@ export function PosteoInstagramModal({
       {aviso && (
         <div role="status">
           <p className="success">✅ {aviso}</p>
-          <p className="field-note">{t("instagram.pasos")}</p>
         </div>
       )}
 
