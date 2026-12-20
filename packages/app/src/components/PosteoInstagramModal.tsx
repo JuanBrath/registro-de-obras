@@ -97,7 +97,10 @@ export function PosteoInstagramModal({
       for (let n = 1; ; n++) {
         const nombre = `Instagram_${nombreSeguro(nombreArchivoBase)}${n > 1 ? `_${n}` : ""}`;
         destino = `${elegida}${separador}${nombre}`;
-        if (!(await invoke<boolean>("fs_existe_absoluta", { path: destino }))) break;
+        if (!(await invoke<boolean>("fs_existe_absoluta", { path: destino }))) {
+          await invoke("fs_ensure_dir", { root: elegida, relativePath: nombre });
+          break;
+        }
       }
       for (let i = 0; i < aUsar.length; i++) {
         const img = aUsar[i];
@@ -135,15 +138,15 @@ export function PosteoInstagramModal({
       <h2>{t("instagram.titulo")}</h2>
       <p className="field-note">
         {t("instagram.resumen", { cantidad: aUsar.length })}
-        {usuario ? ` (${usuario.startsWith("@") ? usuario : `@${usuario}`})` : ""}
+        {usuario ? ` (@${usuario.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@/, "")})` : ""}
       </p>
       {sobran > 0 && <p className="warning">{t("instagram.sobran", { max: MAX_IMAGENES_INSTAGRAM, sobran })}</p>}
       {sinArchivo > 0 && <p className="warning">{t("instagram.sinArchivo", { cantidad: sinArchivo })}</p>}
       {aUsar.length > 1 && <p className="field-note">{t("instagram.nota.carrusel")}</p>}
 
-      <label>
+      <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {t("instagram.textoLabel")}
-        <textarea rows={8} value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <textarea rows={8} style={{ width: "100%" }} value={texto} onChange={(e) => setTexto(e.target.value)} />
       </label>
 
       {error && (
