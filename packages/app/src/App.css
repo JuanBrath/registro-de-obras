@@ -3769,7 +3769,7 @@ button[type="submit"]:disabled {
 }
 .dossier-intensidad input[type="range"] {
   width: 14rem;
-  accent-color: var(--azul-resalte);
+ 
 }
 .dossier-intensidad-valor {
   min-width: 3em;
@@ -4691,11 +4691,15 @@ button {
 .enmarcado-controles input[type="number"],
 .enmarcado-controles input[type="file"],
 .enmarcado-controles select { width: 100%; min-width: 0; box-sizing: border-box; }
-.enmarcado-controles input[type="range"] { width: 100%; accent-color: var(--azul-resalte); }
+.enmarcado-controles input[type="range"] { width: 100%; }
 .enmarcado-fila { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-start; }
 .enmarcado-fila button.activo { background: var(--azul-marino); border-color: var(--azul-marino-borde); color: #fff; }
 .enmarcado-fila button.enmarcado-color { width: 1.8rem; height: 1.8rem; padding: 0; border-radius: 50%; border: 1px solid var(--border); }
 .enmarcado-fila button.enmarcado-color.activo { outline: 2px solid var(--azul-resalte); outline-offset: 2px; }
+.enmarcado-fila button.enmarcado-pipeta { display: inline-flex; align-items: center; justify-content: center; color: var(--text-h); }
+.enmarcado-controles label.enmarcado-color-otro { position: relative; display: inline-block; flex: none; width: 1.8rem; height: 1.8rem; box-sizing: border-box; border-radius: 50%; border: 1.5px dashed var(--text); background: transparent; cursor: pointer; }
+.enmarcado-controles label.enmarcado-color-otro.activo { border: 1px solid var(--border); outline: 2px solid var(--azul-resalte); outline-offset: 2px; }
+.enmarcado-color-otro input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
 .enmarcado-medidas { display: flex; gap: 0.5rem; }
 .enmarcado-medidas label { flex: 1; }
 .enmarcado-ayuda { opacity: 0.75; }

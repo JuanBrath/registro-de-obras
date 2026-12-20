@@ -84,6 +84,8 @@ export function EnmarcadoModal({
   const [serie, setSerie] = useState<{ serie: string; obras: ObraDeSerie[] }>({ serie: "", obras: [] });
   const [escribiendo, setEscribiendo] = useState<{ campo: "ancho" | "alto"; valor: string } | null>(null);
   const [mostrarMedidas, setMostrarMedidas] = useState(false);
+  // Pipeta: mientras tiene un campo, el próximo clic sobre la imagen toma de ahí ese color.
+  const [pipeta, setPipeta] = useState<"color" | "pColor" | "fondo" | "fondoR" | "pared" | null>(null);
   const [modificado, setModificado] = useState(false);
   const [pregunta, setPregunta] = useState<"salir" | "eliminar" | "serie" | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -311,6 +313,24 @@ export function EnmarcadoModal({
     </div>
   );
 
+  /** Color promedio (5×5 píxeles) del punto donde se hizo clic en la vista, como #rrggbb. */
+  function colorEnVista(e: React.MouseEvent<HTMLCanvasElement>): string | null {
+    const lienzo = lienzoRef.current;
+    if (!lienzo) return null;
+    const r = lienzo.getBoundingClientRect();
+    // El lienzo se muestra con "object-fit: contain": hay que descontar las franjas vacías de los costados.
+    const k = Math.min(r.width / lienzo.width, r.height / lienzo.height);
+    const x = Math.round((e.clientX - r.left - (r.width - lienzo.width * k) / 2) / k);
+    const y = Math.round((e.clientY - r.top - (r.height - lienzo.height * k) / 2) / k);
+    if (x < 0 || y < 0 || x >= lienzo.width || y >= lienzo.height) return null;
+    const x0 = Math.max(0, Math.min(lienzo.width - 5, x - 2)), y0 = Math.max(0, Math.min(lienzo.height - 5, y - 2));
+    const d = lienzo.getContext("2d")!.getImageData(x0, y0, 5, 5).data;
+    let rr = 0, gg = 0, bb = 0;
+    for (let i = 0; i < d.length; i += 4) { rr += d[i]; gg += d[i + 1]; bb += d[i + 2]; }
+    const n = d.length / 4;
+    return "#" + [rr, gg, bb].map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join("");
+  }
+
   const muestras = (campo: "color" | "pColor" | "fondo" | "fondoR" | "pared", lista: Muestra[]) => (
     <div className="enmarcado-fila">
       {lista.map(([clave, color]) => (
@@ -325,6 +345,38 @@ export function EnmarcadoModal({
           onClick={() => cambiar({ [campo]: color })}
         />
       ))}
+      <button
+        type="button"
+        className={`enmarcado-color enmarcado-pipeta${pipeta === campo ? " activo" : ""}`}
+        title={tx("tomarMuestra")}
+        aria-label={tx("tomarMuestra")}
+        aria-pressed={pipeta === campo}
+        onClick={() => setPipeta(pipeta === campo ? null : campo)}
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m2 22 1-1h3l9-9" />
+          <path d="M3 21v-3l9-9" />
+          <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
+        </svg>
+      </button>
+      {/* Círculo vacío: abre la paleta del sistema para elegir cualquier otro color. Si ya hay uno propio, se ve relleno. */}
+      {(() => {
+        const propio = !lista.some(([, c]) => c === cfg[campo]);
+        return (
+          <label
+            className={`enmarcado-color enmarcado-color-otro${propio ? " activo" : ""}`}
+            style={propio ? { background: cfg[campo] } : undefined}
+            title={tx("otroColor")}
+          >
+            <input
+              type="color"
+              value={/^#[0-9a-f]{6}$/i.test(cfg[campo]) ? cfg[campo] : "#808080"}
+              aria-label={tx("otroColor")}
+              onChange={(e) => cambiar({ [campo]: e.target.value })}
+            />
+          </label>
+        );
+      })()}
     </div>
   );
 
@@ -340,7 +392,7 @@ export function EnmarcadoModal({
       <span>
         {tx(etiqueta)}: <b>{texto}</b>
       </span>
-      <input type="range" min={min} max={max} step={paso} value={cfg[campo]} onChange={(e) => cambiar({ [campo]: Number(e.target.value) })} />
+      <input type="range" className="miniaturas-slider" min={min} max={max} step={paso} value={cfg[campo]} onChange={(e) => cambiar({ [campo]: Number(e.target.value) })} />
     </label>
   );
   const cm = (v: number) => `${num(v)} cm`;
@@ -489,7 +541,7 @@ export function EnmarcadoModal({
                     <span>
                       {t("conjunto.entreCuadros")}: <b>{cm(hueco)}</b>
                     </span>
-                    <input type="range" min={0} max={30} step={0.5} value={hueco} onChange={(e) => cambiar({ entrePiezas: Number(e.target.value) })} />
+                    <input type="range" className="miniaturas-slider" min={0} max={30} step={0.5} value={hueco} onChange={(e) => cambiar({ entrePiezas: Number(e.target.value) })} />
                   </label>
                 </>
               )}
@@ -628,7 +680,20 @@ export function EnmarcadoModal({
 
         <div className="enmarcado-vista">
           {!imagen && !error && <p>{t("common.loading")}</p>}
-          <canvas ref={lienzoRef} width={1800} height={1500} />
+          <canvas
+            ref={lienzoRef}
+            width={1800}
+            height={1500}
+            style={pipeta ? { cursor: "crosshair" } : undefined}
+            onClick={(e) => {
+              if (!pipeta) return;
+              const color = colorEnVista(e);
+              if (!color) return;
+              cambiar({ [pipeta]: color });
+              setPipeta(null);
+            }}
+          />
+          {pipeta && <p className="enmarcado-ayuda">{tx("muestraAyuda")}</p>}
           {imagen && (
             <>
               <p>

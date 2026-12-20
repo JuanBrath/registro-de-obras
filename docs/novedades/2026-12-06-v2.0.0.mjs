@@ -10,6 +10,7 @@ export default {
         "Desde la ficha de una obra se puede simular cómo quedaría enmarcada: tipo de marco, paspartú, vidrio, bastidor, tamaño y color de la pared.",
         "Se guardan varias propuestas por obra, se marca la elegida y se puede usar en cada copia de una serie.",
         "Con paspartú o con marco flotante separado se puede dar una medida distinta a los costados, arriba y abajo.",
+        "En cada paleta de colores hay un círculo vacío para elegir cualquier otro color, y una pipeta para tomar el color de un punto de la imagen.",
         "Una casilla muestra las medidas sobre la imagen, con flechas como en un plano (ancho y alto totales, marco, paspartú o separación y separación entre piezas). Si está marcada, también quedan en la imagen descargada.",
       ],
     },

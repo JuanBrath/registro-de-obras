@@ -150,7 +150,7 @@ export function describirEnmarcado(config: ConfigEnmarcado, proporcion: number, 
   const cm = (v: number) => `${String(Math.round(v * 10) / 10).replace(".", tx("decimal"))} cm`;
   const color = (lista: Muestra[], valor: string) => {
     const clave = lista.find(([, c]) => c === valor)?.[0];
-    return clave ? ` ${min(`color.${clave}`)}` : "";
+    return clave ? ` ${min(`color.${clave}`)}` : ` ${valor}`; // un color propio se anota con su código
   };
 
   const partes: string[] = [];
