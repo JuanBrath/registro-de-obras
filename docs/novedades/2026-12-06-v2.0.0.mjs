@@ -1,14 +1,16 @@
-// Contenido del PDF de novedades de la versión 2.0.0 (10 de diciembre de 2026).
+// Contenido del PDF de novedades de la versión 2.0.0 (20 de diciembre de 2026).
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "10 de diciembre de 2026",
+  fecha: "20 de diciembre de 2026",
   secciones: [
     {
       titulo: "Probar enmarcado",
       items: [
         "Desde la ficha de una obra se puede simular cómo quedaría enmarcada: tipo de marco, paspartú, vidrio, bastidor, tamaño y color de la pared.",
         "Se guardan varias propuestas por obra, se marca la elegida y se puede usar en cada copia de una serie.",
+        "Con paspartú o con marco flotante separado se puede dar una medida distinta a los costados, arriba y abajo.",
+        "Una casilla muestra las medidas sobre la imagen, con flechas como en un plano (ancho y alto totales, marco, paspartú o separación y separación entre piezas). Si está marcada, también quedan en la imagen descargada.",
       ],
     },
     {
@@ -42,6 +44,12 @@ export default {
         "El programa verifica la licencia por su cuenta al abrirlo y una vez por día. Si pasa más de un mes sin conexión te pide conectarte, y unos días antes te avisa.",
         "Si un abono vence, el programa queda en modo solo lectura: podés ver y exportar todo, pero no agregar cosas nuevas. Tus datos nunca se pierden.",
         "Las licencias del formato anterior (archivo) siguen funcionando.",
+      ],
+    },
+    {
+      titulo: "Certificado",
+      items: [
+        "Cada sección del certificado se ve ahora como una tarjeta con su propio fondo y borde, para distinguir mejor dónde empieza y termina cada grupo de datos.",
       ],
     },
     {
