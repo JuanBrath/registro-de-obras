@@ -9,7 +9,7 @@ Después de abrir tu registro ves el nombre **Recer Studio**, tu nombre como tit
 - **Mi perfil (titular)**: tus datos, tu logo y tu firma. Ver [Mi perfil](cap:mi-perfil).
 - **Obras**: el listado de todas tus obras. Desde ahí cargás obras nuevas. Ver [Obras](cap:obras).
 - **Clientes**: tus compradores y contactos. Ver [Clientes](cap:clientes).
-- **Ventas**: el reporte de ventas por fechas. Ver [Reporte de ventas](cap:reporte-ventas).
+- **Ventas**: el reporte de ventas y demás salidas de obras por fechas. Ver [Reporte de ventas](cap:reporte-ventas).
 - **Manual del usuario**: este manual.
 
 Debajo pueden aparecer unas miniaturas de tus obras, elegidas al azar, como decoración.

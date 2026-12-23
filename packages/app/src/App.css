@@ -2196,6 +2196,28 @@ input[type="date"] {
   gap: 0.25rem;
 }
 
+.ventas-report-operaciones {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.ventas-report-operaciones legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.ventas-report-operaciones label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 /* Las fechas por defecto (mes actual) se muestran atenuadas para que se note
    que son una sugerencia, no una eleccion del usuario, hasta que las toque. */
 .ventas-fecha-default {
@@ -4343,6 +4365,21 @@ body.vista-pantalla-completa .selecciones-agregar-entrada {
 
 .ficha-chip-disponibilidad {
   border-color: #2e7d4f;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* La disponibilidad se toca para ir al detalle de los ejemplares (ficha y ventana ⓘ del visor). */
+button.obra-card-estado {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* La barra superior es fija: sin este margen taparía el título "Ejemplares" al bajar hasta ahí. */
+.ejemplares-list {
+  scroll-margin-top: calc(var(--topbar-height) + 1rem);
 }
 
 .ficha-chip-lightroom {

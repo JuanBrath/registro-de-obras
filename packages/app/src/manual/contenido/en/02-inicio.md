@@ -9,7 +9,7 @@ After opening your records you see the name **Recer Studio**, your name as the o
 - **My profile (owner)**: your details, your logo and your signature. See [My profile](cap:mi-perfil).
 - **Artworks**: the list of all your artworks. From there you add new artworks. See [Artworks](cap:obras).
 - **Clients**: your buyers and contacts. See [Clients](cap:clientes).
-- **Sales**: the sales report by dates. See [Sales report](cap:reporte-ventas).
+- **Sales**: the report of sales and other artwork departures by dates. See [Sales report](cap:reporte-ventas).
 - **User manual**: this manual.
 
 Below them, some thumbnails of your artworks may appear, picked at random, as decoration.

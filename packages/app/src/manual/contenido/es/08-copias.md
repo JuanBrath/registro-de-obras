@@ -50,7 +50,7 @@ Los estados **Reservada**, **Vendida**, **Donada** y **Obsequiada** no se eligen
 
 1. En la copia, tocá **Editar**. Se abre el formulario de la copia.
 2. Completá o corregí los datos. Según la categoría de la obra aparecen unos campos u otros; los principales son:
-   - **Estado** (y **Fecha límite** si es exhibición o consignación).
+   - **Estado** (y **Fecha límite** si es exhibición o consignación, o **Fecha de salida** si es descartada o destruida: se propone la de hoy y la podés cambiar).
    - **Fecha de impresión** y **Soporte** (papel u otro soporte).
    - **Tipo de proceso/impresión** (en fotografía digital y obra gráfica) y **Tipo de tintas** (en fotografía digital, sintografía y obra gráfica).
    - **Taller / Laboratorio de impresión** (en fotografía digital, obra gráfica y escultura).

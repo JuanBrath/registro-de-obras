@@ -111,7 +111,8 @@ export function VisorObras({
   items: ItemVisor[];
   indiceInicial: number;
   onCerrar: () => void;
-  onAbrirFicha: (obraId: number) => void;
+  /** `irAEjemplares`: abrir la ficha directamente en el detalle de los ejemplares (se toco la disponibilidad). */
+  onAbrirFicha: (obraId: number, irAEjemplares?: boolean) => void;
   onCalificar: (obraId: number, n: number) => void;
   /** Clic derecho sobre la foto ampliada. */
   onMenuImagen: (e: ReactMouseEvent, obraId: number) => void;
@@ -298,22 +299,40 @@ export function VisorObras({
                 const total = Number(info.total_ejemplares) || 0;
                 return (
                   <>
-                    <span className={`obra-card-estado obra-card-estado-${disponibles > 0 ? "disponible" : "vendida"}`}>
+                    <button
+                      type="button"
+                      className={`obra-card-estado obra-card-estado-${disponibles > 0 ? "disponible" : "vendida"}`}
+                      onClick={() => onAbrirFicha(actual.id, true)}
+                      title={t("obraDetail.verEjemplares")}
+                    >
                       {t("obrasList.fraccionDisponibles", { disponibles, total })}
-                    </span>
+                    </button>
                     {FRAGMENTOS_ESTADO.map(({ estado, key, campo }) => {
                       const n = Number(info[campo]) || 0;
                       return n === 0 ? null : (
-                        <span key={estado} className={`obra-card-estado obra-card-estado-${estado}`}>
+                        <button
+                          key={estado}
+                          type="button"
+                          className={`obra-card-estado obra-card-estado-${estado}`}
+                          onClick={() => onAbrirFicha(actual.id, true)}
+                          title={t("obraDetail.verEjemplares")}
+                        >
                           {t(key, { n })}
-                        </span>
+                        </button>
                       );
                     })}
                   </>
                 );
               })()
             ) : (
-              <span className={`obra-card-estado obra-card-estado-${info.estado}`}>{t(`estado.${info.estado}` as TranslationKey)}</span>
+              <button
+                type="button"
+                className={`obra-card-estado obra-card-estado-${info.estado}`}
+                onClick={() => onAbrirFicha(actual.id, true)}
+                title={t("obraDetail.verEjemplares")}
+              >
+                {t(`estado.${info.estado}` as TranslationKey)}
+              </button>
             )}
           </div>
 

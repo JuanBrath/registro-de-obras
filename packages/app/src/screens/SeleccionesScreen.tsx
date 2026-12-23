@@ -144,7 +144,7 @@ export function SeleccionesScreen({
 }: {
   onBack: () => void;
   /** Recibe también la selección abierta, para que "Volver" regrese a ella. */
-  onOpenObra: (obraId: number, seleccionId: number | null) => void;
+  onOpenObra: (obraId: number, seleccionId: number | null, irAEjemplares?: boolean) => void;
   /** Selección que se abre al entrar (al volver desde la ficha de una obra). */
   seleccionInicialId?: number;
 }) {
@@ -964,7 +964,7 @@ export function SeleccionesScreen({
               thumbs={miniaturasVista}
               columnas={columnasImagenes}
               onCalificar={calificar}
-              onAbrirFicha={(id) => onOpenObra(id, activaId)}
+              onAbrirFicha={(id, irAEjemplares) => onOpenObra(id, activaId, irAEjemplares)}
               onError={setError}
               orden={modoOrden ? { mover, quitar } : undefined}
             />

@@ -10,7 +10,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 
 - The image of the artwork. If you click it, it opens large. Right-clicking it (either the thumbnail or the large view) opens a menu with **Export image…**, **Open in Photoshop** and **Open in Lightroom**; see below.
 - A one-line **summary**: artist, year, category and subtype.
-- **Tags** to read at a glance: the inventory code, availability (how many copies are still available, or the status for a unique artwork) and **In Lightroom** if the artwork is included in Lightroom Classic.
+- **Tags** to read at a glance: the inventory code, availability (how many copies are still available, or the status for a unique artwork; click it to go down to the details of the **Copies**, with every copy in view) and **In Lightroom** if the artwork is included in Lightroom Classic.
 - The details grouped in blocks, each one in its own box with the name above and the value below: **The piece** (edition, technique, support, dimensions, weight…), **Editing and file** for photography or **Creation** for other categories (year, editing software, file details…) and **Technical details**. Below them, for photography, the **Shooting data** strip (capture date, camera, ISO, shutter speed, aperture and focal length). Only filled fields appear.
 - The **Statement** and the **Notes**, folded: you see the first line and click to open the full text. Below them, the artwork's **Tags**.
 - Further down, the list of **Copies**: the copies of the artwork. See [Copies and statuses](cap:copias).
@@ -130,7 +130,7 @@ Click **Generate report**. You choose which report to produce:
 - **Unavailable series (detail)**: the detail of the copies that are not available (sold, reserved, on display…).
 - **Available series (detail)**: the detail of the available copies.
 - **Detail of the first available series**: only the first free copy.
-- **Report for third parties**: meant for sharing: it doesn't include the editing software, the file's technical data or the tags.
+- **Report for third parties**: meant for sharing: it doesn't include the editing software or the file's technical data.
 
 You also choose the language, whether it carries the logo, the date in the letterhead, whether the **Notes** and the **Statement** are included (when the artwork has them) and the signature. See [Reports and PDF documents](cap:informes).
 

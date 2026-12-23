@@ -45,7 +45,7 @@ Brings Lightroom Classic to the front and, if the plugin is installed, finds and
 With the photo open, click the **ⓘ** button (**View artwork info**). A small window opens with:
 
 - The category and whether it's a unique artwork or an edition.
-- The availability ("3/10 available") and how many copies there are in each status.
+- The availability ("3/10 available") and how many copies there are in each status. Clicking any of them opens the sheet at the details of the copies.
 - If the artwork is an edition, the **First available copy**: its **Copy number**, **Print date**, **Medium**, **Size (mm)** and **Current location of this copy**. If none is left, it says "There is no available copy right now."
 
 It's a quick look-up. If you need more (to edit it, generate reports, record a sale), click **View this artwork**: its full sheet opens. To go back, use the **✕** or the button at the bottom. See [Artwork sheet](cap:ficha-de-obra).

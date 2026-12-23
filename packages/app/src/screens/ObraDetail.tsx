@@ -3,6 +3,7 @@ import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
 import { ArchivosDePiezas } from "../conjunto/ArchivosDePiezas.js";
 import { describirConjunto, guardarConjunto, leerConjunto, medidaCopia, type Conjunto } from "../conjunto/conjunto.js";
+import { todayISO } from "../utils/today.js";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   derivarAnioDesdeFecha,
@@ -18,6 +19,7 @@ import {
   evaluarReducirSerie,
   asegurarCopiaOfrecible,
   agregarCopiaSinSerie,
+  esTipoSalida,
   obraOriginalPath,
   parseTags,
   type CategoriaObra,
@@ -228,6 +230,7 @@ interface EjemplarRow {
   ubicacion_firma: string | null;
   sello_seco_holograma: string | null;
   fecha_limite: string | null;
+  fecha_salida: string | null;
   notas: string | null;
   precio_venta: number | null;
   moneda_venta: string | null;
@@ -482,7 +485,6 @@ function buildObraDescripcionLineas(
     incluirSoftwareEdicion = true,
     incluirInfoComercial = true,
     incluirDatosTecnicosArchivo = true,
-    incluirTags = true,
     incluirNotas = true,
     incluirStatement = true,
     // El comprobante de venta solo necesita los datos basicos que
@@ -865,10 +867,7 @@ function buildObraDescripcionLineas(
   if (incluirInfoComercial && incluirNotas && textosNotas.length > 0) {
     lineas.push(MARCA_GRUPO + t("obraForm.notasLabel"), ...textosNotas.map((x) => MARCA_TEXTO + x));
   }
-  if (incluirTags) {
-    const tags = parseTags(obra.tags);
-    if (tags.length > 0) lineas.push(MARCA_GRUPO + t("obraForm.etiquetasLabel"), MARCA_TEXTO + tags.join(", "));
-  }
+  // Las etiquetas son para ordenar y buscar dentro del programa: no van en ningun informe.
   return limpiarGruposVacios(lineas);
 }
 
@@ -880,12 +879,15 @@ export function ObraDetail({
   obraId,
   onBack,
   volverALabel,
+  irAEjemplares = false,
 }: {
   obraId: number;
   onBack: () => void;
   /** Texto del boton de volver, cuando no corresponde el de por defecto ("Volver a obras") — por ejemplo, si se
    * llego desde Galeria de obras y "Volver" regresa ahi en vez de al listado. */
   volverALabel?: string;
+  /** Abre la ficha directamente en el detalle de los ejemplares (se llego tocando la disponibilidad). */
+  irAEjemplares?: boolean;
 }) {
   const { context, personalArtista, galeriaPerfil } = useWorkspace();
   const { t, idioma } = useLanguage();
@@ -907,6 +909,24 @@ export function ObraDetail({
   // despliegue independiente, separado.
   const [mostrarTodasSeries, setMostrarTodasSeries] = useState(false);
   const [mostrarTodasPruebas, setMostrarTodasPruebas] = useState(false);
+  const ejemplaresRef = useRef<HTMLDivElement>(null);
+  // Al pedirlo se despliegan todas las copias y se baja hasta ellas (recien cuando la ficha ya se cargo y se dibujo).
+  const [pedidoVerEjemplares, setPedidoVerEjemplares] = useState<"no" | "yaAbierta" | "alAbrir">(irAEjemplares ? "alAbrir" : "no");
+  useEffect(() => {
+    if (pedidoVerEjemplares === "no" || loading) return;
+    setMostrarTodasSeries(true);
+    // Recien abierta, la ficha todavia agrega la advertencia del archivo original, que se lleva la vista hacia arriba
+    // (ver useAutoScrollToAlerts) y corta este desplazamiento: se espera a que aparezca.
+    const espera = setTimeout(
+      () => {
+        // Salto directo: el desplazamiento animado a veces se cortaba a mitad de camino.
+        ejemplaresRef.current?.scrollIntoView({ block: "start" });
+        setPedidoVerEjemplares("no");
+      },
+      pedidoVerEjemplares === "alAbrir" ? 500 : 0,
+    );
+    return () => clearTimeout(espera);
+  }, [pedidoVerEjemplares, loading]);
   const [editingObra, setEditingObra] = useState(false);
   const [ventaTarget, setVentaTarget] = useState<{ ejemplarId: number; existingVenta?: VentaExistente } | null>(null);
   const [fullImageUrl, setFullImageUrl] = useState<string | null>(null);
@@ -1053,7 +1073,7 @@ export function ObraDetail({
         // Obra sin serie: si ya no queda ninguna copia lista para vender (se vendió, se reservó…), se genera la siguiente.
         await asegurarCopiaOfrecible(context.db, obraId);
         const ejemplarRows = await context.db.query<EjemplarRow>(
-          `SELECT id, tipo, indice, numero, estado, venta_id, fecha_impresion, tipo_impresion, soporte_impresion, tipo_tintas, taller_impresion, ubicacion_actual, dimensiones, tipo_enmarcado, tamano_final_enmarcado, ubicacion_firma, sello_seco_holograma, fecha_limite, notas, precio_venta, moneda_venta,
+          `SELECT id, tipo, indice, numero, estado, venta_id, fecha_impresion, tipo_impresion, soporte_impresion, tipo_tintas, taller_impresion, ubicacion_actual, dimensiones, tipo_enmarcado, tamano_final_enmarcado, ubicacion_firma, sello_seco_holograma, fecha_limite, fecha_salida, notas, precio_venta, moneda_venta,
                   coa_numero, coa_emisor, coa_fecha, valor_seguro, moneda_seguro, vidrio_proteccion_frontal, sistema_cuelgue,
                   coa_sistema_seguridad, informe_conservacion, dimensiones_soporte_completo, peso,
                   tipo_firma, clasificacion_prueba_especial, instrucciones_manipulacion,
@@ -1268,7 +1288,7 @@ export function ObraDetail({
 
       const logoBytes = await resolveMembreteLogoBytes(context, personalArtista, galeriaPerfil);
       const lineas = buildObraDescripcionLineas(obra, ext, esRegistroPersonal, (key, vars) => tInforme(informeIdioma, key, vars), {
-        ...(tipo === "terceros" ? { incluirSoftwareEdicion: false, incluirDatosTecnicosArchivo: false, incluirTags: false } : {}),
+        ...(tipo === "terceros" ? { incluirSoftwareEdicion: false, incluirDatosTecnicosArchivo: false } : {}),
         incluirNotas: informeIncluirNotas,
         incluirStatement: informeIncluirStatement,
         idiomaTextos: informeIdioma,
@@ -1541,9 +1561,9 @@ export function ObraDetail({
         idiomaTextos: ventaInformeIdioma,
         // El comprobante de venta es el unico documento que se recorta a
         // los datos basicos de identificacion: sin fechas/detalle tecnico
-        // de produccion ni etiquetas internas.
+        // de produccion.
         ...(ventaInformeSeleccionId === "comprobante"
-          ? { incluirDetalleTecnico: false, incluirDatosTecnicosArchivo: false, incluirTags: false, incluirDimensionesObra: false }
+          ? { incluirDetalleTecnico: false, incluirDatosTecnicosArchivo: false, incluirDimensionesObra: false }
           : {}),
       });
 
@@ -1686,6 +1706,7 @@ export function ObraDetail({
       ubicacionFirma: string;
       selloSecoHolograma: string;
       fechaLimite: string;
+      fechaSalida: string;
       notas: string;
       precioVenta: string;
       monedaVenta: string;
@@ -1714,7 +1735,7 @@ export function ObraDetail({
         `UPDATE ejemplar SET
            estado = ?, fecha_impresion = ?, tipo_impresion = ?, soporte_impresion = ?, tipo_tintas = ?,
            taller_impresion = ?, ubicacion_actual = ?, dimensiones = ?, tipo_enmarcado = ?,
-           tamano_final_enmarcado = ?, ubicacion_firma = ?, sello_seco_holograma = ?, fecha_limite = ?, notas = ?,
+           tamano_final_enmarcado = ?, ubicacion_firma = ?, sello_seco_holograma = ?, fecha_limite = ?, fecha_salida = ?, notas = ?,
            precio_venta = ?, moneda_venta = ?, coa_numero = ?, coa_emisor = ?, coa_fecha = ?, valor_seguro = ?,
            moneda_seguro = ?, vidrio_proteccion_frontal = ?, sistema_cuelgue = ?, coa_sistema_seguridad = ?,
            informe_conservacion = ?, dimensiones_soporte_completo = ?, peso = ?, tipo_firma = ?,
@@ -1737,6 +1758,7 @@ export function ObraDetail({
           fields.ubicacionFirma || null,
           fields.selloSecoHolograma || null,
           fields.estado === "exhibicion" || fields.estado === "consignacion" ? fields.fechaLimite || null : null,
+          esTipoSalida(fields.estado) ? fields.fechaSalida || null : null,
           fields.notas || null,
           fields.precioVenta ? parseFloat(fields.precioVenta) : null,
           fields.precioVenta ? fields.monedaVenta : null,
@@ -2748,7 +2770,16 @@ export function ObraDetail({
                   {obra.codigo_inventario}
                 </span>
               )}
-              {disponibilidad && <span className="ficha-chip ficha-chip-disponibilidad">{disponibilidad}</span>}
+              {disponibilidad && (
+                <button
+                  type="button"
+                  className="ficha-chip ficha-chip-disponibilidad"
+                  onClick={() => setPedidoVerEjemplares("yaAbierta")}
+                  title={t("obraDetail.verEjemplares")}
+                >
+                  {disponibilidad} ↓
+                </button>
+              )}
               {obra.en_lightroom === "si" &&
                 (ext?.subtipo_fotografia === "DigitalFineArt" || ext?.subtipo_fotografia === "Sintografia") && (
                   <span className="ficha-chip ficha-chip-lightroom">{t("fichaObra.enLightroom")}</span>
@@ -2898,7 +2929,7 @@ export function ObraDetail({
       )}
 
       {obra && (
-        <div className="ejemplares-list">
+        <div className="ejemplares-list" ref={ejemplaresRef}>
           <h2 data-recorrido="obra-ejemplares">{t("obraDetail.ejemplares")}</h2>
           {(mostrarTodasSeries ? edicionesEjemplares : edicionesColapsadas).map((ej, indice) => (
             <EjemplarRowView
@@ -4539,6 +4570,7 @@ function EjemplarRowView({
     ubicacionFirma: string;
     selloSecoHolograma: string;
     fechaLimite: string;
+    fechaSalida: string;
     notas: string;
     precioVenta: string;
     monedaVenta: string;
@@ -4587,6 +4619,7 @@ function EjemplarRowView({
   const [ubicacionFirma, setUbicacionFirma] = useState(ejemplar.ubicacion_firma ?? "");
   const [selloSecoHolograma, setSelloSecoHolograma] = useState(ejemplar.sello_seco_holograma ?? "");
   const [fechaLimite, setFechaLimite] = useState(ejemplar.fecha_limite ?? "");
+  const [fechaSalida, setFechaSalida] = useState(ejemplar.fecha_salida ?? "");
   const [notas, setNotas] = useState(ejemplar.notas ?? "");
   const [precioVenta, setPrecioVenta] = useState(ejemplar.precio_venta != null ? String(ejemplar.precio_venta) : "");
   const [monedaVenta, setMonedaVenta] = useState(ejemplar.moneda_venta ?? "ARS");
@@ -4657,7 +4690,16 @@ function EjemplarRowView({
           <span className="field-label">
             {t("obraDetail.estadoLabel")} <HelpIcon fieldKey="estado_ejemplar" />
           </span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value)} disabled={!!venta}>
+          <select
+            value={estado}
+            onChange={(e) => {
+              const nuevo = e.target.value;
+              setEstado(nuevo);
+              // Al darla de baja ahora se propone la fecha de hoy; si ya estaba de baja sin fecha, no se inventa una.
+              if (esTipoSalida(nuevo) && !esTipoSalida(estado) && !esTipoSalida(ejemplar.estado)) setFechaSalida(todayISO());
+            }}
+            disabled={!!venta}
+          >
             <option value="disponible">{t("estado.disponible")}</option>
             <option value="en_stock">{t("estado.en_stock")}</option>
             <option value="reservada" disabled={!venta}>
@@ -4689,6 +4731,15 @@ function EjemplarRowView({
               <BotonCalendario valorIso={fechaLimite} onChangeIso={setFechaLimite} />
             </span>
             <CampoFecha valorIso={fechaLimite} onChangeIso={setFechaLimite} />
+          </label>
+        )}
+        {!venta && esTipoSalida(estado) && (
+          <label>
+            <span className="field-label">
+              {t("obraDetail.fechaSalidaLabel")} <HelpIcon fieldKey="fecha_salida_ejemplar" />{" "}
+              <BotonCalendario valorIso={fechaSalida} onChangeIso={setFechaSalida} />
+            </span>
+            <CampoFecha valorIso={fechaSalida} onChangeIso={setFechaSalida} />
           </label>
         )}
         <label>
@@ -4988,6 +5039,7 @@ function EjemplarRowView({
                 ubicacionFirma,
                 selloSecoHolograma,
                 fechaLimite,
+                fechaSalida,
                 notas,
                 precioVenta,
                 monedaVenta,
@@ -5032,6 +5084,9 @@ function EjemplarRowView({
       </span>
       {(ejemplar.estado === "exhibicion" || ejemplar.estado === "consignacion") && ejemplar.fecha_limite && (
         <span>{t("obraDetail.fechaLimite", { valor: formatFechaDDMMYYYY(ejemplar.fecha_limite) })}</span>
+      )}
+      {!venta && esTipoSalida(ejemplar.estado) && ejemplar.fecha_salida && (
+        <span>{t("obraDetail.fechaSalida", { valor: formatFechaDDMMYYYY(ejemplar.fecha_salida) })}</span>
       )}
       <span>
         {ejemplar.fecha_impresion

@@ -22,6 +22,7 @@ export * from "./business/ejemplares.js";
 export * from "./business/copiasSinLimite.js";
 export * from "./business/obraGrafica.js";
 export * from "./business/venta.js";
+export * from "./business/salidas.js";
 export * from "./business/paths.js";
 export * from "./business/fechas.js";
 export * from "./business/tags.js";

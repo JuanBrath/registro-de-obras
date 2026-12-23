@@ -106,7 +106,7 @@ export function ObrasList({
   seleccionInicialId,
 }: {
   onBack: () => void;
-  onOpenObra: (obraId: number) => void;
+  onOpenObra: (obraId: number, irAEjemplares?: boolean) => void;
   onNuevaObra: () => void;
   onVerSelecciones: () => void;
   /** Si viene, la lista arranca limitada a las obras de esa selección (para generar informes de ellas). */
@@ -879,7 +879,7 @@ export function ObrasList({
           thumbs={miniaturasVista}
           columnas={columnasGridImagenes}
           onCalificar={handleSetCalificacion}
-          onAbrirFicha={(id) => onOpenObra(id)}
+          onAbrirFicha={(id, irAEjemplares) => onOpenObra(id, irAEjemplares)}
           onError={setError}
           accesos={accesos}
           seleccion={

@@ -50,7 +50,7 @@ The **Reserved**, **Sold**, **Donated** and **Gifted** statuses are not chosen b
 
 1. On the copy, click **Edit**. The copy's form opens.
 2. Fill in or correct the data. Depending on the artwork's category, some fields or others appear; the main ones are:
-   - **Status** (and **Deadline** if it's display or consignment).
+   - **Status** (and **Deadline** if it's display or consignment, or **Departure date** if it's discarded or destroyed: today's date is suggested and you can change it).
    - **Print date** and **Medium** (the paper or other support).
    - **Process/print type** (in digital photography and graphic work) and **Ink type** (in digital photography, synthography and graphic work).
    - **Print workshop / Lab** (in digital photography, graphic work and sculpture).

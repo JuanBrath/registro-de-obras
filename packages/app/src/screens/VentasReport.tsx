@@ -1,8 +1,16 @@
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { useEffect, useMemo, useState } from "react";
-import type { Moneda, EstadoLiquidacion } from "@registro/core";
+import {
+  consultarSalidas,
+  SQL_OBRA_CON_SALIDAS,
+  TIPOS_SALIDA,
+  type EstadoLiquidacion,
+  type Moneda,
+  type SalidaRow,
+  type TipoSalida,
+} from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
-import { useLanguage } from "../i18n/LanguageContext.js";
+import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { savePdfWithDialog, saveXlsxWithDialog } from "../utils/savePdfDialog.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
@@ -12,22 +20,23 @@ import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { drawPdfHeader } from "../utils/pdfBranding.js";
 
-interface VentaReportRow {
-  id: number;
-  fecha_venta: string;
-  artista_id: number;
-  artista: string;
-  obra: string;
-  serie: string | null;
-  valor_venta: number;
-  moneda: Moneda;
-  monto_comision: number | null;
-  monto_neto_artista: number | null;
-  asesor_venta: string | null;
-  tecnica: string | null;
-  costos_asociados: number;
-  estado_liquidacion: EstadoLiquidacion | null;
-  droit_suite_monto: number | null;
+/** Una salida que es una venta: la unica con importes, y la unica que suma en totales y resumenes. */
+type VentaReportRow = SalidaRow & { tipo: "vendida"; valor_venta: number; moneda: Moneda };
+
+function esVentaConValor(s: SalidaRow): s is VentaReportRow {
+  return s.tipo === "vendida" && s.valor_venta != null && s.moneda != null;
+}
+
+/** Importes de una fila ya formateados: valor, comision, neto y margen ("—" si no es una venta). */
+function importesDe(s: SalidaRow): string[] {
+  if (!esVentaConValor(s)) return ["—", "—", "—", "—"];
+  const neto = s.monto_neto_artista ?? s.valor_venta;
+  return [
+    formatMonto(s.moneda, s.valor_venta),
+    s.monto_comision != null ? formatMonto(s.moneda, s.monto_comision) : "—",
+    formatMonto(s.moneda, neto),
+    formatMonto(s.moneda, neto - s.costos_asociados),
+  ];
 }
 
 interface ClienteOption {
@@ -131,7 +140,11 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
   const [asesores, setAsesores] = useState<string[]>([]);
   const [asesor, setAsesor] = useState("");
   const [estadoLiquidacionFiltro, setEstadoLiquidacionFiltro] = useState<EstadoLiquidacion | "">("");
-  const [ventas, setVentas] = useState<VentaReportRow[]>([]);
+  const [encontradas, setEncontradas] = useState<SalidaRow[]>([]);
+  // Que operaciones se ven: se aplica al instante sobre lo ya buscado (tabla, totales, PDF y planilla).
+  const [tipos, setTipos] = useState<ReadonlySet<TipoSalida>>(new Set(TIPOS_SALIDA));
+  const salidas = useMemo(() => encontradas.filter((s) => tipos.has(s.tipo)), [encontradas, tipos]);
+  const ventas = useMemo(() => salidas.filter(esVentaConValor), [salidas]);
   const [antiguedadPromedioDias, setAntiguedadPromedioDias] = useState<number | null>(null);
   const [reservasCumplidas, setReservasCumplidas] = useState(0);
   const [reservasCaidas, setReservasCaidas] = useState(0);
@@ -155,7 +168,8 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
     context.db
       .query<ArtistaOption>(
         `SELECT DISTINCT artista.id, artista.nombre_completo as nombre
-         FROM venta JOIN obra ON obra.id = venta.obra_id JOIN artista ON artista.id = obra.artista_id
+         FROM obra JOIN artista ON artista.id = obra.artista_id
+         WHERE ${SQL_OBRA_CON_SALIDAS}
          ORDER BY artista.nombre_completo`,
       )
       .then(setArtistas)
@@ -163,11 +177,10 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
     context.db
       .query<{ tecnica: string }>(
         `SELECT DISTINCT COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) as tecnica
-         FROM venta
-         JOIN obra ON obra.id = venta.obra_id
+         FROM obra
          LEFT JOIN obra_detalle ON obra_detalle.obra_id = obra.id
          LEFT JOIN obra_fotografia ON obra_fotografia.obra_id = obra.id
-         WHERE COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) IS NOT NULL
+         WHERE COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) IS NOT NULL AND ${SQL_OBRA_CON_SALIDAS}
          ORDER BY tecnica`,
       )
       .then((rows) => setTecnicas(rows.map((r) => r.tecnica)))
@@ -191,57 +204,20 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
     setError(null);
     setPdfMensaje(null);
     setPlanillaMensaje(null);
-    setVentas([]);
+    setEncontradas([]);
     setBuscado(true);
     try {
-      const params: unknown[] = [fechaDesde, fechaHasta];
-      let filtros = "";
-      if (clienteId) {
-        filtros += " AND venta.cliente_id = ?";
-        params.push(Number(clienteId));
-      }
-      if (artistaId) {
-        filtros += " AND artista.id = ?";
-        params.push(Number(artistaId));
-      }
-      if (tecnica) {
-        filtros += " AND COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) = ?";
-        params.push(tecnica);
-      }
-      if (asesor) {
-        filtros += " AND venta.asesor_venta = ?";
-        params.push(asesor);
-      }
-      if (esGaleria && estadoLiquidacionFiltro) {
-        if (estadoLiquidacionFiltro === "pendiente") {
-          filtros += " AND (venta.estado_liquidacion IS NULL OR venta.estado_liquidacion = 'pendiente')";
-        } else {
-          filtros += " AND venta.estado_liquidacion = ?";
-          params.push(estadoLiquidacionFiltro);
-        }
-      }
-      const rows = await context.db.query<VentaReportRow>(
-        `SELECT venta.id, venta.fecha_venta, artista.id as artista_id, artista.nombre_completo as artista,
-                obra.titulo as obra, ejemplar.numero as serie, venta.valor_venta, venta.moneda,
-                venta.monto_comision, venta.monto_neto_artista, venta.asesor_venta,
-                venta.estado_liquidacion, venta.droit_suite_monto,
-                COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) as tecnica,
-                COALESCE(venta.costo_enmarcado,0) + COALESCE(venta.costo_peana,0) + COALESCE(venta.costo_embalaje,0)
-                  + COALESCE(venta.costo_transporte,0) + COALESCE(venta.costo_seguro,0)
-                  + COALESCE(ejemplar.costo_impresion,0) + COALESCE(ejemplar.costo_enmarcado,0) + COALESCE(ejemplar.costo_peana,0)
-                  + COALESCE(ejemplar.costo_embalaje,0) + COALESCE(ejemplar.costo_transporte,0) + COALESCE(ejemplar.costo_seguro,0)
-                  as costos_asociados
-         FROM venta
-         JOIN obra ON obra.id = venta.obra_id
-         JOIN artista ON artista.id = obra.artista_id
-         LEFT JOIN ejemplar ON ejemplar.id = venta.ejemplar_id
-         LEFT JOIN obra_detalle ON obra_detalle.obra_id = obra.id
-         LEFT JOIN obra_fotografia ON obra_fotografia.obra_id = obra.id
-         WHERE venta.tipo = 'venta' AND venta.fecha_venta >= ? AND venta.fecha_venta <= ?${filtros}
-         ORDER BY venta.fecha_venta ASC`,
-        params,
+      setEncontradas(
+        await consultarSalidas(context.db, {
+          desde: fechaDesde,
+          hasta: fechaHasta,
+          clienteId: Number(clienteId) || null,
+          artistaId: esGaleria ? Number(artistaId) || null : null,
+          tecnica: tecnica || null,
+          asesor: asesor || null,
+          estadoLiquidacion: esGaleria ? estadoLiquidacionFiltro || null : null,
+        }),
       );
-      setVentas(rows);
 
       const antiguedadRows = await context.db.query<{ promedio_dias: number | null }>(
         `SELECT AVG(julianday('now') - julianday(fecha_alta_sistema)) as promedio_dias
@@ -294,6 +270,17 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
     return Array.from(map.values());
   }, [ventas, esGaleria]);
 
+  const textoOperacion = (tipo: TipoSalida) => t(`estado.${tipo}` as TranslationKey);
+  const textoFecha = (s: SalidaRow) => (s.fecha ? formatFechaDDMMYYYY(s.fecha) : t("ventasReport.sinFecha"));
+
+  function alternarTipo(tipo: TipoSalida) {
+    setTipos((previos) => {
+      const nuevos = new Set(previos);
+      if (!nuevos.delete(tipo)) nuevos.add(tipo);
+      return nuevos;
+    });
+  }
+
   async function handleGenerarPdf() {
     setGenerandoPdf(true);
     setError(null);
@@ -306,7 +293,8 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
         import("jspdf"),
         import("jspdf-autotable"),
       ]);
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      // Apaisada: la tabla de salidas tiene 11 columnas y en vertical se cortan las palabras.
+      const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
       const marginLeft = 14;
       const headerBottom = await drawPdfHeader(doc, t("ventasReport.tituloPdf"), { marginLeft });
       doc.text(
@@ -320,11 +308,13 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
 
       autoTable(doc, {
         startY: headerBottom + 6,
-        styles: { font: "Inter" },
+        styles: { font: "Inter", fontSize: 9 },
         headStyles: { fontStyle: "normal" },
+        footStyles: { fontStyle: "normal" },
         head: [
           [
             t("ventasReport.colFecha"),
+            t("ventasReport.colOperacion"),
             t("ventasReport.colArtista"),
             t("ventasReport.colObra"),
             t("ventasReport.colSerie"),
@@ -336,19 +326,18 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
             t("ventasReport.colMargen"),
           ],
         ],
-        body: ventas.map((v) => [
-          formatFechaDDMMYYYY(v.fecha_venta),
+        body: salidas.map((v) => [
+          textoFecha(v),
+          textoOperacion(v.tipo),
           v.artista,
           v.obra,
           v.serie ?? "—",
           v.tecnica ?? "—",
           v.asesor_venta ?? "—",
-          formatMonto(v.moneda, v.valor_venta),
-          v.monto_comision != null ? formatMonto(v.moneda, v.monto_comision) : "—",
-          formatMonto(v.moneda, v.monto_neto_artista ?? v.valor_venta),
-          formatMonto(v.moneda, (v.monto_neto_artista ?? v.valor_venta) - v.costos_asociados),
+          ...importesDe(v),
         ]),
         foot: totalesPorMoneda.map(([moneda, totales]) => [
+          "",
           "",
           "",
           "",
@@ -453,6 +442,7 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
 
       const encabezados = [
         t("ventasReport.colFecha"),
+        t("ventasReport.colOperacion"),
         t("ventasReport.colArtista"),
         t("ventasReport.colObra"),
         t("ventasReport.colSerie"),
@@ -466,20 +456,26 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
       ];
       // Valores numericos reales (no texto formateado) para que sirvan para
       // sumar/calcular directamente en la planilla.
-      const filas = ventas.map((v) => [
-        formatFechaDDMMYYYY(v.fecha_venta),
+      const filas = salidas.map((v) => [
+        textoFecha(v),
+        textoOperacion(v.tipo),
         v.artista,
         v.obra,
         v.serie ?? "",
         v.tecnica ?? "",
         v.asesor_venta ?? "",
-        v.moneda,
-        v.valor_venta,
-        v.monto_comision ?? "",
-        v.monto_neto_artista ?? v.valor_venta,
-        (v.monto_neto_artista ?? v.valor_venta) - v.costos_asociados,
+        ...(esVentaConValor(v)
+          ? [
+              v.moneda,
+              v.valor_venta,
+              v.monto_comision ?? "",
+              v.monto_neto_artista ?? v.valor_venta,
+              (v.monto_neto_artista ?? v.valor_venta) - v.costos_asociados,
+            ]
+          : ["", "", "", "", ""]),
       ]);
       const filasTotales = totalesPorMoneda.map(([moneda, totales]) => [
+        "",
         "",
         "",
         "",
@@ -623,7 +619,7 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
             </select>
           </label>
         )}
-        {artistas.length > 0 && (
+        {esGaleria && artistas.length > 0 && (
           <label>
             {t("ventasReport.artista")}
             <select value={artistaId} onChange={(e) => setArtistaId(e.target.value)}>
@@ -676,6 +672,16 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
             </select>
           </label>
         )}
+        <fieldset className="ventas-report-operaciones">
+          <legend>{t("ventasReport.operaciones")}</legend>
+          {TIPOS_SALIDA.map((tipo) => (
+            <label key={tipo}>
+              <input type="checkbox" checked={tipos.has(tipo)} onChange={() => alternarTipo(tipo)} />
+              {textoOperacion(tipo)}
+              {buscado && !loading && ` (${encontradas.filter((s) => s.tipo === tipo).length})`}
+            </label>
+          ))}
+        </fieldset>
         <button type="submit" data-recorrido="ventas-buscar" disabled={loading || !fechaDesde || !fechaHasta}>
           {loading ? t("common.loading") : t("ventasReport.buscar")}
         </button>
@@ -687,7 +693,9 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
         </p>
       )}
 
-      {buscado && !loading && ventas.length === 0 && <p>{t("ventasReport.sinVentas")}</p>}
+      {buscado && !loading && !error && salidas.length === 0 && (
+        <p>{t(encontradas.length > 0 ? "ventasReport.sinOperacionesTildadas" : "ventasReport.sinVentas")}</p>
+      )}
 
       {buscado && !loading && (
         <div className="ventas-report-tarjetas">
@@ -707,13 +715,14 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
         </div>
       )}
 
-      {ventas.length > 0 && (
+      {salidas.length > 0 && (
         <>
           <div className="ventas-report-tabla-wrapper">
             <table className="ventas-report-tabla">
               <thead>
                 <tr>
                   <th>{t("ventasReport.colFecha")}</th>
+                  <th>{t("ventasReport.colOperacion")}</th>
                   <th>{t("ventasReport.colArtista")}</th>
                   <th>{t("ventasReport.colObra")}</th>
                   <th>{t("ventasReport.colSerie")}</th>
@@ -726,25 +735,25 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {ventas.map((v) => (
-                  <tr key={v.id}>
-                    <td>{formatFechaDDMMYYYY(v.fecha_venta)}</td>
+                {salidas.map((v) => (
+                  <tr key={v.clave}>
+                    <td>{textoFecha(v)}</td>
+                    <td>{textoOperacion(v.tipo)}</td>
                     <td>{v.artista}</td>
                     <td>{v.obra}</td>
                     <td>{v.serie ?? "—"}</td>
                     <td>{v.tecnica ?? "—"}</td>
                     <td>{v.asesor_venta ?? "—"}</td>
-                    <td>{formatMonto(v.moneda, v.valor_venta)}</td>
-                    <td>{v.monto_comision != null ? formatMonto(v.moneda, v.monto_comision) : "—"}</td>
-                    <td>{formatMonto(v.moneda, v.monto_neto_artista ?? v.valor_venta)}</td>
-                    <td>{formatMonto(v.moneda, (v.monto_neto_artista ?? v.valor_venta) - v.costos_asociados)}</td>
+                    {importesDe(v).map((importe, i) => (
+                      <td key={i}>{importe}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 {totalesPorMoneda.map(([moneda, totales]) => (
                   <tr key={moneda}>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       {t("ventasReport.totalLabel")} ({moneda})
                     </td>
                     <td>{formatMonto(moneda, totales.valor)}</td>
@@ -756,6 +765,7 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
               </tfoot>
             </table>
           </div>
+          {salidas.some((s) => !s.fecha) && <p className="field-note">{t("ventasReport.notaSinFecha")}</p>}
 
           {resumenPorArtista.length > 0 && (
             <div className="ventas-report-tabla-wrapper">

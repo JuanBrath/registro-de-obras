@@ -45,7 +45,7 @@ Trae Lightroom Classic al frente y, si el complemento está instalado, busca y s
 Con la foto abierta, tocá el botón **ⓘ** (**Ver información de la obra**). Se abre una ventanita con:
 
 - La categoría y si es obra única o seriada.
-- La disponibilidad ("3/10 disponibles") y cuántas copias hay en cada estado.
+- La disponibilidad ("3/10 disponibles") y cuántas copias hay en cada estado. Al tocar cualquiera de esos datos se abre la ficha en el detalle de los ejemplares.
 - Si la obra es seriada, la **Primera serie disponible**: su **Número de serie**, **Fecha de impresión**, **Soporte**, **Tamaño** y **Ubicación actual de esta copia**. Si no queda ninguna, dice "No hay ninguna serie disponible en este momento."
 
 Es una consulta rápida. Si necesitás más (editarla, generar informes, registrar una venta), tocá **Ver esta obra**: se abre su ficha completa. Para volver, usá la **✕** o el botón de abajo. Ver [Ficha de la obra](cap:ficha-de-obra).

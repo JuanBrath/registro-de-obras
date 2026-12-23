@@ -68,8 +68,22 @@ export default {
       ],
     },
     {
+      titulo: "Ventas y demás salidas",
+      items: [
+        "Ventas muestra ahora todas las salidas de obras: vendidas, donadas, obsequiadas, descartadas y destruidas, con una casilla para ver u ocultar cada una.",
+        "Al descartar o destruir una copia se guarda la fecha de salida, que se puede cambiar.",
+      ],
+    },
+    {
+      titulo: "Informes de la obra",
+      items: [
+        "Las etiquetas ya no salen en los informes. En fotografía se incluye el lugar de captura.",
+      ],
+    },
+    {
       titulo: "Ficha de obra y clientes",
       items: [
+        "Al tocar la disponibilidad de una obra se va directo al detalle de los ejemplares.",
         "La lista de copias muestra la primera disponible y también la anterior, si existe.",
         "Al cargar un cliente de Argentina el CUIT es obligatorio y se avisa si es válido.",
         "Se corrigieron bordes cortados y campos encimados en los formularios.",

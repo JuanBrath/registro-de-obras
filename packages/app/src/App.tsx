@@ -40,7 +40,7 @@ type Screen =
   | { name: "obras"; seleccionId?: number }
   // `volverA`: a que pantalla vuelve el boton "Volver" (por defecto, "obras") — permite abrir la ficha
   // desde Galeria de obras y que el boton de volver regrese ahi, a la misma foto, en vez de a Obras.
-  | { name: "obra-detail"; obraId: number; volverA?: Screen }
+  | { name: "obra-detail"; obraId: number; volverA?: Screen; irAEjemplares?: boolean }
   | { name: "artistas" }
   | { name: "ventas" }
   | { name: "galeria-perfil" }
@@ -191,7 +191,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
       content = (
         <ObrasList
           onBack={goHome}
-          onOpenObra={(obraId) => setScreen({ name: "obra-detail", obraId })}
+          onOpenObra={(obraId, irAEjemplares) => setScreen({ name: "obra-detail", obraId, irAEjemplares })}
           onNuevaObra={() => setScreen({ name: "nueva-obra" })}
           onVerSelecciones={() => setScreen({ name: "selecciones" })}
           seleccionInicialId={activeScreen.seleccionId}
@@ -203,8 +203,8 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
         <SeleccionesScreen
           onBack={() => setScreen({ name: "obras" })}
           seleccionInicialId={activeScreen.seleccionId}
-          onOpenObra={(obraId, seleccionId) =>
-            setScreen({ name: "obra-detail", obraId, volverA: { name: "selecciones", seleccionId: seleccionId ?? undefined } })
+          onOpenObra={(obraId, seleccionId, irAEjemplares) =>
+            setScreen({ name: "obra-detail", obraId, irAEjemplares, volverA: { name: "selecciones", seleccionId: seleccionId ?? undefined } })
           }
         />
       );
@@ -214,6 +214,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
         <ObraDetail
           key={enviosVinculados}
           obraId={activeScreen.obraId}
+          irAEjemplares={activeScreen.irAEjemplares}
           onBack={() => setScreen(activeScreen.volverA ?? { name: "obras" })}
           volverALabel={
             activeScreen.volverA?.name === "selecciones" ? t("obraDetail.volverASeleccion") : undefined

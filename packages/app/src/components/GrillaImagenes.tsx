@@ -50,7 +50,7 @@ export function GrillaImagenes({
   columnas: number;
   onCalificar: (obraId: number, n: number) => void;
   /** Sin esto (ej. al armar una selección nueva) no se ofrece "Abrir ficha": no hay a dónde ir sin perder lo elegido. */
-  onAbrirFicha?: (obraId: number) => void;
+  onAbrirFicha?: (obraId: number, irAEjemplares?: boolean) => void;
   onError: (mensaje: string) => void;
   onCambio?: (obraId: number) => void;
   /** Accesos directos a Lightroom Classic y Photoshop sobre cada foto (solo en Obras). */

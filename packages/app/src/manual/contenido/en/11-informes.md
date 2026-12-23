@@ -35,7 +35,7 @@ When you click **Generate report** a window opens where you choose what to produ
 
 ## What an artwork report looks like
 
-The artwork sheet, the series details, the report for third parties and the quote share the same design: the artwork image centered below the letterhead and, below it, the data across the full width of the page. The data is grouped under the same titles as the on-screen sheet (for example, **The piece**, **Editing and file** or **Technical details**), each in a gray bar with a blue line, followed by **Statement**, **Notes** and **Tags**. A group with no data does not appear. With **Ambos / Both**, each item carries both labels together and the value only once (for example, "Artista / Artist: …").
+The artwork sheet, the series details, the report for third parties and the quote share the same design: the artwork image centered below the letterhead and, below it, the data across the full width of the page. The data is grouped under the same titles as the on-screen sheet (for example, **The piece**, **Editing and file** or **Technical details**), each in a gray bar with a blue line, followed by **Statement** and **Notes**. For photography, the **Capture location** is included if you filled it in. The artwork's tags don't appear in any report. A group with no data does not appear. With **Ambos / Both**, each item carries both labels together and the value only once (for example, "Artista / Artist: …").
 
 ## Reports for a copy
 

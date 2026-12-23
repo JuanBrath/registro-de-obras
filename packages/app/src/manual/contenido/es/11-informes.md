@@ -35,7 +35,7 @@ Al tocar **Generar informe** se abre una ventana donde elegís qué sacar y cóm
 
 ## Cómo se ve el informe de una obra
 
-La ficha de la obra, los detalles de series, el informe para terceros y el presupuesto comparten el mismo diseño: la imagen de la obra centrada debajo del membrete y, debajo, los datos a todo el ancho de la hoja. Los datos van agrupados con los mismos títulos que la ficha en pantalla (por ejemplo, **La pieza**, **Edición y archivo** o **Detalle técnico**), cada uno en una barra gris con una línea azul, y después **Statement**, **Notas** y **Etiquetas**. Un grupo sin datos no aparece. Con **Ambos / Both**, cada dato lleva las dos etiquetas juntas y el valor una sola vez (por ejemplo, "Artista / Artist: …").
+La ficha de la obra, los detalles de series, el informe para terceros y el presupuesto comparten el mismo diseño: la imagen de la obra centrada debajo del membrete y, debajo, los datos a todo el ancho de la hoja. Los datos van agrupados con los mismos títulos que la ficha en pantalla (por ejemplo, **La pieza**, **Edición y archivo** o **Detalle técnico**), cada uno en una barra gris con una línea azul, y después **Statement** y **Notas**. En fotografía se incluye el **Lugar de captura**, si lo cargaste. Las etiquetas de la obra no salen en ningún informe. Un grupo sin datos no aparece. Con **Ambos / Both**, cada dato lleva las dos etiquetas juntas y el valor una sola vez (por ejemplo, "Artista / Artist: …").
 
 ## Informes de una copia
 

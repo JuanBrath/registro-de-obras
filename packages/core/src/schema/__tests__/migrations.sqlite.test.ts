@@ -223,6 +223,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0097_artista_whatsapp",
       "0098_lugar_captura",
       "0099_obsequio_costos_copia",
+      "0100_ejemplar_fecha_salida",
     ]);
   });
 

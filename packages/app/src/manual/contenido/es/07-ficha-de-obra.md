@@ -10,7 +10,7 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 
 - La imagen de la obra. Si la tocás, se abre en grande. Con click derecho (en la miniatura o en la vista en grande) aparece un menú con **Exportar imagen…**, **Abrir en Photoshop** y **Abrir en Lightroom**; ver más abajo.
 - Un **resumen** en un renglón: artista, año, categoría y subtipo.
-- **Etiquetas** para leer de un vistazo: el código de inventario, la disponibilidad (cuántas copias quedan disponibles, o el estado si es una obra única) y **En Lightroom** si la obra está incluida en Lightroom Classic.
+- **Etiquetas** para leer de un vistazo: el código de inventario, la disponibilidad (cuántas copias quedan disponibles, o el estado si es una obra única; al tocarla bajás al detalle de los **Ejemplares**, con todas las copias a la vista) y **En Lightroom** si la obra está incluida en Lightroom Classic.
 - Los datos agrupados en bloques, cada uno en su recuadro con el nombre arriba y el valor abajo: **La pieza** (edición, técnica, soporte, dimensiones, peso…), **Edición y archivo** en fotografía o **Creación** en las demás categorías (año, software de edición, datos del archivo…) y **Detalle técnico**. Debajo, en fotografía, la franja **Datos de la toma** (fecha de captura, cámara, ISO, velocidad, diafragma y distancia focal). Solo aparece lo que está cargado.
 - El **Statement** y las **Notas** plegados: se ve la primera línea y al tocarlos se abre el texto completo. Debajo, las **Etiquetas** de la obra.
 - Más abajo, la lista de **Ejemplares**: las copias de la obra. Ver [Copias y estados](cap:copias).
@@ -130,7 +130,7 @@ Tocá **Generar informe**. Elegís qué informe sacar:
 - **Series no disponibles (detalle)**: el detalle de las copias que no están disponibles (vendidas, reservadas, en exhibición…).
 - **Series disponibles (detalle)**: el detalle de las copias disponibles.
 - **Detalle de la primera serie disponible**: solo la primera copia libre.
-- **Informe para terceros**: pensado para compartir: no incluye el software de edición, los datos técnicos del archivo ni las etiquetas.
+- **Informe para terceros**: pensado para compartir: no incluye el software de edición ni los datos técnicos del archivo.
 
 Además elegís el idioma, si lleva logo, la fecha en el membrete, si se incluyen las **Notas** y el **Statement** (cuando la obra los tiene) y la firma. Ver [Informes y documentos en PDF](cap:informes).
 

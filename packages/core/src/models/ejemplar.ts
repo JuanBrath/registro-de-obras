@@ -46,6 +46,8 @@ export interface Ejemplar {
   selloSecoHolograma: string | null;
   /** Solo aplica a los estados Exhibicion/Consignacion: hasta cuando queda la pieza en ese estado. */
   fechaLimite: string | null;
+  /** Cuando salio la copia, si salio sin una venta, donacion u obsequio registrado (descartada, destruida...). */
+  fechaSalida: string | null;
   /** Certificado de Autenticidad cargado manualmente, independiente del numero que se asigna al vender. */
   coaNumero: string | null;
   coaEmisor: string | null;
