@@ -1,8 +1,8 @@
-// Contenido del PDF de novedades de la versión 2.0.0 (20 de diciembre de 2026).
+// Contenido del PDF de novedades de la versión 2.0.0 (23 de diciembre de 2026).
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "20 de diciembre de 2026",
+  fecha: "23 de diciembre de 2026",
   secciones: [
     {
       titulo: "Probar enmarcado",
@@ -51,6 +51,28 @@ export default {
       titulo: "Certificado",
       items: [
         "Cada sección del certificado se ve ahora como una tarjeta con su propio fondo y borde, para distinguir mejor dónde empieza y termina cada grupo de datos.",
+      ],
+    },
+    {
+      titulo: "Obsequios y donaciones",
+      items: [
+        "Además de venta, reserva y donación ahora se puede registrar un obsequio, que funciona igual que la donación.",
+        "Cada copia puede quedar como Donada u Obsequiada, y se cuenta aparte en el listado de obras.",
+      ],
+    },
+    {
+      titulo: "Costos de cada copia",
+      items: [
+        "Los costos se cargan en cada copia de la serie y ya no en la venta: impresión, enmarcado, peana, embalaje, transporte y seguro. El reporte de ventas los tiene en cuenta.",
+        "Los costos que ya estaban cargados en ventas anteriores pasan solos a la copia vendida.",
+      ],
+    },
+    {
+      titulo: "Ficha de obra y clientes",
+      items: [
+        "La lista de copias muestra la primera disponible y también la anterior, si existe.",
+        "Al cargar un cliente de Argentina el CUIT es obligatorio y se avisa si es válido.",
+        "Se corrigieron bordes cortados y campos encimados en los formularios.",
       ],
     },
     {
