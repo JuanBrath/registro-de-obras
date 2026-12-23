@@ -453,7 +453,7 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">{t("common.cuit")}</span>
-            <CampoCuit value={cuit} onChange={setCuit} exigir={esDeArgentina(pais)} />
+            <CampoCuit value={cuit} onChange={setCuit} exigir={esDeArgentina(pais)} requerido />
           </label>
 
           <label>

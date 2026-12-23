@@ -26,6 +26,8 @@ export interface ObraRow {
   ejemplares_exhibicion: number;
   ejemplares_reservada: number;
   ejemplares_vendida: number;
+  ejemplares_donada: number;
+  ejemplares_obsequiada: number;
   ejemplares_consignacion: number;
   ejemplares_en_produccion: number;
   ejemplares_coleccion_autor: number;
@@ -50,6 +52,8 @@ export const FRAGMENTOS_ESTADO: { estado: string; key: TranslationKey; campo: ke
   { estado: "en_produccion", key: "obrasList.fragmentoEnProduccion", campo: "ejemplares_en_produccion" },
   { estado: "coleccion_autor", key: "obrasList.fragmentoColeccionAutor", campo: "ejemplares_coleccion_autor" },
   { estado: "vendida", key: "obrasList.fragmentoVendidas", campo: "ejemplares_vendida" },
+  { estado: "donada", key: "obrasList.fragmentoDonadas", campo: "ejemplares_donada" },
+  { estado: "obsequiada", key: "obrasList.fragmentoObsequiadas", campo: "ejemplares_obsequiada" },
   { estado: "descartada", key: "obrasList.fragmentoDescartadas", campo: "ejemplares_descartada" },
   { estado: "destruida", key: "obrasList.fragmentoDestruidas", campo: "ejemplares_destruida" },
 ];
@@ -83,6 +87,8 @@ export const SQL_OBRA_ROWS = (where = "") => `SELECT obra.id, obra.titulo, obra.
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'exhibicion' THEN 1 ELSE 0 END) as ejemplares_exhibicion,
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'reservada' THEN 1 ELSE 0 END) as ejemplares_reservada,
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'vendida' THEN 1 ELSE 0 END) as ejemplares_vendida,
+                  SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'donada' THEN 1 ELSE 0 END) as ejemplares_donada,
+                  SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'obsequiada' THEN 1 ELSE 0 END) as ejemplares_obsequiada,
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'consignacion' THEN 1 ELSE 0 END) as ejemplares_consignacion,
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'en_produccion' THEN 1 ELSE 0 END) as ejemplares_en_produccion,
                   SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'coleccion_autor' THEN 1 ELSE 0 END) as ejemplares_coleccion_autor,
@@ -98,10 +104,12 @@ export const SQL_OBRA_ROWS = (where = "") => `SELECT obra.id, obra.titulo, obra.
            GROUP BY obra.id
            ORDER BY obra.titulo COLLATE NOCASE ASC`;
 
-/** Copias de una obra sin serie que ya "salieron": vendidas, en la coleccion del autor, descartadas o destruidas. */
+/** Copias de una obra sin serie que ya "salieron": vendidas, donadas, obsequiadas, en la coleccion del autor, descartadas o destruidas. */
 export function salidasSinSerie(obra: ObraRow): number {
   return (
     (Number(obra.ejemplares_vendida) || 0) +
+    (Number(obra.ejemplares_donada) || 0) +
+    (Number(obra.ejemplares_obsequiada) || 0) +
     (Number(obra.ejemplares_coleccion_autor) || 0) +
     (Number(obra.ejemplares_descartada) || 0) +
     (Number(obra.ejemplares_destruida) || 0)

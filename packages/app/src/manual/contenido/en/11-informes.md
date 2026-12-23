@@ -42,12 +42,12 @@ The artwork sheet, the series details, the report for third parties and the quot
 On each copy, the **Reports** button offers, depending on the copy's status:
 
 - **Generate quote**: quotes that specific copy. It's only offered if the copy is not sold, reserved, discarded, destroyed or in the artist's collection.
-- **Sale receipt**: the receipt for a sale or reservation, with the sale's certificate number and the image of the artwork. It's not offered for donations.
+- **Sale receipt**: the receipt for a sale or reservation, with the sale's certificate number and the image of the artwork. It's not offered for donations or gifts.
 - **Delivery note**: where the artwork is delivered and in what condition it leaves.
 - **Sale contract (standard)**: sales only.
 - **Sale contract (with right of first refusal)**: sales only. It asks for the **Right of first refusal term (years)**, the **Term to exercise the right (days)** and the **Price-matching criterion**.
 
-The receipt, the delivery note and the contracts use the data of the recorded sale and of the buyer (with their address and CUIT if the client has them filled in). See [Sales, reservations and donations](cap:ventas).
+The receipt, the delivery note and the contracts use the data of the recorded sale and of the buyer (with their address and CUIT if the client has them filled in). See [Sales, reservations, donations and gifts](cap:ventas).
 
 ## Where the files are saved
 

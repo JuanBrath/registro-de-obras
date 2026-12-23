@@ -95,6 +95,7 @@ import { migration0095Enmarcado } from "./0095_enmarcado.js";
 import { migration0096Conjunto } from "./0096_conjunto.js";
 import { migration0097ArtistaWhatsapp } from "./0097_artista_whatsapp.js";
 import { migration0098LugarCaptura } from "./0098_lugar_captura.js";
+import { migration0099ObsequioCostosCopia } from "./0099_obsequio_costos_copia.js";
 
 export interface Migration {
   name: string;
@@ -323,4 +324,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   migration0096Conjunto,
   migration0097ArtistaWhatsapp,
   migration0098LugarCaptura,
+  migration0099ObsequioCostosCopia,
 ];

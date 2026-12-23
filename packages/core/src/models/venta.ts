@@ -1,4 +1,4 @@
-export type TipoVenta = "venta" | "reserva" | "donacion";
+export type TipoVenta = "venta" | "reserva" | "donacion" | "obsequio";
 
 export type Moneda = "ARS" | "USD" | "EUR";
 

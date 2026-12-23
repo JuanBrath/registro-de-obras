@@ -11,7 +11,9 @@ export type EstadoEjemplar =
   | "destruida"
   | "descartada"
   | "en_produccion"
-  | "coleccion_autor";
+  | "coleccion_autor"
+  | "donada"
+  | "obsequiada";
 
 export interface Ejemplar {
   id: number;
@@ -50,6 +52,14 @@ export interface Ejemplar {
   coaFecha: string | null;
   valorSeguro: number | null;
   monedaSeguro: string | null;
+  /** Costos de esta copia (moneda comun en monedaCostos): impresion, enmarcado, peana, embalaje, transporte y seguro. */
+  monedaCostos: string | null;
+  costoImpresion: number | null;
+  costoEnmarcado: number | null;
+  costoPeana: number | null;
+  costoEmbalaje: number | null;
+  costoTransporte: number | null;
+  costoSeguro: number | null;
   vidrioProteccionFrontal: string | null;
   sistemaCuelgue: string | null;
   coaSistemaSeguridad: string | null;

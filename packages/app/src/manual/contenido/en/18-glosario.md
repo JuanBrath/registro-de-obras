@@ -38,6 +38,10 @@ A **reservation** sets a copy aside for a buyer. The **deposit** is the money ha
 
 A copy handed over without a price. It has no commercial value.
 
+## Gift
+
+A copy given as a present. It is recorded like a donation and has no commercial value.
+
 ## Certificate of authenticity (COA)
 
 The document that vouches that a copy is authentic. In the program it is prepared from the copy's **Certificate** button. COA is the abbreviation of Certificate of Authenticity. See [Certificate of authenticity](cap:certificado).

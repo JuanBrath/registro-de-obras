@@ -42,12 +42,12 @@ La ficha de la obra, los detalles de series, el informe para terceros y el presu
 En cada copia, el botón **Informes** ofrece, según el estado de la copia:
 
 - **Generar presupuesto**: cotiza esa copia puntual. Solo se ofrece si la copia no está vendida, reservada, descartada, destruida ni en la colección del autor.
-- **Comprobante de venta**: el comprobante de una venta o reserva, con el número de certificado de la venta y la imagen de la obra. No se ofrece para donaciones.
+- **Comprobante de venta**: el comprobante de una venta o reserva, con el número de certificado de la venta y la imagen de la obra. No se ofrece para donaciones ni obsequios.
 - **Remito de salida**: a dónde se entrega la obra y en qué estado sale.
 - **Contrato de compraventa (estándar)**: solo para ventas.
 - **Contrato de compraventa (con derecho de tanteo)**: solo para ventas. Pide el **Plazo del derecho de tanteo (años)**, el **Plazo para ejercer el derecho (días)** y el **Criterio de precio de igualación**.
 
-El comprobante, el remito y los contratos usan los datos de la venta registrada y del comprador (con su domicilio y CUIT si el cliente los tiene cargados). Ver [Ventas, reservas y donaciones](cap:ventas).
+El comprobante, el remito y los contratos usan los datos de la venta registrada y del comprador (con su domicilio y CUIT si el cliente los tiene cargados). Ver [Ventas, reservas, donaciones y obsequios](cap:ventas).
 
 ## Dónde se guardan los archivos
 

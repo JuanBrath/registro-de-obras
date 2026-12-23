@@ -38,6 +38,10 @@ Una **reserva** aparta una copia para un comprador. La **seña** es el dinero qu
 
 Una copia que se entrega sin precio. No tiene valor comercial.
 
+## Obsequio
+
+Una copia que se regala. Se registra igual que una donación y no tiene valor comercial.
+
 ## Certificado de autenticidad (COA)
 
 El documento que acredita que una copia es auténtica. En el programa se prepara desde el botón **Certificado** de la copia. COA es la sigla en inglés (Certificate of Authenticity). Ver [Certificado de autenticidad](cap:certificado).

@@ -49,7 +49,7 @@ export interface VentaReporteObraDatos {
 }
 
 export interface VentaReporteVentaDatos {
-  tipo: "venta" | "reserva" | "donacion";
+  tipo: "venta" | "reserva" | "donacion" | "obsequio";
   fechaVenta: string;
   lugarVenta: string;
   valorVenta: number;

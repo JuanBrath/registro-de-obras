@@ -11,15 +11,19 @@ export function CampoCuit({
   onChange,
   disabled = false,
   exigir = true,
+  requerido = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   exigir?: boolean;
+  /** No deja guardar el formulario con el campo vacío. */
+  requerido?: boolean;
 }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLInputElement>(null);
   const invalido = exigir && value.trim() !== "" && !cuitValido(value);
+  const valido = exigir && value.trim() !== "" && !invalido;
 
   useEffect(() => {
     ref.current?.setCustomValidity(invalido ? t("common.cuitInvalido") : "");
@@ -31,12 +35,14 @@ export function CampoCuit({
         ref={ref}
         type="text"
         inputMode="numeric"
-        placeholder="20-12345678-6"
+        placeholder={t("common.cuitPlaceholder")}
+        required={requerido && exigir}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         aria-invalid={invalido}
       />
+      {valido && <span className="campo-aviso campo-aviso-ok">✓ {t("common.cuitValido")}</span>}
       {invalido && (
         <span className="error campo-aviso" role="alert">
           ⚠️ {t("common.cuitInvalido")}

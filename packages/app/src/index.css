@@ -57,6 +57,13 @@ optgroup {
   letter-spacing: inherit;
 }
 
+/* Los cuadros de texto (notas, statement...) nunca se salen de su columna: si no, se corta el borde derecho. */
+textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --boton-fondo: #333333;

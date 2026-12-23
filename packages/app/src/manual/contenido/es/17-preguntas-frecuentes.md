@@ -12,7 +12,7 @@ Revisá estas causas:
 
 ## ¿Puedo vender una prueba de autor?
 
-El programa te deja: en una prueba de autor el botón se llama **Venta / Reserva / Donación**. Por convención, las pruebas de autor no se venden (se conservan, se donan o se usan para difusión), pero si decidís venderla, se registra como cualquier otra venta. Ver [Copias y estados](cap:copias).
+El programa te deja: en una prueba de autor el botón se llama **Venta / Reserva / Donación / Obsequio**. Por convención, las pruebas de autor no se venden (se conservan, se donan o se usan para difusión), pero si decidís venderla, se registra como cualquier otra venta. Ver [Copias y estados](cap:copias).
 
 ## Elegí varias etiquetas y veo obras que no tienen todas
 
@@ -24,7 +24,7 @@ Pasa con las obras de subtipo **Sintografía** (arte generado por inteligencia a
 
 ## No puedo cambiar el estado de una copia
 
-Si la copia tiene una venta, reserva o donación, el estado se maneja desde ahí: modificá o anulá esa operación. **Vendida** y **Reservada** no se eligen a mano. Ver [Ventas, reservas y donaciones](cap:ventas).
+Si la copia tiene una venta, reserva o donación, el estado se maneja desde ahí: modificá o anulá esa operación. **Vendida**, **Reservada**, **Donada** y **Obsequiada** no se eligen a mano. Ver [Ventas, reservas, donaciones y obsequios](cap:ventas).
 
 ## No puedo eliminar una obra, un artista o un cliente
 

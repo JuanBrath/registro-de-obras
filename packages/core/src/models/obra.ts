@@ -16,7 +16,9 @@ export type EstadoObra =
   | "destruida"
   | "descartada"
   | "en_produccion"
-  | "coleccion_autor";
+  | "coleccion_autor"
+  | "donada"
+  | "obsequiada";
 
 export type RegimenIngreso = "ConsignacionTaller" | "DepositoColeccionPrivada" | "CompraFirmeGaleria";
 

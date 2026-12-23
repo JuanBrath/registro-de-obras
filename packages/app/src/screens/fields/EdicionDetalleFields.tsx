@@ -1,10 +1,11 @@
 import { MedidasDeCopia } from "../../conjunto/MedidasDeCopia.js";
 import type { Conjunto } from "../../conjunto/conjunto.js";
 import { HelpIcon } from "../../components/HelpIcon.js";
+import { CamposCostosCopia, costosCopiaVacios, type CostosCopia } from "../../components/CamposCostosCopia.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../../i18n/LanguageContext.js";
 
-export interface EdicionDetalleState {
+export interface EdicionDetalleState extends CostosCopia {
   estado: string;
   fechaImpresion: string;
   tipoImpresion: string;
@@ -66,6 +67,7 @@ export const initialEdicionDetalleState: EdicionDetalleState = {
   instruccionesManipulacion: "",
   adhesivosMontaje: "",
   inscripcionesAnotaciones: "",
+  ...costosCopiaVacios,
 };
 
 function resumenEdicion(value: EdicionDetalleState): string[] {
@@ -132,6 +134,8 @@ export function EdicionDetalleRow({
             <option value="reservada">{t("estado.reservada")}</option>
             <option value="exhibicion">{t("estado.exhibicion")}</option>
             <option value="vendida">{t("estado.vendida")}</option>
+            <option value="donada">{t("estado.donada")}</option>
+            <option value="obsequiada">{t("estado.obsequiada")}</option>
             <option value="consignacion">{t("estado.consignacion")}</option>
             <option value="en_produccion">{t("estado.en_produccion")}</option>
             <option value="coleccion_autor">{t("estado.coleccion_autor")}</option>
@@ -425,6 +429,8 @@ export function EdicionDetalleRow({
             />
           </label>
         )}
+
+        <CamposCostosCopia value={value} onChange={(costos) => onChange({ ...value, ...costos })} />
 
         <label>
           {t("obraDetail.notasEjemplarLabel")}

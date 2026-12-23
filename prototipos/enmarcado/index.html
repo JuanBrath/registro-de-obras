@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de enmarcado (prueba)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px -apple-system, system-ui, sans-serif; background: #1d1d1f; color: #eee; display: flex; height: 100vh; }
+  aside { width: 300px; flex: none; overflow-y: auto; padding: 16px; background: #28282b; border-right: 1px solid #3a3a3e; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 12px; }
+  canvas { max-width: 100%; max-height: 100%; }
+  h1 { font-size: 15px; margin: 0 0 14px; }
+  fieldset { border: 0; border-top: 1px solid #3a3a3e; margin: 0; padding: 12px 0; }
+  legend { font-weight: 600; padding: 0 6px 0 0; }
+  .fila { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  button { font: inherit; color: #f2f2f2; background: #333333; border: 1px solid transparent; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button.on { background: #26354f; border-color: #6b7fa3; color: #fff; }
+  button:hover { outline: 2px solid #6b7fa3; outline-offset: 1px; }
+  input[type=range] { accent-color: #7f95bd; }
+  button.color { width: 30px; height: 30px; border-color: #4a4a50; padding: 0; border-radius: 50%; }
+  button.color.on { outline: 2px solid #7f95bd; outline-offset: 2px; }
+  label { display: block; margin-top: 8px; color: #bbb; }
+  input[type=range] { width: 100%; }
+  input[type=file] { width: 100%; }
+  .medida { display: flex; gap: 8px; }
+  .medida label { flex: 1; }
+  input[type=number] { width: 100%; margin-top: 4px; font: inherit; color: #eee; background: #1d1d1f; border: 1px solid #4a4a50; border-radius: 6px; padding: 6px 8px; }
+  .oculto { display: none; }
+  @media (max-width: 700px) { body { flex-direction: column; height: auto; } aside { width: 100%; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Simulador de enmarcado</h1>
+
+  <fieldset>
+    <legend>Obra</legend>
+    <input type="file" id="archivo" accept="image/*">
+    <div class="medida">
+      <label>Ancho (cm)<input type="number" id="obra-ancho" min="5" max="300" step="0.5"></label>
+      <label>Alto (cm)<input type="number" id="obra-alto" min="5" max="300" step="0.5"></label>
+    </div>
+    <label>Completá una medida: la otra sale de la proporción de la foto.</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tipo de marco</legend>
+    <div class="fila" data-grupo="tipo">
+      <button data-v="clasico">Clásico</button>
+      <button data-v="flotante">Flotante</button>
+      <button data-v="invertido">Invertido</button>
+      <button data-v="ninguno">Sin marco</button>
+    </div>
+  </fieldset>
+
+  <div id="op-marco">
+    <fieldset>
+      <legend>Varilla</legend>
+      <div class="fila" data-grupo="material">
+        <button data-v="madera">Madera</button>
+        <button data-v="aluminio">Aluminio</button>
+      </div>
+      <div class="fila" data-grupo="acabado" id="op-acabado">
+        <button data-v="veta">Con veta</button>
+        <button data-v="lisa">Lisa</button>
+      </div>
+      <div class="fila" data-grupo="perfil" id="op-perfil">
+        <button data-v="chata">Chata</button>
+        <button data-v="media">Media caña</button>
+      </div>
+      <div class="fila" id="colores"></div>
+      <div id="op-luminosidad">
+        <label>Luminosidad de la madera: <b id="v-luminosidad"></b></label>
+        <input type="range" id="luminosidad" min="-60" max="60" step="5" value="0">
+      </div>
+      <label>Ancho del frente: <b id="v-ancho"></b> cm</label>
+      <input type="range" id="ancho" min="0.8" max="8" step="0.1" value="2.5">
+    </fieldset>
+  </div>
+
+  <fieldset>
+    <legend>Impresión</legend>
+    <div class="fila" data-grupo="superficie">
+      <button data-v="papel">Papel</button>
+      <button data-v="canvas">Canvas</button>
+    </div>
+    <div class="fila" data-grupo="brillo">
+      <button data-v="mate">Mate</button>
+      <button data-v="brillo">Brillo</button>
+    </div>
+  </fieldset>
+
+  <fieldset id="op-ranura">
+    <legend>Ranura</legend>
+    <label>Entre la obra y el marco: <b id="v-ranura"></b></label>
+    <input type="range" id="ranura" min="0" max="6" step="0.1" value="0.4">
+    <div id="op-color-ranura">
+      <label>Color del fondo</label>
+      <div class="fila" id="colores-r"></div>
+    </div>
+  </fieldset>
+
+  <fieldset id="op-flotante">
+    <legend>Separación de la foto</legend>
+    <div class="fila" data-grupo="ajuste">
+      <button data-v="separado">Separado</button>
+      <button data-v="filo">A filo</button>
+    </div>
+    <div id="op-separacion">
+      <label>Distancia al borde: <b id="v-separacion"></b> cm</label>
+      <input type="range" id="separacion" min="0.2" max="10" step="0.1" value="0.8">
+      <label>Fondo</label>
+      <div class="fila" data-grupo="trama">
+        <button data-v="liso">Liso</button>
+        <button data-v="rustico">Trama rústica</button>
+        <button data-v="espejo">Imagen en espejo</button>
+        <button data-v="difuso">Imagen difuminada</button>
+        <button data-v="ampliada">Imagen ampliada</button>
+        <button data-v="propio">Mi fondo</button>
+      </div>
+      <div id="op-propio">
+        <label>Cargá la foto ampliada en Photoshop</label>
+        <input type="file" id="archivo-fondo" accept="image/*">
+        <label id="guia-fondo"></label>
+      </div>
+      <div class="fila" id="colores-f"></div>
+      <label>Luminosidad del fondo: <b id="v-luz-fondo"></b></label>
+      <input type="range" id="luz-fondo" min="-60" max="60" step="5" value="0">
+    </div>
+  </fieldset>
+
+  <fieldset id="op-paspartu">
+    <legend>Paspartú</legend>
+    <div class="fila" data-grupo="paspartu">
+      <button data-v="no">Sin paspartú</button>
+      <button data-v="si">Con paspartú</button>
+    </div>
+    <div id="op-paspartu2">
+      <div class="fila" id="colores-p"></div>
+      <label>Margen: <b id="v-margen"></b> cm</label>
+      <input type="range" id="margen" min="2" max="20" step="0.5" value="7">
+      <label>Junto a la foto</label>
+      <div class="fila" data-grupo="montaje">
+        <button data-v="pisa">Pisa la foto</button>
+        <button data-v="borde">Borde blanco</button>
+      </div>
+      <div id="op-borde">
+        <label>Ancho del borde blanco: <b id="v-borde"></b> cm</label>
+        <input type="range" id="borde" min="0.2" max="5" step="0.1" value="1">
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pared</legend>
+    <div class="fila" id="colores-pared"></div>
+  </fieldset>
+
+  <fieldset>
+    <div class="fila"><button id="guardar">Guardar imagen</button></div>
+    <label id="medidas"></label>
+  </fieldset>
+</aside>
+<main><canvas id="lienzo" width="1800" height="1500"></canvas></main>
+
+<script>
+const COLORES = {
+  madera: [['Natural', '#c79a63'], ['Roble', '#a8763f'], ['Nogal', '#5e3b24'], ['Wengué', '#33231c'], ['Negro', '#1b1a19'], ['Blanco', '#e9e6df']],
+  aluminio: [['Negro', '#222326'], ['Aluminio mate', '#aeb1b4'], ['Aluminio brillante', '#c9cdd2'], ['Peltre', '#6d6e6c'], ['Blanco', '#e8e9ea']],
+};
+const PASPARTU = [['Blanco', '#f6f5f1'], ['Hueso', '#ebe5d6'], ['Gris', '#a9a8a4'], ['Negro', '#1e1e1e']];
+const FONDOS = [['Blanco', '#f3f1ec'], ['Hueso', '#e6dfcd'], ['Lino', '#bba988'], ['Gris', '#7d7d7a'], ['Marrón', '#4a3526'], ['Negro', '#161616']];
+const PAREDES = [['Blanca', '#e8e6e1'], ['Greige', '#c9c2b6'], ['Gris', '#8d8d8b'], ['Verde', '#5d6b5e'], ['Oscura', '#35363a']];
+
+const E = { tipo: 'clasico', material: 'madera', color: '#a8763f', paspartu: 'si', acabado: 'veta', perfil: 'chata', ajuste: 'separado', montaje: 'pisa', trama: 'liso', superficie: 'papel', brillo: 'mate', fondo: '#161616', fondoR: '#161616', pColor: '#f6f5f1', pared: '#e8e6e1' };
+const $ = id => document.getElementById(id);
+const lienzo = $('lienzo'), ctx = lienzo.getContext('2d');
+let obra = obraDeEjemplo();
+let ladoMayor = 50; // cm
+let fondoPropio = null; // la foto ya ampliada en Photoshop
+
+// Imagen de muestra, para ver el efecto antes de cargar una propia.
+function obraDeEjemplo() {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 900;
+  const x = c.getContext('2d');
+  const cielo = x.createLinearGradient(0, 0, 0, 600);
+  cielo.addColorStop(0, '#27445f'); cielo.addColorStop(1, '#e8b48a');
+  x.fillStyle = cielo; x.fillRect(0, 0, 1200, 900);
+  x.fillStyle = '#f6d9a8'; x.beginPath(); x.arc(840, 430, 70, 0, 7); x.fill();
+  [['#7b6a7d', 520, 60], ['#4f4a60', 610, 80], ['#2b2c38', 720, 70]].forEach(([col, base, amp], i) => {
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, 900);
+    for (let px = 0; px <= 1200; px += 20) x.lineTo(px, base + Math.sin(px / (150 + i * 40) + i * 2) * amp);
+    x.lineTo(1200, 900); x.fill();
+  });
+  return c;
+}
+
+// Azar repetible: la veta no cambia cada vez que se redibuja.
+function azar(semilla) {
+  return () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+}
+
+function rect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+
+function degradado(x0, y0, x1, y1, paradas) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  paradas.forEach(([p, c]) => g.addColorStop(p, c));
+  return g;
+}
+
+const negro = a => `rgba(0,0,0,${a})`;
+const blanco = a => `rgba(255,255,255,${a})`;
+
+// Grano fino para que pared y paspartú no parezcan un color plano de computadora.
+const grano = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), d = x.createImageData(256, 256), r = azar(7);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const v = r() > .5 ? 255 : 0;
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = r() * 16;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+})();
+function textura(x, y, w, h) { rect(x, y, w, h, ctx.createPattern(grano, 'repeat')); }
+
+const arpillera = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 240;
+  const x = c.getContext('2d'), r = azar(19), paso = 8;
+  for (let n = 0; n < 240 / paso; n++) {
+    const p = n * paso;
+    [true, false].forEach(horizontal => {
+      for (let q = 0; q < 240; q += 24) {
+        const g = 3 + r() * 4, tono = r() < .5 ? negro(.08 + r() * .22) : blanco(.06 + r() * .18);
+        x.fillStyle = tono;
+        horizontal ? x.fillRect(q, p + r() * 2, 24, g) : x.fillRect(p + r() * 2, q, g, 24);
+      }
+    });
+  }
+  for (let i = 0; i < 220; i++) { // nudos
+    x.fillStyle = r() < .5 ? negro(.3) : blanco(.25);
+    x.fillRect(r() * 236, r() * 236, 4 + r() * 10, 2 + r() * 3);
+  }
+  return c;
+})();
+
+// Relieve del canvas: granitos con luz arriba a la izquierda y sombra abajo a la derecha.
+const lienzoTela = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 240;
+  const x = c.getContext('2d'), r = azar(31);
+  for (let py = 0; py < 240; py += 6) for (let px = 0; px < 240; px += 6) {
+    const cx = px + r() * 5, cy = py + r() * 5, t = 1.6 + r() * 1.6;
+    [[1.3, negro(.35 + r() * .3)], [-.9, blanco(.3 + r() * .3)]].forEach(([d, color]) => {
+      x.fillStyle = color; x.beginPath(); x.arc(cx + d, cy + d, t, 0, 7); x.fill();
+    });
+  }
+  return c;
+})();
+
+// La obra impresa: imagen + textura del soporte + reflejo según el acabado.
+function imprimir(x, y, w, h, s, radio = 0) {
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, radio); ctx.clip();
+  ctx.drawImage(obra, x, y, w, h);
+  if (E.superficie === 'canvas') {
+    const tela = ctx.createPattern(lienzoTela, 'repeat');
+    tela.setTransform(new DOMMatrix().scale(Math.max(s / 30, .55)));
+    ctx.globalAlpha = .18; rect(x, y, w, h, tela); ctx.globalAlpha = 1;
+  } else textura(x, y, w, h);
+  if (E.brillo === 'brillo') {
+    rect(x, y, w, h, degradado(x, y, x + w, y + h, [
+      [0, blanco(.05)], [.2, blanco(.22)], [.34, blanco(.03)], [.5, 'transparent'],
+      [.58, blanco(.11)], [.66, 'transparent'], [1, negro(.05)]]));
+  } else rect(x, y, w, h, 'rgba(190,185,180,.07)'); // el mate suaviza apenas los negros
+  if (radio) { // la tela dobla sobre el bastidor: luz arriba e izquierda, sombra abajo y derecha
+    const d = radio * 2.2;
+    const luz = [[0, negro(.22)], [.3, blanco(.28)], [1, 'transparent']];
+    const sombra = [[0, negro(.4)], [.4, negro(.14)], [1, 'transparent']];
+    rect(x, y, w, d, degradado(0, y, 0, y + d, luz));
+    rect(x, y, d, h, degradado(x, 0, x + d, 0, luz));
+    rect(x, y + h - d, w, d, degradado(0, y + h, 0, y + h - d, sombra));
+    rect(x + w - d, y, d, h, degradado(x + w, 0, x + w - d, 0, sombra));
+  }
+  ctx.restore();
+}
+
+// Aclara u oscurece una zona (de -60 a 60) sin borrar el dibujo.
+function aclarar(x, y, w, h, lum) {
+  if (!lum) return;
+  const v = Math.round(255 * (lum > 0 ? lum / 100 * .75 : 1 + lum / 100));
+  ctx.globalCompositeOperation = lum > 0 ? 'screen' : 'multiply';
+  rect(x, y, w, h, `rgb(${v},${v},${v})`);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// Un lado de la varilla, dibujado "acostado": y=0 es el borde de afuera, y=a el de adentro.
+function lado(largo, a, luz, semilla) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(largo, 0); ctx.lineTo(largo - a, a); ctx.lineTo(a, a);
+  ctx.closePath(); ctx.clip();
+  rect(0, 0, largo, a, E.color);
+  const r = azar(semilla);
+  if (E.material === 'madera') {
+    const veta = E.color === '#e9e6df' || E.color === '#1b1a19' ? .45 : 1; // pintada: veta apenas visible
+    for (let i = 0; E.acabado === 'veta' && i < a * 1.6; i++) {
+      const y = r() * a, fase = r() * 7, onda = r() * a * .05, per = 120 + r() * 500;
+      ctx.strokeStyle = r() < .7 ? negro((.04 + r() * .2) * veta) : blanco((.03 + r() * .1) * veta);
+      ctx.lineWidth = .5 + r() * 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= largo + 20; x += 20) ctx.lineTo(x, y + Math.sin(x / per + fase) * onda);
+      ctx.stroke();
+    }
+    // Perfil: canto exterior iluminado, frente plano y labio interior que baja.
+    rect(0, 0, largo, a, degradado(0, 0, 0, a, [
+      [0, blanco(.3)], [.07, blanco(.06)], [.12, 'transparent'],
+      [.8, negro(.08)], [.83, blanco(.2)], [.9, negro(.12)], [1, negro(.45)]]));
+  } else {
+    const brillante = E.color === '#c9cdd2', mate = E.color === '#aeb1b4' || E.color === '#6d6e6c';
+    const k = brillante ? 1.35 : mate ? .5 : .8; // cuánto refleja
+    if (mate) for (let i = 0; i < a * 2; i++) { // cepillado, solo en los mates
+      rect(0, r() * a, largo, 1, r() < .5 ? blanco(r() * .08) : negro(r() * .08));
+    }
+    const luces = lista => lista.map(([p, c, v]) => [p, c(Math.min(v * k, 1))]);
+    rect(0, 0, largo, a, degradado(0, 0, 0, a, luces(E.perfil === 'media'
+      // Media caña: superficie curva, oscura en los cantos y con el brillo corrido hacia afuera.
+      ? [[0, negro, .55], [.12, negro, .15], [.34, blanco, .6], [.42, blanco, .35], [.62, negro, .08], [.85, negro, .35], [1, negro, .65]]
+      // Chata: frente plano con un filo de luz en cada canto.
+      : [[0, blanco, .65], [.08, blanco, .08], [.5, blanco, .04], [.88, negro, .1], [.9, blanco, .4], [1, negro, .45]])));
+    if (brillante) rect(0, 0, largo, a, degradado(0, 0, largo, 0, // reflejos a lo largo del metal
+      [[0, 'transparent'], [.22, blanco(.35)], [.38, negro(.18)], [.62, 'transparent'], [.8, blanco(.25)], [1, negro(.1)]]));
+  }
+  const lum = E.material === 'madera' ? +$('luminosidad').value : 0;
+  aclarar(0, 0, largo, a, lum);
+  rect(0, 0, largo, a, luz >= 0 ? blanco(luz) : negro(-luz));
+  ctx.restore();
+}
+
+// Los cuatro lados cortados a 45°. La luz viene de arriba a la izquierda.
+function varilla(x, y, w, h, a) {
+  [[x, y, 0, w, .1, 11], [x + w, y, Math.PI / 2, h, -.14, 23],
+   [x + w, y + h, Math.PI, w, -.24, 37], [x, y + h, -Math.PI / 2, h, .02, 53]]
+  .forEach(([px, py, giro, largo, luz, semilla]) => {
+    ctx.save(); ctx.translate(px, py); ctx.rotate(giro); lado(largo, a, luz, semilla); ctx.restore();
+  });
+  ctx.lineWidth = 1.2; ctx.strokeStyle = negro(.35); ctx.beginPath(); // juntas de las esquinas
+  [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]
+    .forEach(([px, py, dx, dy]) => { ctx.moveTo(px, py); ctx.lineTo(px + dx * a, py + dy * a); });
+  ctx.stroke();
+}
+
+// Sombra que el marco tira hacia adentro del hueco.
+function sombraInterior(x, y, w, h, d) {
+  if (d <= 0) return;
+  rect(x, y, w, d, degradado(0, y, 0, y + d, [[0, negro(.42)], [1, 'transparent']]));
+  rect(x, y, d, h, degradado(x, 0, x + d, 0, [[0, negro(.3)], [1, 'transparent']]));
+  rect(x, y + h - d / 4, w, d / 4, degradado(0, y + h, 0, y + h - d / 4, [[0, negro(.15)], [1, 'transparent']]));
+}
+
+// Sombra suave en los cuatro bordes: ancha para el volumen y angosta donde apoya el marco.
+function sombraBorde(x, y, w, h, d, fuerza) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const g = d * 3;
+  [[d, d * .15, d * .25, .5], [d * .22, 0, d * .08, .45]].forEach(([borroso, dx, dy, alfa]) => {
+    ctx.shadowColor = negro(alfa * fuerza); ctx.shadowBlur = borroso * 1.6;
+    ctx.shadowOffsetX = dx; ctx.shadowOffsetY = dy;
+    ctx.beginPath();
+    ctx.rect(x - g, y - g, w + 2 * g, h + 2 * g);
+    ctx.rect(x, y, w, h); // agujero: solo la sombra cae adentro
+    ctx.fillStyle = '#000'; ctx.fill('evenodd');
+  });
+  ctx.restore();
+}
+
+function sombraPared(x, y, w, h, s, radio = 0) {
+  ctx.save();
+  [[1.4 * s, 3 * s, .3], [.35 * s, .6 * s, .35]].forEach(([dy, borroso, alfa]) => {
+    ctx.shadowColor = negro(alfa); ctx.shadowBlur = borroso;
+    ctx.shadowOffsetX = dy * .55; ctx.shadowOffsetY = dy;
+    ctx.fillStyle = '#555'; ctx.beginPath(); ctx.roundRect(x, y, w, h, radio); ctx.fill();
+  });
+  ctx.restore();
+}
+
+// Corte en bisel del paspartú: se ve el alma blanca del cartón.
+function bisel(x, y, w, h, b) {
+  const lados = [
+    [[x - b, y - b], [x + w + b, y - b], [x + w, y], [x, y], '#c9c6bd'],
+    [[x - b, y - b], [x, y], [x, y + h], [x - b, y + h + b], '#d9d6ce'],
+    [[x + w + b, y - b], [x + w + b, y + h + b], [x + w, y + h], [x + w, y], '#f4f2ec'],
+    [[x - b, y + h + b], [x, y + h], [x + w, y + h], [x + w + b, y + h + b], '#fffdf8'],
+  ];
+  lados.forEach(([p1, p2, p3, p4, color]) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(...p1);
+    [p2, p3, p4].forEach(p => ctx.lineTo(...p)); ctx.closePath(); ctx.fill();
+  });
+}
+
+// Continúa la imagen por fuera de sus bordes (x, y, w, h es donde está la obra).
+function continuarImagen(x, y, w, h, hx, hy, hw, hh) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(hx, hy, hw, hh); ctx.clip();
+  if (E.trama === 'espejo') { // ocho copias reflejadas: cada borde empalma consigo mismo
+    for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      ctx.save();
+      ctx.translate(x + w / 2 + i * w, y + h / 2 + j * h);
+      ctx.scale(i ? -1 : 1, j ? -1 : 1);
+      ctx.drawImage(obra, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+  } else if (E.trama === 'ampliada') { // la misma foto más grande, en foco y sin deformar
+    const k = Math.max(hw / obra.width, hh / obra.height);
+    ctx.drawImage(obra, hx + (hw - obra.width * k) / 2, hy + (hh - obra.height * k) / 2, obra.width * k, obra.height * k);
+  } else if (E.trama === 'propio') {
+    // A la misma escala que la obra y centrado, así el dibujo empalma. Si no llega a cubrir, se agranda.
+    const f = fondoPropio, k = Math.max(w / obra.width, hw / f.width, hh / f.height);
+    ctx.drawImage(f, x + (w - f.width * k) / 2, y + (h - f.height * k) / 2, f.width * k, f.height * k);
+  } else { // achicar mucho y volver a agrandar la desenfoca (funciona en cualquier navegador)
+    const reducir = (img, ancho) => {
+      const c = document.createElement('canvas');
+      c.width = ancho; c.height = Math.max(1, Math.round(ancho * hh / hw));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    };
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(reducir(reducir(reducir(obra, 96), 24), 192), hx, hy, hw, hh);
+  }
+  ctx.restore();
+}
+
+function dibujar() {
+  const W = lienzo.width, H = lienzo.height;
+  const lMayor = ladoMayor;
+  const prop = obra.width / obra.height;
+  const aw = prop >= 1 ? lMayor : lMayor * prop;
+  const ah = prop >= 1 ? lMayor / prop : lMayor;
+  const marco = E.tipo === 'ninguno' ? 0 : +$('ancho').value * (E.tipo === 'flotante' ? .5 : 1);
+  const invertido = E.tipo === 'invertido'; // finito, con la obra al ras y sin vidrio
+  const bastidor = E.tipo === 'ninguno' && E.superficie === 'canvas'; // tela sola: no lleva paspartú
+  const conP = E.tipo !== 'flotante' && !invertido && !bastidor && E.paspartu === 'si';
+  const separacion = E.ajuste === 'filo' ? 0 : +$('separacion').value;
+  const interior = conP ? +$('margen').value : E.tipo === 'flotante' ? separacion : invertido ? +$('ranura').value : 0; // margen o ranura
+  // Con paspartú: o tapa 5 mm de la foto, o se abre más y deja ver el papel blanco.
+  const extra = !conP ? 0 : E.montaje === 'pisa' ? -.5 : +$('borde').value;
+  const tw = aw + 2 * (extra + interior + marco), th = ah + 2 * (extra + interior + marco);
+  const s = Math.min(W * .84 / tw, H * .82 / th); // píxeles por centímetro
+  const x = (W - tw * s) / 2, y = (H - th * s) / 2, w = tw * s, h = th * s;
+  const m = marco * s, i = interior * s;
+
+  rect(0, 0, W, H, E.pared); textura(0, 0, W, H);
+  rect(0, 0, W, H, degradado(0, 0, W, H, [[0, blanco(.14)], [.5, 'transparent'], [1, negro(.2)]]));
+  // En canvas el borde es redondeado, salvo que lo tape el marco clásico o el paspartú.
+  const radio = E.superficie === 'canvas' && E.tipo !== 'clasico' && !conP ? .45 * s : 0;
+  sombraPared(x, y, w, h, invertido || (radio && !m) ? s * 2.2 : s, m ? 0 : radio); // el bastidor lo separa más de la pared
+
+  const hx = x + m, hy = y + m, hw = w - 2 * m, hh = h - 2 * m; // hueco del marco
+  const e = extra * s;
+  const vx = hx + i, vy = hy + i, vw = aw * s + 2 * e, vh = ah * s + 2 * e; // ventana
+  const ox = vx + e, oy = vy + e, ow = aw * s, oh = ah * s;                 // obra
+
+  if (E.tipo === 'flotante') {
+    if (i) {
+      rect(hx, hy, hw, hh, E.fondo);
+      if (['espejo', 'difuso', 'ampliada'].includes(E.trama) || (E.trama === 'propio' && fondoPropio)) {
+        continuarImagen(ox, oy, ow, oh, hx, hy, hw, hh);
+      } else if (E.trama === 'rustico') {
+        const trama = ctx.createPattern(arpillera, 'repeat');
+        trama.setTransform(new DOMMatrix().scale(s / 40)); // un hilo cada 2 mm
+        rect(hx, hy, hw, hh, trama);
+        ctx.globalAlpha = .35; rect(hx, hy, hw, hh, E.fondo); ctx.globalAlpha = 1; // suaviza la trama
+      } else textura(hx, hy, hw, hh);
+      aclarar(hx, hy, hw, hh, +$('luz-fondo').value);
+      sombraBorde(hx, hy, hw, hh, Math.min(i, s) * .9, 1);
+      sombraPared(ox, oy, ow, oh, s * .45, radio);
+    } else if (radio) rect(ox, oy, ow, oh, '#111'); // fondo que asoma en las esquinas
+    imprimir(ox, oy, ow, oh, s, radio);
+    if (!radio) {
+      rect(ox, oy, ow, 2, blanco(.35)); rect(ox, oy, 2, oh, blanco(.2));
+      rect(ox, oy + oh - 3, ow, 3, negro(.35)); rect(ox + ow - 3, oy, 3, oh, negro(.35));
+    }
+    if (!i) sombraBorde(ox, oy, ow, oh, .4 * s, .8);
+  } else if (conP) {
+    rect(hx, hy, hw, hh, E.pColor); textura(hx, hy, hw, hh);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(vx, vy, vw, vh); ctx.clip();
+    rect(vx, vy, vw, vh, '#fbfaf6'); textura(vx, vy, vw, vh); // papel de la copia
+    imprimir(ox, oy, ow, oh, s);
+    ctx.restore();
+    sombraInterior(vx, vy, vw, vh, .25 * s);
+    const b = .22 * s;
+    bisel(vx, vy, vw, vh, b);
+    ctx.strokeStyle = negro(.16); ctx.lineWidth = 1.5; // filo del corte
+    ctx.strokeRect(vx - b, vy - b, vw + 2 * b, vh + 2 * b);
+    sombraBorde(hx, hy, hw, hh, (m ? 1.6 : .4) * s, m ? 1 : .5);
+  } else if (invertido) {
+    if (i) { // ranura: fondo del color elegido y sombra de la tela
+      rect(hx, hy, hw, hh, E.fondoR); textura(hx, hy, hw, hh);
+      sombraBorde(hx, hy, hw, hh, i * .6, .8);
+      sombraPared(ox, oy, ow, oh, s * .25, radio);
+    } else if (radio) rect(ox, oy, ow, oh, '#111');
+    imprimir(ox, oy, ow, oh, s, radio);
+    if (!radio) { rect(ox, oy, ow, 2, blanco(.3)); rect(ox, oy + oh - 2, ow, 2, negro(.35)); } // canto del papel
+    if (!i) { ctx.strokeStyle = negro(.6); ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(ox, oy, ow, oh, radio); ctx.stroke(); }
+  } else {
+    imprimir(ox, oy, ow, oh, s, radio);
+    if (m) sombraBorde(hx, hy, hw, hh, .6 * s, 1);
+  }
+  if (m) varilla(x, y, w, h, m);
+
+  if (E.tipo === 'clasico' && E.superficie === 'papel') { // reflejo muy suave del vidrio / luz de sala
+    rect(hx, hy, hw, hh, degradado(hx, hy, hx + hw, hy + hh,
+      [[0, blanco(.07)], [.38, blanco(.025)], [.39, 'transparent'], [1, 'transparent']]));
+  }
+
+  const n = v => v.toFixed(1).replace('.0', '').replace('.', ',');
+  [['obra-ancho', aw], ['obra-alto', ah]].forEach(([id, v]) => { // no pisa lo que se está escribiendo
+    if (document.activeElement !== $(id)) $(id).value = Math.round(v * 10) / 10;
+  });
+  $('v-ancho').textContent = n(+$('ancho').value);
+  $('v-margen').textContent = n(+$('margen').value);
+  $('v-separacion').textContent = n(+$('separacion').value);
+  $('v-borde').textContent = n(+$('borde').value);
+  $('op-borde').classList.toggle('oculto', E.montaje !== 'borde');
+  $('op-flotante').classList.toggle('oculto', E.tipo !== 'flotante');
+  $('op-separacion').classList.toggle('oculto', E.ajuste === 'filo');
+  $('colores-f').classList.toggle('oculto', E.trama !== 'liso' && E.trama !== 'rustico');
+  $('op-propio').classList.toggle('oculto', E.trama !== 'propio');
+  $('guia-fondo').textContent = `Ampliá desde el centro, sin cambiar el tamaño de la foto, al menos a ${Math.ceil(obra.width * (aw + 2 * separacion) / aw)} × ${Math.ceil(obra.height * (ah + 2 * separacion) / ah)} píxeles.`;
+  $('op-acabado').classList.toggle('oculto', E.material !== 'madera');
+  $('op-perfil').classList.toggle('oculto', E.material !== 'aluminio');
+  $('medidas').textContent = `Obra ${n(aw)} × ${n(ah)} cm · Medida total aprox. ${n(tw)} × ${n(th)} cm`;
+  $('op-marco').classList.toggle('oculto', E.tipo === 'ninguno');
+  $('op-paspartu').classList.toggle('oculto', E.tipo === 'flotante' || invertido || bastidor);
+  $('op-ranura').classList.toggle('oculto', !invertido);
+  $('op-color-ranura').classList.toggle('oculto', !+$('ranura').value);
+  $('op-luminosidad').classList.toggle('oculto', E.material !== 'madera');
+  const l = +$('luminosidad').value;
+  $('v-luminosidad').textContent = (l > 0 ? '+' : '') + l;
+  const lf = +$('luz-fondo').value;
+  $('v-luz-fondo').textContent = (lf > 0 ? '+' : '') + lf;
+  $('v-ranura').textContent = +$('ranura').value ? n(+$('ranura').value) + ' cm' : 'al ras';
+  $('op-paspartu2').classList.toggle('oculto', E.paspartu === 'no');
+}
+
+// El invertido usa varillas mucho más finas que el resto.
+function anchoSugerido() {
+  const fino = E.tipo === 'invertido', a = $('ancho');
+  a.min = fino ? .3 : .8; a.max = fino ? 2 : 8;
+  a.value = fino ? .6 : E.material === 'madera' ? 2.5 : 1.2;
+}
+
+function muestras(cont, lista, clave) {
+  $(cont).innerHTML = '';
+  lista.forEach(([nombre, color]) => {
+    const b = document.createElement('button');
+    b.className = 'color' + (E[clave] === color ? ' on' : '');
+    b.style.background = color; b.title = nombre; b.setAttribute('aria-label', nombre);
+    b.onclick = () => { E[clave] = color; muestras(cont, lista, clave); dibujar(); };
+    $(cont).appendChild(b);
+  });
+}
+
+const marcas = [];
+document.querySelectorAll('[data-grupo]').forEach(g => {
+  const clave = g.dataset.grupo;
+  const marcar = () => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === E[clave]));
+  g.onclick = ev => {
+    if (!ev.target.dataset.v) return;
+    const antes = E[clave];
+    E[clave] = ev.target.dataset.v;
+    if (clave === 'tipo' && (antes === 'invertido') !== (E.tipo === 'invertido')) {
+      anchoSugerido();
+      E.superficie = E.tipo === 'invertido' ? 'canvas' : 'papel';
+    }
+    if (clave === 'material') {
+      E.color = COLORES[E.material][1][1];
+      muestras('colores', COLORES[E.material], 'color');
+      anchoSugerido();
+    }
+    marcas.forEach(f => f()); dibujar();
+  };
+  marcas.push(marcar); marcar();
+});
+
+['obra-ancho', 'obra-alto'].forEach(id => {
+  $(id).oninput = () => {
+    const v = +$(id).value, prop = obra.width / obra.height;
+    if (v < 5 || v > 300) return;
+    ladoMayor = id === 'obra-ancho' ? (prop >= 1 ? v : v / prop) : (prop >= 1 ? v * prop : v);
+    dibujar();
+  };
+  $(id).onblur = dibujar;
+});
+['ancho', 'margen', 'separacion', 'borde', 'ranura', 'luminosidad', 'luz-fondo'].forEach(id => $(id).oninput = dibujar);
+$('archivo').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { obra = img; fondoPropio = null; $('archivo-fondo').value = ''; dibujar(); URL.revokeObjectURL(img.src); };
+  img.onerror = () => alert('No se pudo abrir esa imagen. Probá con un JPG o PNG.');
+  img.src = URL.createObjectURL(f);
+};
+$('archivo-fondo').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { fondoPropio = img; dibujar(); URL.revokeObjectURL(img.src); };
+  img.onerror = () => alert('No se pudo abrir esa imagen. Probá con un JPG o PNG.');
+  img.src = URL.createObjectURL(f);
+};
+$('guardar').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'enmarcado.jpg'; a.href = lienzo.toDataURL('image/jpeg', .92); a.click();
+};
+
+muestras('colores', COLORES[E.material], 'color');
+muestras('colores-p', PASPARTU, 'pColor');
+muestras('colores-f', FONDOS, 'fondo');
+muestras('colores-r', FONDOS, 'fondoR');
+muestras('colores-pared', PAREDES, 'pared');
+dibujar();
+</script>
+</body>
+</html>

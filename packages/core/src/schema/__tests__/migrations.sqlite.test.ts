@@ -222,6 +222,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0096_conjunto",
       "0097_artista_whatsapp",
       "0098_lugar_captura",
+      "0099_obsequio_costos_copia",
     ]);
   });
 
@@ -772,5 +773,35 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "SELECT siguiente_numero FROM artista_contador WHERE id = 1",
     );
     expect(next).toEqual([{ siguiente_numero: 2 }]);
+  });
+  it("0099 pasa los costos de la venta a la copia vendida, y acepta obsequio / donada / obsequiada", async () => {
+    const db = adaptNodeSqlite(new DatabaseSync(":memory:"));
+    const hasta0098 = ALL_MIGRATIONS.filter((m) => m.name < "0099");
+    await applyMigrations(db, hasta0098);
+    await db.execute("INSERT INTO artista (nombre_completo) VALUES ('A')");
+    await db.execute("INSERT INTO obra (titulo, categoria_obra, artista_id, es_seriada) VALUES ('O', 'Fotografia', 1, 1)");
+    await db.execute(
+      "INSERT INTO ejemplar (obra_id, tipo, indice, total_ediciones, numero, estado) VALUES (1, 'edicion', 1, 3, '1/3', 'vendida')",
+    );
+    await db.execute(
+      "INSERT INTO venta (obra_id, ejemplar_id, comprador_nombre, fecha_venta, valor_venta, moneda, costo_enmarcado, costo_seguro) VALUES (1, 1, 'C', '2026-01-01', 100, 'USD', 25, 5)",
+    );
+    await db.execute("UPDATE ejemplar SET venta_id = 1 WHERE id = 1");
+
+    await applyMigrations(db, ALL_MIGRATIONS);
+
+    const ej = await db.query<{ moneda_costos: string; costo_enmarcado: number; costo_seguro: number; venta_id: number }>(
+      "SELECT moneda_costos, costo_enmarcado, costo_seguro, venta_id FROM ejemplar WHERE id = 1",
+    );
+    expect(ej[0]).toEqual({ moneda_costos: "USD", costo_enmarcado: 25, costo_seguro: 5, venta_id: 1 });
+    const v = await db.query<{ costo_enmarcado: number | null }>("SELECT costo_enmarcado FROM venta WHERE id = 1");
+    expect(v[0].costo_enmarcado).toBeNull();
+
+    await db.execute(
+      "INSERT INTO venta (obra_id, tipo, comprador_nombre, fecha_venta, valor_venta) VALUES (1, 'obsequio', 'D', '2026-02-01', 0)",
+    );
+    await db.execute("UPDATE ejemplar SET estado = 'obsequiada' WHERE id = 1");
+    await db.execute("UPDATE ejemplar SET estado = 'donada' WHERE id = 1");
+    await db.execute("UPDATE obra SET estado = 'donada' WHERE id = 1");
   });
 });

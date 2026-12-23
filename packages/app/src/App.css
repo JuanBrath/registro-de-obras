@@ -1428,6 +1428,8 @@ input[type="date"] {
 }
 
 .obra-card-estado-vendida,
+.obra-card-estado-donada,
+.obra-card-estado-obsequiada,
 .obra-card-estado-reservada,
 .obra-card-estado-coleccion_autor,
 .obra-card-estado-descartada,
@@ -1456,6 +1458,10 @@ input[type="date"] {
   }
 
   :root:not([data-theme="light"]) .obra-card-estado-vendida,
+  :root:not([data-theme="light"]) .obra-card-estado-donada,
+  :root:not([data-theme="light"]) .obra-card-estado-obsequiada,
+.obra-card-estado-donada,
+.obra-card-estado-obsequiada,
   :root:not([data-theme="light"]) .obra-card-estado-reservada,
   :root:not([data-theme="light"]) .obra-card-estado-coleccion_autor,
   :root:not([data-theme="light"]) .obra-card-estado-descartada,
@@ -1484,6 +1490,8 @@ input[type="date"] {
 }
 
 :root[data-theme="dark"] .obra-card-estado-vendida,
+.obra-card-estado-donada,
+.obra-card-estado-obsequiada,
 :root[data-theme="dark"] .obra-card-estado-reservada,
 :root[data-theme="dark"] .obra-card-estado-coleccion_autor,
 :root[data-theme="dark"] .obra-card-estado-descartada,
@@ -4773,6 +4781,33 @@ button {
 .campo-aviso {
   display: block;
   font-size: 0.85rem;
+}
+.campo-aviso-ok {
+  color: #2e7d32;
+}
+
+/* Igual que .obra-form: el formulario de venta / reserva / obsequio (donde se cargan los datos del comprador) no se
+   ensancha más que su columna, y sus campos y filas de dos campos nunca se salen del borde derecho ni se encimán. */
+.venta-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+.venta-form label,
+.venta-form fieldset,
+.venta-form > div {
+  min-width: 0;
+}
+.venta-form :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.venta-form fieldset {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.venta-form label > div {
+  min-width: 0;
 }
 .artista-selector-row {
   width: 100%;

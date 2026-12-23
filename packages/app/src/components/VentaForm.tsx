@@ -103,6 +103,9 @@ export function VentaForm({
   const [tipo, setTipo] = useState<TipoVenta>(existingVenta?.tipo ?? "venta");
   const esVenta = tipo === "venta";
   const esDonacion = tipo === "donacion";
+  const esObsequio = tipo === "obsequio";
+  // Donación y obsequio no tienen valor comercial: se cargan igual.
+  const sinValor = esDonacion || esObsequio;
   const esReserva = tipo === "reserva";
 
   const [clientes, setClientes] = useState<ClienteOption[]>([]);
@@ -137,19 +140,6 @@ export function VentaForm({
   );
   const [arancelesMonto, setArancelesMonto] = useState(
     existingVenta?.arancelesMonto != null ? String(existingVenta.arancelesMonto) : "",
-  );
-  const [costoEnmarcado, setCostoEnmarcado] = useState(
-    existingVenta?.costoEnmarcado != null ? String(existingVenta.costoEnmarcado) : "",
-  );
-  const [costoPeana, setCostoPeana] = useState(existingVenta?.costoPeana != null ? String(existingVenta.costoPeana) : "");
-  const [costoEmbalaje, setCostoEmbalaje] = useState(
-    existingVenta?.costoEmbalaje != null ? String(existingVenta.costoEmbalaje) : "",
-  );
-  const [costoTransporte, setCostoTransporte] = useState(
-    existingVenta?.costoTransporte != null ? String(existingVenta.costoTransporte) : "",
-  );
-  const [costoSeguro, setCostoSeguro] = useState(
-    existingVenta?.costoSeguro != null ? String(existingVenta.costoSeguro) : "",
   );
   const [estadoPago, setEstadoPago] = useState<EstadoPago | "">(existingVenta?.estadoPago ?? "");
   const [metodoPago, setMetodoPago] = useState(existingVenta?.metodoPago ?? "");
@@ -203,11 +193,6 @@ export function VentaForm({
       tipoCambio: existingVenta?.tipoCambio != null ? String(existingVenta.tipoCambio) : "",
       retencionesMonto: existingVenta?.retencionesMonto != null ? String(existingVenta.retencionesMonto) : "",
       arancelesMonto: existingVenta?.arancelesMonto != null ? String(existingVenta.arancelesMonto) : "",
-      costoEnmarcado: existingVenta?.costoEnmarcado != null ? String(existingVenta.costoEnmarcado) : "",
-      costoPeana: existingVenta?.costoPeana != null ? String(existingVenta.costoPeana) : "",
-      costoEmbalaje: existingVenta?.costoEmbalaje != null ? String(existingVenta.costoEmbalaje) : "",
-      costoTransporte: existingVenta?.costoTransporte != null ? String(existingVenta.costoTransporte) : "",
-      costoSeguro: existingVenta?.costoSeguro != null ? String(existingVenta.costoSeguro) : "",
       estadoPago: existingVenta?.estadoPago ?? "",
       metodoPago: existingVenta?.metodoPago ?? "",
       fechaCobro: existingVenta?.fechaCobro ?? "",
@@ -247,11 +232,6 @@ export function VentaForm({
       tipoCambio,
       retencionesMonto,
       arancelesMonto,
-      costoEnmarcado,
-      costoPeana,
-      costoEmbalaje,
-      costoTransporte,
-      costoSeguro,
       estadoPago,
       metodoPago,
       fechaCobro,
@@ -375,31 +355,31 @@ export function VentaForm({
     setError(null);
     try {
       const { db } = context!;
-      const valorVentaNum = esDonacion ? 0 : parseFloat(valorVenta) || 0;
+      const valorVentaNum = sinValor ? 0 : parseFloat(valorVenta) || 0;
       const senaMontoNum = esReserva && senaMonto !== "" ? parseFloat(senaMonto) || 0 : null;
       const senaMonedaVal = senaMontoNum != null ? senaMoneda : null;
-      const aplica = !esDonacion && esGaleria && aplicaComision;
+      const aplica = !sinValor && esGaleria && aplicaComision;
       const porcentaje = aplica ? parseFloat(porcentajeComision) || 0 : null;
       const montoComisionNum = aplica ? parseFloat(montoComision) || 0 : 0;
       const montoNetoArtista = aplica ? valorVentaNum - montoComisionNum : valorVentaNum;
-      const aplicaIva = !esDonacion && esGaleria && ivaPorcentaje !== "";
+      const aplicaIva = !sinValor && esGaleria && ivaPorcentaje !== "";
       const ivaPorcentajeNum = aplicaIva ? parseFloat(ivaPorcentaje) || 0 : null;
       const ivaMontoNum = aplicaIva ? parseFloat(ivaMonto) || 0 : null;
 
-      const precioListaNum = !esDonacion && precioLista !== "" ? parseFloat(precioLista) || 0 : null;
-      const motivoDescuentoVal = !esDonacion ? motivoDescuento || null : null;
-      const tipoCambioNum = !esDonacion && tipoCambio !== "" ? parseFloat(tipoCambio) || 0 : null;
-      const aplicaFiscalExtra = !esDonacion && esGaleria;
+      const precioListaNum = !sinValor && precioLista !== "" ? parseFloat(precioLista) || 0 : null;
+      const motivoDescuentoVal = !sinValor ? motivoDescuento || null : null;
+      const tipoCambioNum = !sinValor && tipoCambio !== "" ? parseFloat(tipoCambio) || 0 : null;
+      const aplicaFiscalExtra = !sinValor && esGaleria;
       const retencionesMontoNum = aplicaFiscalExtra && retencionesMonto !== "" ? parseFloat(retencionesMonto) || 0 : null;
       const arancelesMontoNum = aplicaFiscalExtra && arancelesMonto !== "" ? parseFloat(arancelesMonto) || 0 : null;
-      const costoEnmarcadoNum = !esDonacion && costoEnmarcado !== "" ? parseFloat(costoEnmarcado) || 0 : null;
-      const costoPeanaNum = !esDonacion && costoPeana !== "" ? parseFloat(costoPeana) || 0 : null;
-      const costoEmbalajeNum = !esDonacion && costoEmbalaje !== "" ? parseFloat(costoEmbalaje) || 0 : null;
-      const costoTransporteNum = !esDonacion && costoTransporte !== "" ? parseFloat(costoTransporte) || 0 : null;
-      const costoSeguroNum = !esDonacion && costoSeguro !== "" ? parseFloat(costoSeguro) || 0 : null;
-      const estadoPagoVal = !esDonacion && estadoPago !== "" ? estadoPago : null;
-      const metodoPagoVal = !esDonacion ? metodoPago || null : null;
-      const fechaCobroVal = !esDonacion && fechaCobro !== "" ? fechaCobro : null;
+      const costoEnmarcadoNum = existingVenta?.costoEnmarcado ?? null;
+      const costoPeanaNum = existingVenta?.costoPeana ?? null;
+      const costoEmbalajeNum = existingVenta?.costoEmbalaje ?? null;
+      const costoTransporteNum = existingVenta?.costoTransporte ?? null;
+      const costoSeguroNum = existingVenta?.costoSeguro ?? null;
+      const estadoPagoVal = !sinValor && estadoPago !== "" ? estadoPago : null;
+      const metodoPagoVal = !sinValor ? metodoPago || null : null;
+      const fechaCobroVal = !sinValor && fechaCobro !== "" ? fechaCobro : null;
       const estadoLiquidacionVal = aplicaFiscalExtra && estadoLiquidacion !== "" ? estadoLiquidacion : null;
       const droitSuiteAplicaVal = aplicaFiscalExtra && droitSuiteAplica;
       const droitSuitePorcentajeNum = droitSuiteAplicaVal ? parseFloat(droitSuitePorcentaje) || 0 : null;
@@ -408,7 +388,7 @@ export function VentaForm({
       const ciudadEntregaVal = ciudadEntrega || null;
       const paisEntregaVal = paisEntrega || null;
       const clausulaReventaVal = clausulaReventa || null;
-      const asesorVentaVal = !esDonacion ? asesorVenta || null : null;
+      const asesorVentaVal = !sinValor ? asesorVenta || null : null;
 
       if (existingVenta) {
         await db.transaction(async (tx) => {
@@ -470,7 +450,7 @@ export function VentaForm({
           );
           await tx.execute(`INSERT INTO historial_evento (obra_id, tipo, descripcion) VALUES (?, 'edicion', ?)`, [
             obraId,
-            `${esVenta ? "Venta" : esDonacion ? "Donación" : "Reserva"} editada`,
+            `${esVenta ? "Venta" : esDonacion ? "Donación" : esObsequio ? "Obsequio" : "Reserva"} editada`,
           ]);
         });
       } else {
@@ -545,7 +525,7 @@ export function VentaForm({
             ],
           );
           const ventaId = insertVenta.lastInsertId;
-          const nuevoEstado = esReserva ? "reservada" : "vendida";
+          const nuevoEstado = esReserva ? "reservada" : esDonacion ? "donada" : esObsequio ? "obsequiada" : "vendida";
 
           if (ejemplarId) {
             await tx.execute("UPDATE ejemplar SET estado = ?, venta_id = ? WHERE id = ?", [nuevoEstado, ventaId, ejemplarId]);
@@ -566,7 +546,9 @@ export function VentaForm({
               ? `Venta registrada — certificado #${numeroCertificado}`
               : esDonacion
                 ? "Donación registrada"
-                : "Reserva registrada",
+                : esObsequio
+                  ? "Obsequio registrado"
+                  : "Reserva registrada",
           ]);
         });
       }
@@ -588,7 +570,9 @@ export function VentaForm({
               ? t("common.editarVenta")
               : esDonacion
                 ? t("common.editarDonacion")
-                : t("common.editarReserva")
+                : esObsequio
+                  ? t("common.editarObsequio")
+                  : t("common.editarReserva")
             : t("ventaForm.tituloNuevo")}
         </h3>
         <button
@@ -617,6 +601,10 @@ export function VentaForm({
           <label>
             <input type="radio" name="tipo-venta" checked={esDonacion} onChange={() => setTipo("donacion")} />
             {t("common.donacion")}
+          </label>
+          <label>
+            <input type="radio" name="tipo-venta" checked={esObsequio} onChange={() => setTipo("obsequio")} />
+            {t("common.obsequio")}
           </label>
         </fieldset>
       )}
@@ -695,26 +683,26 @@ export function VentaForm({
       </fieldset>
 
       <label>
-        {esVenta ? t("ventaForm.fechaVenta") : esDonacion ? t("ventaForm.fechaDonacion") : t("ventaForm.fechaReserva")}{" "}
+        {esVenta ? t("ventaForm.fechaVenta") : esDonacion ? t("ventaForm.fechaDonacion") : esObsequio ? t("ventaForm.fechaObsequio") : t("ventaForm.fechaReserva")}{" "}
         <BotonCalendario valorIso={fechaVenta} onChangeIso={setFechaVenta} />
         <CampoFecha valorIso={fechaVenta} onChangeIso={setFechaVenta} required />
       </label>
 
       <label>
-        {esVenta ? t("ventaForm.lugarVenta") : esDonacion ? t("ventaForm.lugarDonacion") : t("ventaForm.lugarReserva")}{" "}
+        {esVenta ? t("ventaForm.lugarVenta") : esDonacion ? t("ventaForm.lugarDonacion") : esObsequio ? t("ventaForm.lugarObsequio") : t("ventaForm.lugarReserva")}{" "}
         <HelpIcon fieldKey="lugar_venta" />
         <input type="text" value={lugarVenta} onChange={(e) => setLugarVenta(e.target.value)} />
       </label>
 
-      {!esDonacion && (
+      {!sinValor && (
         <label>
           {t("ventaForm.asesorVentaLabel")} <HelpIcon fieldKey="asesor_venta" />
           <input type="text" value={asesorVenta} onChange={(e) => setAsesorVenta(e.target.value)} />
         </label>
       )}
 
-      {esDonacion ? (
-        <p className="field-note">{t("ventaForm.notaSinValorComercial")}</p>
+      {sinValor ? (
+        <p className="field-note">{t(esObsequio ? "ventaForm.notaSinValorComercialObsequio" : "ventaForm.notaSinValorComercial")}</p>
       ) : (
         <div className="venta-form-valor-row">
           <label>
@@ -755,7 +743,7 @@ export function VentaForm({
         </div>
       )}
 
-      {!esDonacion && (
+      {!sinValor && (
         <>
           <div className="venta-form-row-2">
             <label>
@@ -774,40 +762,6 @@ export function VentaForm({
               <input type="number" min={0} step="0.0001" value={tipoCambio} onChange={(e) => setTipoCambio(e.target.value)} />
             </label>
           )}
-
-          <fieldset>
-            <legend>{t("ventaForm.costosAsociadosLegend")}</legend>
-            <div className="venta-form-row-2">
-              <label>
-                {t("ventaForm.costoEnmarcadoLabel")}
-                <input type="number" min={0} step="0.01" value={costoEnmarcado} onChange={(e) => setCostoEnmarcado(e.target.value)} />
-              </label>
-              <label>
-                {t("ventaForm.costoPeanaLabel")}
-                <input type="number" min={0} step="0.01" value={costoPeana} onChange={(e) => setCostoPeana(e.target.value)} />
-              </label>
-            </div>
-            <div className="venta-form-row-2">
-              <label>
-                {t("ventaForm.costoEmbalajeLabel")}
-                <input type="number" min={0} step="0.01" value={costoEmbalaje} onChange={(e) => setCostoEmbalaje(e.target.value)} />
-              </label>
-              <label>
-                {t("ventaForm.costoTransporteLabel")}
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={costoTransporte}
-                  onChange={(e) => setCostoTransporte(e.target.value)}
-                />
-              </label>
-            </div>
-            <label>
-              {t("ventaForm.costoSeguroLabel")} <HelpIcon fieldKey="costo_seguro_venta" />
-              <input type="number" min={0} step="0.01" value={costoSeguro} onChange={(e) => setCostoSeguro(e.target.value)} />
-            </label>
-          </fieldset>
 
           <fieldset>
             <legend>{t("ventaForm.condicionPagoLegend")}</legend>
@@ -836,7 +790,7 @@ export function VentaForm({
         </>
       )}
 
-      {esGaleria && !esDonacion && (
+      {esGaleria && !sinValor && (
         <>
           <label>
             <input type="checkbox" checked={aplicaComision} onChange={(e) => setAplicaComision(e.target.checked)} />
@@ -983,7 +937,9 @@ export function VentaForm({
                 ? t("ventaForm.confirmarVenta")
                 : esDonacion
                   ? t("ventaForm.confirmarDonacion")
-                  : t("ventaForm.confirmarReserva")}
+                  : esObsequio
+                    ? t("ventaForm.confirmarObsequio")
+                    : t("ventaForm.confirmarReserva")}
         </button>
         <button type="button" onClick={handleVolverClick} disabled={submitting}>
           {t("common.back")}

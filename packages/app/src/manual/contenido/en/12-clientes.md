@@ -14,12 +14,12 @@ On the home screen, click **Clients**. You see the **Registered clients**. If th
    - **Client type**: **Private collector**, **Gallery/Dealer**, **Company/Institution** or **Decorator/Architect**.
    - **Address**, **City**, **Country**.
    - **Email** and **Phone**.
-   - **CUIT**.
+   - **CUIT**: 11 digits. If the client is from Argentina (or you leave the country empty) it is required when adding them, and the program checks that it is valid.
    - **Interest profile**: favorite themes, techniques or formats (for example, "prefers natural wood frames").
    - **Notes**.
 3. Click **Add client**. To leave without saving, **Cancel**.
 
-> Clients are also created automatically: when you record a sale and type a new buyer without choosing one from the list, the program creates the client with those details. See [Sales, reservations and donations](cap:ventas).
+> Clients are also created automatically: when you record a sale and type a new buyer without choosing one from the list, the program creates the client with those details. See [Sales, reservations, donations and gifts](cap:ventas).
 
 ## Searching for a client
 

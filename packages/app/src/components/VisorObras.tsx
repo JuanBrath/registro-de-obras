@@ -45,6 +45,8 @@ interface InfoObra {
   ejemplares_exhibicion: number;
   ejemplares_reservada: number;
   ejemplares_vendida: number;
+  ejemplares_donada: number;
+  ejemplares_obsequiada: number;
   ejemplares_consignacion: number;
   ejemplares_en_produccion: number;
   ejemplares_coleccion_autor: number;
@@ -61,6 +63,8 @@ const SQL_INFO_OBRA = `
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'exhibicion' THEN 1 ELSE 0 END) as ejemplares_exhibicion,
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'reservada' THEN 1 ELSE 0 END) as ejemplares_reservada,
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'vendida' THEN 1 ELSE 0 END) as ejemplares_vendida,
+         SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'donada' THEN 1 ELSE 0 END) as ejemplares_donada,
+         SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'obsequiada' THEN 1 ELSE 0 END) as ejemplares_obsequiada,
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'consignacion' THEN 1 ELSE 0 END) as ejemplares_consignacion,
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'en_produccion' THEN 1 ELSE 0 END) as ejemplares_en_produccion,
          SUM(CASE WHEN ejemplar.tipo = 'edicion' AND ejemplar.estado = 'coleccion_autor' THEN 1 ELSE 0 END) as ejemplares_coleccion_autor,
@@ -82,6 +86,8 @@ const FRAGMENTOS_ESTADO: { estado: string; key: TranslationKey; campo: keyof Inf
   { estado: "en_produccion", key: "obrasList.fragmentoEnProduccion", campo: "ejemplares_en_produccion" },
   { estado: "coleccion_autor", key: "obrasList.fragmentoColeccionAutor", campo: "ejemplares_coleccion_autor" },
   { estado: "vendida", key: "obrasList.fragmentoVendidas", campo: "ejemplares_vendida" },
+  { estado: "donada", key: "obrasList.fragmentoDonadas", campo: "ejemplares_donada" },
+  { estado: "obsequiada", key: "obrasList.fragmentoObsequiadas", campo: "ejemplares_obsequiada" },
   { estado: "descartada", key: "obrasList.fragmentoDescartadas", campo: "ejemplares_descartada" },
   { estado: "destruida", key: "obrasList.fragmentoDestruidas", campo: "ejemplares_destruida" },
 ];

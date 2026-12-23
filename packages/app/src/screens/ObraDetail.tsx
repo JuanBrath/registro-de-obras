@@ -51,6 +51,7 @@ import { AvisoArchivoOriginal } from "../components/AvisoArchivoOriginal.js";
 import { ArtistaSelector } from "../components/ArtistaSelector.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
+import { CamposCostosCopia, costosCopiaDeFila, costosCopiaParaGuardar, type CostosCopia } from "../components/CamposCostosCopia.js";
 import { NotasLabel } from "../components/NotasLabel.js";
 import { SeccionPlegable } from "../components/SeccionPlegable.js";
 import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
@@ -235,6 +236,13 @@ interface EjemplarRow {
   coa_fecha: string | null;
   valor_seguro: number | null;
   moneda_seguro: string | null;
+  moneda_costos: string | null;
+  costo_impresion: number | null;
+  costo_enmarcado: number | null;
+  costo_peana: number | null;
+  costo_embalaje: number | null;
+  costo_transporte: number | null;
+  costo_seguro: number | null;
   vidrio_proteccion_frontal: string | null;
   sistema_cuelgue: string | null;
   coa_sistema_seguridad: string | null;
@@ -269,7 +277,27 @@ const CAMPOS_DATOS_CARGADOS_EJEMPLAR = [
 ] as const;
 
 /** En una obra sin serie, estados que se comportan como "vendida": la copia ya salio y se genera la siguiente. */
-const ESTADOS_SALIDA_SIN_SERIE: ReadonlySet<string> = new Set(["vendida", "coleccion_autor", "descartada", "destruida"]);
+const ESTADOS_SALIDA_SIN_SERIE: ReadonlySet<string> = new Set([
+  "vendida",
+  "donada",
+  "obsequiada",
+  "coleccion_autor",
+  "descartada",
+  "destruida",
+]);
+
+/** Texto que describe a la copia según el tipo de operación (vendida, reservada, donada u obsequiada). */
+function claveEstadoDeVenta(tipo: string): "common.vendida" | "common.reservada" | "common.donada" | "common.obsequiada" {
+  if (tipo === "venta") return "common.vendida";
+  if (tipo === "donacion") return "common.donada";
+  if (tipo === "obsequio") return "common.obsequiada";
+  return "common.reservada";
+}
+
+/** La donación y el obsequio no tienen valor comercial: se tratan igual. */
+function esSinValorComercial(tipo: string): boolean {
+  return tipo === "donacion" || tipo === "obsequio";
+}
 
 /** Si esta copia ya tiene datos cargados a mano (fecha de impresion, notas, COA, etc.). */
 function tieneDatosCargados(ej: EjemplarRow): boolean {
@@ -1029,7 +1057,8 @@ export function ObraDetail({
                   coa_numero, coa_emisor, coa_fecha, valor_seguro, moneda_seguro, vidrio_proteccion_frontal, sistema_cuelgue,
                   coa_sistema_seguridad, informe_conservacion, dimensiones_soporte_completo, peso,
                   tipo_firma, clasificacion_prueba_especial, instrucciones_manipulacion,
-                  adhesivos_montaje, inscripciones_anotaciones
+                  adhesivos_montaje, inscripciones_anotaciones,
+                  moneda_costos, costo_impresion, costo_enmarcado, costo_peana, costo_embalaje, costo_transporte, costo_seguro
            FROM ejemplar WHERE obra_id = ? ORDER BY tipo, indice`,
           [obraId],
         );
@@ -1182,7 +1211,7 @@ export function ObraDetail({
     if (!venta) return null;
     return `${tInforme(
       "es",
-      venta.tipo === "venta" ? "common.vendida" : venta.tipo === "donacion" ? "common.donada" : "common.reservada",
+      claveEstadoDeVenta(venta.tipo),
     )} — ${venta.comprador_nombre} (${formatFechaDDMMYYYY(venta.fecha_venta)})`;
   }
 
@@ -1342,7 +1371,7 @@ export function ObraDetail({
           const ventaTexto = venta
             ? `${tInforme(
                 "es",
-                venta.tipo === "venta" ? "common.vendida" : venta.tipo === "donacion" ? "common.donada" : "common.reservada",
+                claveEstadoDeVenta(venta.tipo),
               )} — ${venta.comprador_nombre} (${formatFechaDDMMYYYY(venta.fecha_venta)})`
             : "—";
           return [
@@ -1376,7 +1405,7 @@ export function ObraDetail({
   }
 
   function presupuestoBloqueadoPara(estado: string): boolean {
-    return ["vendida", "reservada", "descartada", "coleccion_autor", "destruida"].includes(estado);
+    return ["vendida", "reservada", "donada", "obsequiada", "descartada", "coleccion_autor", "destruida"].includes(estado);
   }
 
   async function handleAbrirInformesVenta(ejemplar: EjemplarRow) {
@@ -1385,7 +1414,7 @@ export function ObraDetail({
     setVentaInformeTarget({ ejemplar, venta });
     const defaultId = !presupuestoBloqueadoPara(ejemplar.estado)
       ? "presupuesto"
-      : venta?.tipo === "donacion"
+      : venta && esSinValorComercial(venta.tipo)
         ? "remito"
         : "comprobante";
     setVentaInformeSeleccionId(defaultId);
@@ -1567,11 +1596,11 @@ export function ObraDetail({
           ivaMonto: venta.iva_monto,
           retencionesMonto: venta.retenciones_monto,
           arancelesMonto: venta.aranceles_monto,
-          costoEnmarcado: venta.costo_enmarcado,
-          costoPeana: venta.costo_peana,
-          costoEmbalaje: venta.costo_embalaje,
-          costoTransporte: venta.costo_transporte,
-          costoSeguro: venta.costo_seguro,
+          costoEnmarcado: ejemplar.costo_enmarcado ?? venta.costo_enmarcado,
+          costoPeana: ejemplar.costo_peana ?? venta.costo_peana,
+          costoEmbalaje: ejemplar.costo_embalaje ?? venta.costo_embalaje,
+          costoTransporte: ejemplar.costo_transporte ?? venta.costo_transporte,
+          costoSeguro: ejemplar.costo_seguro ?? venta.costo_seguro,
           direccionEntrega: venta.direccion_entrega ?? "",
           ciudadEntrega: venta.ciudad_entrega ?? "",
           paisEntrega: venta.pais_entrega ?? "",
@@ -1676,6 +1705,7 @@ export function ObraDetail({
       instruccionesManipulacion: string;
       adhesivosMontaje: string;
       inscripcionesAnotaciones: string;
+      costos: CostosCopia;
     },
   ) {
     if (!context) return;
@@ -1689,7 +1719,9 @@ export function ObraDetail({
            moneda_seguro = ?, vidrio_proteccion_frontal = ?, sistema_cuelgue = ?, coa_sistema_seguridad = ?,
            informe_conservacion = ?, dimensiones_soporte_completo = ?, peso = ?, tipo_firma = ?,
            clasificacion_prueba_especial = ?, instrucciones_manipulacion = ?, adhesivos_montaje = ?,
-           inscripciones_anotaciones = ?
+           inscripciones_anotaciones = ?,
+           moneda_costos = ?, costo_impresion = ?, costo_enmarcado = ?, costo_peana = ?, costo_embalaje = ?,
+           costo_transporte = ?, costo_seguro = ?
          WHERE id = ?`,
         [
           fields.estado,
@@ -1724,6 +1756,7 @@ export function ObraDetail({
           fields.instruccionesManipulacion || null,
           fields.adhesivosMontaje || null,
           fields.inscripcionesAnotaciones || null,
+          ...costosCopiaParaGuardar(fields.costos),
           ejemplarId,
         ],
       );
@@ -2506,7 +2539,7 @@ export function ObraDetail({
         await tx.execute("DELETE FROM venta WHERE id = ?", [venta.id]);
         await tx.execute("INSERT INTO historial_evento (obra_id, tipo, descripcion) VALUES (?, 'cambio_estado', ?)", [
           obraId,
-          `${venta.tipo === "venta" ? "Venta" : venta.tipo === "donacion" ? "Donación" : "Reserva"} anulada (comprador: ${venta.comprador_nombre})`,
+          `${venta.tipo === "venta" ? "Venta" : venta.tipo === "donacion" ? "Donación" : venta.tipo === "obsequio" ? "Obsequio" : "Reserva"} anulada (comprador: ${venta.comprador_nombre})`,
         ]);
       });
       await revisarCopiaSobrante(ejemplarId);
@@ -2570,17 +2603,21 @@ export function ObraDetail({
   const edicionesEjemplares = ejemplares.filter((ej) => ej.tipo === "edicion");
   const pruebasEjemplares = ejemplares.filter((ej) => ej.tipo === "prueba_artista");
   // Colapsado, de la serie se muestra la primera copia que esta en condiciones de ofrecerse (disponible, en
-  // stock, en exhibicion, en consignacion o en produccion); si ninguna lo esta, la primera de todas. El resto
-  // se despliega con el boton "ver mas".
-  const primeraOfrecible = edicionesEjemplares.find((ej) => ESTADOS_OFRECIBLES.has(ej.estado));
+  // stock, en exhibicion, en consignacion o en produccion) y, si existe, la copia anterior a ella; si ninguna
+  // lo esta, la primera de todas. El resto se despliega con el boton "ver mas".
+  const indicePrimeraOfrecible = edicionesEjemplares.findIndex((ej) => ESTADOS_OFRECIBLES.has(ej.estado));
+  const primeraOfrecible = edicionesEjemplares[indicePrimeraOfrecible];
+  const anterior = edicionesEjemplares[indicePrimeraOfrecible - 1];
   // Obra sin serie: se muestran todas las copias ofrecibles (puede haber varias a la vez).
   const edicionesColapsadas =
     Number(obra?.sin_limite) === 1
-      ? edicionesEjemplares.filter((ej) => ESTADOS_OFRECIBLES.has(ej.estado)).length > 0
-        ? edicionesEjemplares.filter((ej) => ESTADOS_OFRECIBLES.has(ej.estado))
+      ? primeraOfrecible
+        ? edicionesEjemplares.filter((ej) => ej === anterior || ESTADOS_OFRECIBLES.has(ej.estado))
         : edicionesEjemplares.slice(-1)
       : primeraOfrecible
-        ? [primeraOfrecible]
+        ? anterior
+          ? [anterior, primeraOfrecible]
+          : [primeraOfrecible]
         : edicionesEjemplares.slice(0, 1);
   const pruebasNoDisponibles = pruebasEjemplares.filter((ej) => ej.estado !== "disponible");
   const pruebasColapsadas = pruebasNoDisponibles.length > 0 ? pruebasNoDisponibles : pruebasEjemplares.slice(0, 1);
@@ -2868,7 +2905,8 @@ export function ObraDetail({
               conjuntoTexto={obra.conjunto}
               obraId={obraId}
               key={ej.id}
-              recorrido={indice === 0}
+              // El recorrido guiado apunta a la copia que se puede vender, no a la anterior.
+              recorrido={primeraOfrecible ? ej === primeraOfrecible : indice === 0}
               ejemplar={ej}
               categoria={obra.categoria_obra}
               esFotografiaDigital={obra.categoria_obra === "Fotografia" && ext?.subtipo_fotografia === "DigitalFineArt"}
@@ -3059,7 +3097,7 @@ export function ObraDetail({
             ...(!presupuestoBloqueadoPara(ejemplar.estado)
               ? [{ id: "presupuesto", label: t("obraDetail.generarPresupuesto") }]
               : []),
-            ...(venta && venta.tipo !== "donacion" ? [{ id: "comprobante", label: t("ventaForm.informeOpcionComprobante") }] : []),
+            ...(venta && !esSinValorComercial(venta.tipo) ? [{ id: "comprobante", label: t("ventaForm.informeOpcionComprobante") }] : []),
             ...(venta ? [{ id: "remito", label: t("ventaForm.informeOpcionRemito") }] : []),
             ...(venta && venta.tipo === "venta"
               ? [{ id: "contratoEstandar", label: t("ventaForm.informeOpcionContratoEstandar"), hideIdioma: true }]
@@ -4520,6 +4558,7 @@ function EjemplarRowView({
     instruccionesManipulacion: string;
     adhesivosMontaje: string;
     inscripcionesAnotaciones: string;
+    costos: CostosCopia;
   }) => void;
   onVender: () => void;
   onEditarVenta: (venta: VentaRow) => void;
@@ -4577,6 +4616,7 @@ function EjemplarRowView({
   const [inscripcionesAnotaciones, setInscripcionesAnotaciones] = useState(
     ejemplar.inscripciones_anotaciones ?? "",
   );
+  const [costos, setCostos] = useState<CostosCopia>(costosCopiaDeFila(ejemplar));
   const esFotografia = categoria === "Fotografia";
   const esObraGrafica = categoria === "ObraGrafica";
   const esEscultura = categoria === "Escultura";
@@ -4626,6 +4666,12 @@ function EjemplarRowView({
             <option value="exhibicion">{t("estado.exhibicion")}</option>
             <option value="vendida" disabled={!venta}>
               {t("estado.vendida")}
+            </option>
+            <option value="donada" disabled={!venta}>
+              {t("estado.donada")}
+            </option>
+            <option value="obsequiada" disabled={!venta}>
+              {t("estado.obsequiada")}
             </option>
             <option value="consignacion">{t("estado.consignacion")}</option>
             <option value="en_produccion">{t("estado.en_produccion")}</option>
@@ -4915,6 +4961,7 @@ function EjemplarRowView({
             </label>
           </>
         )}
+        <CamposCostosCopia value={costos} onChange={setCostos} />
         <label>
           <span className="field-label">
             <NotasLabel texto={notas} onChange={setNotas}>
@@ -4960,6 +5007,7 @@ function EjemplarRowView({
                 instruccionesManipulacion,
                 adhesivosMontaje,
                 inscripcionesAnotaciones,
+                costos,
               })
             }
           >
@@ -5070,8 +5118,8 @@ function EjemplarRowView({
 
       {venta && (
         <span>
-          {venta.tipo === "donacion"
-            ? t("common.donacionResumenLinea", {
+          {esSinValorComercial(venta.tipo)
+            ? t(venta.tipo === "obsequio" ? "common.obsequioResumenLinea" : "common.donacionResumenLinea", {
                 comprador: venta.comprador_nombre,
                 fecha: formatFechaDDMMYYYY(venta.fecha_venta),
               })
@@ -5143,7 +5191,9 @@ function EjemplarRowView({
                 ? "common.editarVenta"
                 : venta.tipo === "donacion"
                   ? "common.editarDonacion"
-                  : "common.editarReserva",
+                  : venta.tipo === "obsequio"
+                    ? "common.editarObsequio"
+                    : "common.editarReserva",
             )}
           </button>
         )}
@@ -5159,7 +5209,9 @@ function EjemplarRowView({
                 ? "common.anularVenta"
                 : venta.tipo === "donacion"
                   ? "common.anularDonacion"
-                  : "common.anularReserva",
+                  : venta.tipo === "obsequio"
+                    ? "common.anularObsequio"
+                    : "common.anularReserva",
             )}
           </button>
         )}
@@ -5183,7 +5235,9 @@ function EjemplarRowView({
                 ? "common.confirmarAnularVenta"
                 : venta.tipo === "donacion"
                   ? "common.confirmarAnularDonacion"
-                  : "common.confirmarAnularReserva",
+                  : venta.tipo === "obsequio"
+                    ? "common.confirmarAnularObsequio"
+                    : "common.confirmarAnularReserva",
             )}
           </p>
           <p>{t("obraDetail.estadoTrasAnularPregunta")}</p>

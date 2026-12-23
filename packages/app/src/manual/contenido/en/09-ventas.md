@@ -1,16 +1,16 @@
-# Sales, reservations and donations
+# Sales, reservations, donations and gifts
 
-How to record, edit, confirm and cancel a sale, a reservation or a donation of a copy.
+How to record, edit, confirm and cancel a sale, a reservation, a donation or a gift of a copy.
 
-## Recording a sale, reservation or donation
+## Recording a sale, reservation, donation or gift
 
 1. Open the artwork and find the copy. See [Copies and statuses](cap:copias).
-2. Click **Sale / Reservation** (or **Sale / Reservation / Donation** on an artist's proof). A panel opens on the right.
-3. Choose the **Type**: **Sale**, **Reservation** or **Donation**.
+2. Click **Sale / Reservation** (or **Sale / Reservation / Donation / Gift** on an artist's proof). A panel opens on the right.
+3. Choose the **Type**: **Sale**, **Reservation**, **Donation** or **Gift**.
 4. Fill in the details (below).
-5. Click the confirm button (**Confirm sale**, **Confirm reservation** or **Confirm donation**).
+5. Click the confirm button (**Confirm sale**, **Confirm reservation**, **Confirm donation** or **Confirm gift**).
 
-The copy becomes **Sold** or **Reserved**. A donation also leaves the copy in the **Sold** status (it's no longer available), but in the copy's summary it appears as **Donated**.
+The copy becomes **Sold**, **Reserved**, **Donated** or **Gifted**. A **Gift** works the same as a **Donation**: it has no price and the copy is no longer available.
 
 If you want to leave without saving, click **Back**: the program warns "You have unsaved changes" and lets you choose **Leave without saving** or **Keep editing**.
 
@@ -27,32 +27,33 @@ If you want to leave without saving, click **Back**: the program warns "You have
 
 ## Date, place and advisor
 
-- **Sale date** (or reservation / donation date): required.
+- **Sale date** (or reservation / donation / gift date): required.
 - **Sale location**: the city, fair, gallery or platform where it was closed.
-- **Sales advisor**: who handled the operation (it's just a name, it isn't tied to a user). It doesn't appear on donations.
+- **Sales advisor**: who handled the operation (it's just a name, it isn't tied to a user). It doesn't appear on donations or gifts.
 
 ## Value and currency
 
 - **Currency**: **ARS**, **USD** or **EUR**.
 - **Sale amount** (or **Reservation amount**).
 - On a **reservation**, also the **Deposit amount** and the **Deposit currency**: what was handed over as a down payment to hold the reservation.
-- **Donations** have no commercial value: no price is recorded.
+- **Donations** and **gifts** have no commercial value: no price is recorded.
 
-Also, if it isn't a donation:
+Also, if it isn't a donation or a gift:
 
 - **List price**, **Discount reason / authorization** and **Exchange rate applied**.
-- **Costs associated with the sale**: **Framing**, **Pedestal / plinth**, **Professional packing (crate)**, **Transport / freight** and **Insurance (nail to nail)**.
 - **Payment condition**: **Payment status** (**Paid**, **Pending** or **Installments / leasing**), **Payment method** and **Effective collection date**.
+
+Costs (printing, framing, packing, etc.) are not entered on the sale but on each copy: see [Copies and statuses](cap:copias).
 
 In Recer Studio the artist receives the full amount: there is no commission. Commissions, VAT and other commercial data exist in Recer Space. See [Recer Space](cap:recer-space).
 
 ## The certificate number
 
-Each **sale** automatically receives a consecutive **certificate number** (1, 2, 3…). You see it when editing the sale, in the client's history and as the number of the **Sale receipt**. Reservations and donations don't get a number.
+Each **sale** automatically receives a consecutive **certificate number** (1, 2, 3…). You see it when editing the sale, in the client's history and as the number of the **Sale receipt**. Reservations, donations and gifts don't get a number.
 
 ## Editing a sale
 
-1. On the copy, click **Edit sale** (or **Edit reservation** / **Edit donation**).
+1. On the copy, click **Edit sale** (or **Edit reservation** / **Edit donation** / **Edit gift**).
 2. Change what's needed and save.
 
 The certificate number can't be changed.
@@ -61,15 +62,15 @@ The certificate number can't be changed.
 
 When the reservation turns into a sale, click **Confirm sale** on the reserved copy's row. The reservation becomes a sale, the copy becomes **Sold**, it is given its **certificate number** and the reservation is noted as **fulfilled** (this is counted in the [Sales report](cap:reporte-ventas)).
 
-## Cancelling a sale, reservation or donation
+## Cancelling a sale, reservation, donation or gift
 
-1. Click **Cancel sale** (or **Cancel reservation** / **Cancel donation**).
+1. Click **Cancel sale** (or **Cancel reservation** / **Cancel donation** / **Cancel gift**).
 2. The program asks "Are you sure you want to cancel the sale?" and "What state should the copy go back to?": **Available**, **In stock**, **On display** or **Consignment**.
 3. Confirm with **Yes, cancel it**.
 
 The copy goes back to the status you chose and is free for another operation.
 
-> Cancelling **deletes** the sale, reservation or donation from the records: it no longer appears in the client's history or in the sales report. The certificate number that a cancelled sale had stays unused (it is not assigned again). If you cancel a **reservation**, the program counts it as a **dropped** reservation in the Sales report.
+> Cancelling **deletes** the sale, reservation, donation or gift from the records: it no longer appears in the client's history or in the sales report. The certificate number that a cancelled sale had stays unused (it is not assigned again). If you cancel a **reservation**, the program counts it as a **dropped** reservation in the Sales report.
 
 ## Viewing sales as a whole
 

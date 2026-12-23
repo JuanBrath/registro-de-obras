@@ -227,7 +227,10 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
                 venta.estado_liquidacion, venta.droit_suite_monto,
                 COALESCE(obra_fotografia.tecnica, obra_detalle.tecnica) as tecnica,
                 COALESCE(venta.costo_enmarcado,0) + COALESCE(venta.costo_peana,0) + COALESCE(venta.costo_embalaje,0)
-                  + COALESCE(venta.costo_transporte,0) + COALESCE(venta.costo_seguro,0) as costos_asociados
+                  + COALESCE(venta.costo_transporte,0) + COALESCE(venta.costo_seguro,0)
+                  + COALESCE(ejemplar.costo_impresion,0) + COALESCE(ejemplar.costo_enmarcado,0) + COALESCE(ejemplar.costo_peana,0)
+                  + COALESCE(ejemplar.costo_embalaje,0) + COALESCE(ejemplar.costo_transporte,0) + COALESCE(ejemplar.costo_seguro,0)
+                  as costos_asociados
          FROM venta
          JOIN obra ON obra.id = venta.obra_id
          JOIN artista ON artista.id = obra.artista_id

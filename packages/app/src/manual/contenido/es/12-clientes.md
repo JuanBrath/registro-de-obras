@@ -14,12 +14,12 @@ En la pantalla de inicio, tocá **Clientes**. Ves los **Clientes registrados**. 
    - **Tipo de cliente**: **Coleccionista privado**, **Galería/Dealer**, **Empresa/Institución** o **Decorador/Arquitecto**.
    - **Domicilio**, **Ciudad**, **País**.
    - **Mail** y **Teléfono**.
-   - **CUIT**.
+   - **CUIT**: 11 números. Si el cliente es de Argentina (o no indicás el país) es obligatorio al cargarlo, y el programa controla que sea válido.
    - **Perfil de intereses**: preferencias temáticas, técnicas o formatos favoritos (por ejemplo, "prefiere marcos de madera natural").
    - **Notas**.
 3. Tocá **Agregar cliente**. Para salir sin guardar, **Cancelar**.
 
-> Los clientes también se crean solos: cuando registrás una venta y escribís un comprador nuevo sin elegir uno de la lista, el programa crea el cliente con esos datos. Ver [Ventas, reservas y donaciones](cap:ventas).
+> Los clientes también se crean solos: cuando registrás una venta y escribís un comprador nuevo sin elegir uno de la lista, el programa crea el cliente con esos datos. Ver [Ventas, reservas, donaciones y obsequios](cap:ventas).
 
 ## Buscar un cliente
 

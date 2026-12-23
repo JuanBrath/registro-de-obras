@@ -29,6 +29,7 @@ import {
   type EdicionDetalleState,
 } from "./fields/EdicionDetalleFields.js";
 import { HelpIcon } from "../components/HelpIcon.js";
+import { costosCopiaParaGuardar, costosCopiaVacios } from "../components/CamposCostosCopia.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { NotasLabel } from "../components/NotasLabel.js";
 import { ArtistaSelector } from "../components/ArtistaSelector.js";
@@ -503,9 +504,10 @@ export function ObraForm({
                tamano_final_enmarcado, ubicacion_firma, sello_seco_holograma, notas, coa_numero, coa_emisor,
                coa_fecha, valor_seguro, moneda_seguro, vidrio_proteccion_frontal, sistema_cuelgue,
                coa_sistema_seguridad, informe_conservacion, dimensiones_soporte_completo, peso, tipo_firma,
-               clasificacion_prueba_especial, instrucciones_manipulacion, adhesivos_montaje, inscripciones_anotaciones
+               clasificacion_prueba_especial, instrucciones_manipulacion, adhesivos_montaje, inscripciones_anotaciones,
+               moneda_costos, costo_impresion, costo_enmarcado, costo_peana, costo_embalaje, costo_transporte, costo_seguro
              )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               id,
               ejemplar.tipo,
@@ -541,6 +543,7 @@ export function ObraForm({
               detalle?.instruccionesManipulacion || null,
               detalle?.adhesivosMontaje || null,
               detalle?.inscripcionesAnotaciones || null,
+              ...costosCopiaParaGuardar(detalle ?? costosCopiaVacios),
             ],
           );
         }
