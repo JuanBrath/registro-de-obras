@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { interpretarEnvioLightroom, type EnvioLightroom } from "@registro/core";
+import { interpretarEnviosLightroom, type EnvioLightroom } from "@registro/core";
 
 /**
  * Vinculacion opcional con Lightroom Classic. Recer Studio funciona igual sin ella: si nunca se
@@ -13,25 +13,30 @@ export interface RecibidoDeLightroom {
   imagen: File | null;
 }
 
-/** Lo que mando Lightroom y todavia no se cargo, o null si no hay nada (o si no se entendio). */
-export async function leerEnvioLightroom(): Promise<RecibidoDeLightroom | null> {
+/** Lo que mando Lightroom y todavia no se cargo (una o varias fotos), o null si no hay nada. */
+export async function leerEnvioLightroom(): Promise<RecibidoDeLightroom[] | null> {
   const contenido = await invoke<string | null>("leer_envio_lightroom");
   if (contenido === null) return null;
-  const envio = interpretarEnvioLightroom(contenido);
-  if (!envio) {
+  const envios = interpretarEnviosLightroom(contenido);
+  if (!envios) {
     await borrarEnvioLightroom();
     return null;
   }
-  let imagen: File | null = null;
-  if (envio.imagen) {
-    try {
-      const bytes = await invoke<ArrayBuffer>("leer_imagen_envio_lightroom", { nombre: envio.imagen });
-      imagen = new File([bytes], envio.imagen, { type: "image/jpeg" });
-    } catch {
-      // Si la foto no llego, se cargan igual los datos.
+  // Las fotos se leen todas antes de vaciar la carpeta: asi un envio nuevo no pisa uno que se esta guardando.
+  const recibidos: RecibidoDeLightroom[] = [];
+  for (const envio of envios) {
+    let imagen: File | null = null;
+    if (envio.imagen) {
+      try {
+        const bytes = await invoke<ArrayBuffer>("leer_imagen_envio_lightroom", { nombre: envio.imagen });
+        imagen = new File([bytes], envio.imagen, { type: "image/jpeg" });
+      } catch {
+        // Si la foto no llego, se cargan igual los datos.
+      }
     }
+    recibidos.push({ envio, imagen });
   }
-  return { envio, imagen };
+  return recibidos;
 }
 
 /** Si Lightroom dejo una obra esperando (sin leerla ni vaciar la carpeta). */
@@ -43,7 +48,7 @@ export async function hayEnvioLightroom(): Promise<boolean> {
 export async function destinoEnvioLightroom(): Promise<"personal" | "galeria" | "" | null> {
   const contenido = await invoke<string | null>("leer_envio_lightroom");
   if (contenido === null) return null;
-  return interpretarEnvioLightroom(contenido)?.destino ?? "";
+  return interpretarEnviosLightroom(contenido)?.[0].destino ?? "";
 }
 
 /** Vacia la carpeta de entrada, para que el mismo envio no se cargue dos veces. */

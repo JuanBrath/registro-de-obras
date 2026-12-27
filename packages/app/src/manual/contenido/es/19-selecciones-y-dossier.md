@@ -51,6 +51,8 @@ Para cambiar el orden o sacar obras, en cualquiera de las vistas (**Columnas**, 
 
 En una selección, **Generar informes de la selección** abre directamente la ventana de informes, con solo las obras de esa selección. En **Obras** también hay un filtro **Selección** para limitar la lista (y los informes) a una selección. Ver [Informes y documentos en PDF](cap:informes).
 
+Si cargaste tu usuario de **Instagram** en [Mi perfil](cap:mi-perfil), en la selección también está **Publicar en Instagram…** (ver [Publicar en Instagram](cap:ficha-de-obra)).
+
 ## Exportar las fotos de una selección
 
 **Exportar fotos** exporta las fotos de toda la selección de una vez, con el mismo criterio que **Exportar imagen…** de la ficha de una obra: siempre parte del archivo original de cada obra.

@@ -51,6 +51,8 @@ To change the order or take artworks out, in any view (**Columns**, **Cards** or
 
 In a selection, **Generate selection reports** directly opens the reports window, with only the artworks of that selection. In **Artworks** there is also a **Selection** filter to limit the list (and the reports) to one selection. See [Reports and PDF documents](cap:informes).
 
+If you entered your **Instagram** user name in [My profile](cap:mi-perfil), the selection also has **Post on Instagram…** (see [Post on Instagram](cap:ficha-de-obra)).
+
 ## Export a selection's photos
 
 **Export photos** exports the photos of the whole selection at once, using the same criteria as **Export image** on an artwork's sheet: it always starts from each artwork's original file.

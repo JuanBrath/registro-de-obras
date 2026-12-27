@@ -8,7 +8,7 @@ En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver 
 
 ## Qué muestra la ficha
 
-- La imagen de la obra. Si la tocás, se abre en grande. Con click derecho (en la miniatura o en la vista en grande) aparece un menú con **Exportar imagen…**, **Abrir en Photoshop** y **Abrir en Lightroom**; ver más abajo.
+- La imagen de la obra. Si la tocás, se abre en grande. Con click derecho (en la miniatura o en la vista en grande) aparece un menú con **Exportar imagen…**, **Publicar en Instagram…**, **Abrir en Photoshop**, **Abrir en Lightroom** y **Rehacer imágenes**; ver más abajo.
 - Un **resumen** en un renglón: artista, año, categoría y subtipo.
 - **Etiquetas** para leer de un vistazo: el código de inventario, la disponibilidad (cuántas copias quedan disponibles, o el estado si es una obra única; al tocarla bajás al detalle de los **Ejemplares**, con todas las copias a la vista) y **En Lightroom** si la obra está incluida en Lightroom Classic.
 - Los datos agrupados en bloques, cada uno en su recuadro con el nombre arriba y el valor abajo: **La pieza** (edición, técnica, soporte, dimensiones, peso…), **Edición y archivo** en fotografía o **Creación** en las demás categorías (año, software de edición, datos del archivo…) y **Detalle técnico**. Debajo, en fotografía, la franja **Datos de la toma** (fecha de captura, cámara, ISO, velocidad, diafragma y distancia focal). Solo aparece lo que está cargado.
@@ -30,7 +30,7 @@ Hasta que se resuelva, al **editar la obra** el campo **Ubicación del archivo o
 
 ## El menú del click derecho sobre la imagen
 
-Con click derecho sobre la imagen (la miniatura o la vista en grande) aparece un menú con cuatro opciones.
+Con click derecho sobre la imagen (la miniatura o la vista en grande) aparece un menú con varias opciones. **Publicar en Instagram…** está si cargaste tu usuario en [Mi perfil](cap:mi-perfil) (ver más abajo).
 
 ### Exportar imagen…
 
@@ -93,6 +93,12 @@ La ventana arranca con la foto de la obra y, si tiene **dimensiones** cargadas, 
 - En el invertido, la **Ranura** entre la obra y el marco y su color.
 - La **Pared**.
 
+En el paspartú, y en la separación del flotante, podés tildar **Medida distinta arriba y abajo** y dar una medida a los costados, otra arriba y otra abajo.
+
+Donde elegís un color, además de las muestras tenés **Otro color…** y el gotero (**Tomar un color de la imagen**): tocalo y hacé clic en la imagen para usar ese color.
+
+Debajo de la imagen, **Mostrar las medidas sobre la imagen** dibuja las medidas con flechas. Con la casilla tildada, las descargas también las llevan.
+
 > Los colores y las texturas son una aproximación para decidir. Antes de encargar, confirmá la varilla y el paspartú con tu enmarcador.
 
 ### En dípticos, trípticos y polípticos
@@ -121,6 +127,16 @@ Al **editar una copia**, **Usar un enmarcado guardado** completa **Montaje / Con
 1. En **Flotante**, elegí **Mi fondo** y tocá **Descargar la foto para Photoshop**.
 2. En Photoshop, ampliá el lienzo desde el centro (con la herramienta Recortar y la tecla Option) hasta la medida que indica la ventana, y completalo con **Expandir generativo**.
 3. Exportalo sin cambiarle el tamaño y elegilo en **Cargar la foto ampliada**.
+
+## Publicar en Instagram
+
+Recer prepara el posteo y vos lo terminás de publicar en Instagram. **Publicar en Instagram…** aparece cuando cargaste tu usuario de **Instagram** en [Mi perfil](cap:mi-perfil). Está en el click derecho sobre la imagen de la obra, en la ventana de **Probar enmarcado** (publica el cuadro enmarcado) y en las [selecciones](cap:selecciones-y-dossier) (hasta 20 imágenes en un mismo posteo).
+
+1. Revisá el texto del posteo; podés cambiarlo.
+2. Tocá **Elegir carpeta y preparar imágenes…**: el programa guarda las fotos listas en una carpeta nueva y copia el texto.
+3. Tocá **Abrir Instagram** e iniciá sesión en tu cuenta.
+4. En Instagram, elegí **Crear** → **Publicación** y las imágenes de esa carpeta.
+5. Pegá el texto y tocá **Compartir**.
 
 ## Generar informes de la obra
 

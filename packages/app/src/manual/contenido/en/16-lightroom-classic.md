@@ -20,10 +20,22 @@ Recer Studio works on its own, without Lightroom. If you use Lightroom Classic, 
 3. Lightroom prepares a JPG copy of the photo and opens Recer Studio.
 4. Recer Studio opens **New artwork** with the details loaded. Check them, choose under **Is an edition** whether it's a **Unique artwork** or an **Edition artwork**, and click **Save artwork**. See [Adding a new artwork](cap:nueva-obra).
 
-- The active photo (the one shown large) is sent, even if several are selected.
+- If several photos are selected, all of them are sent. See **Adding several photos at once** below.
 - Lightroom is not modified: neither the photo nor the catalog changes.
 - If Recer Studio was already open, it's enough for it to come back to the front: it opens **New artwork** by itself. If you had an artwork screen open (a form or a sheet being edited), it asks before discarding it.
 - If you haven't opened your records yet (you're on the welcome screen), the artwork waits: when you enter **Recer Studio**, **New artwork** opens. **My info** must be filled in. See [My profile](cap:mi-perfil).
+
+## Adding several photos at once
+
+1. In Lightroom Classic, select all the photos you want to add.
+2. Use the same menu, **Add artwork to Recer Studio…**. Lightroom prepares the copies (many photos take a while) and opens Recer Studio.
+3. Recer shows the list and asks once for what applies to all of them: **Unique artwork**, **Edition artwork** (with the **Total edition size**) or **Non-editioned (sold without limit)**. In Recer Space, the artist too.
+4. Press the **Create the records** button, which shows how many there are. They are saved one after another, without opening them, and at the end you see how many were created.
+
+- The title is the Lightroom one; if the photo has none, the file name is used.
+- Photos already in the registry (same original file) are skipped. A virtual copy uses the same file as its original.
+- Artist's proofs are not added: if you need them, send that photo on its own.
+- If the plug-in was already installed, first press **Update plug-in** in Settings and restart Lightroom Classic.
 
 ## Which details are loaded
 

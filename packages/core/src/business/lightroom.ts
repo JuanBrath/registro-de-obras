@@ -58,6 +58,29 @@ export function normalizarCamara(marca: string, modelo: string): string {
   return modelo || marca;
 }
 
+/**
+ * Interpreta `entrada.json` cuando puede traer una foto (version 1) o varias (version 2, con la lista en
+ * "fotos"). Devuelve los envios validos, o null si no hay ninguno.
+ */
+export function interpretarEnviosLightroom(contenido: string): EnvioLightroom[] | null {
+  let datos: unknown;
+  try {
+    datos = JSON.parse(contenido);
+  } catch {
+    return null;
+  }
+  const d = datos as { version?: unknown; fotos?: unknown } | null;
+  const crudos = d?.version === 2 && Array.isArray(d.fotos) ? d.fotos.map((f) => JSON.stringify(f)) : [contenido];
+  const envios = crudos.map(interpretarEnvioLightroom).filter((e): e is EnvioLightroom => e !== null);
+  return envios.length > 0 ? envios : null;
+}
+
+/** Titulo para una obra cargada en tanda: el de Lightroom o, si no tiene, el nombre del archivo. */
+export function tituloDeEnvio(envio: EnvioLightroom, numero: number): string {
+  const archivo = envio.rutaOriginal.split(/[\\/]/).pop() ?? "";
+  return envio.titulo || archivo.replace(/\.[^.]+$/, "") || `Foto ${numero}`;
+}
+
 /** Interpreta el contenido de `entrada.json`; null si no es un envio valido. */
 export function interpretarEnvioLightroom(contenido: string): EnvioLightroom | null {
   let datos: unknown;

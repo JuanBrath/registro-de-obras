@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   interpretarEnvioLightroom,
+  interpretarEnviosLightroom,
+  tituloDeEnvio,
   normalizarCamara,
   normalizarDiafragma,
   normalizarDistanciaFocal,
@@ -110,5 +112,30 @@ describe("datos de captura de Lightroom", () => {
     expect(normalizarCamara("", "X100V")).toBe("X100V");
     expect(normalizarCamara("Fujifilm", "")).toBe("Fujifilm");
     expect(normalizarCamara("", "")).toBe("");
+  });
+});
+
+describe("varias fotos juntas", () => {
+  const foto = (extra: Record<string, unknown> = {}) => JSON.parse(envio(extra));
+
+  it("lee la lista y descarta las que no sirven", () => {
+    const contenido = JSON.stringify({ version: 2, fotos: [foto({ id: "a" }), { version: 9 }, foto({ id: "b" })] });
+    expect(interpretarEnviosLightroom(contenido)?.map((e) => e.id)).toEqual(["a", "b"]);
+  });
+
+  it("acepta el envio de una sola foto", () => {
+    expect(interpretarEnviosLightroom(envio())).toHaveLength(1);
+  });
+
+  it("devuelve null si no hay nada valido", () => {
+    expect(interpretarEnviosLightroom("no es json")).toBeNull();
+    expect(interpretarEnviosLightroom('{"version":2,"fotos":[]}')).toBeNull();
+  });
+
+  it("usa el nombre del archivo cuando la foto no tiene titulo", () => {
+    const [mac] = interpretarEnviosLightroom(envio({ titulo: "" }))!;
+    expect(tituloDeEnvio(mac, 1)).toBe("IMG_0001");
+    expect(tituloDeEnvio({ ...mac, rutaOriginal: "C:\\Fotos\\Mar.tif" }, 1)).toBe("Mar");
+    expect(tituloDeEnvio({ ...mac, rutaOriginal: "" }, 3)).toBe("Foto 3");
   });
 });

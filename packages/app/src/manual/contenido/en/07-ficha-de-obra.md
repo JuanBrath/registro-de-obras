@@ -8,7 +8,7 @@ In **Artworks**, click the artwork's card. The title is at the top; to go back u
 
 ## What the sheet shows
 
-- The image of the artwork. If you click it, it opens large. Right-clicking it (either the thumbnail or the large view) opens a menu with **Export image…**, **Open in Photoshop** and **Open in Lightroom**; see below.
+- The image of the artwork. If you click it, it opens large. Right-clicking it (either the thumbnail or the large view) opens a menu with **Export image…**, **Post on Instagram…**, **Open in Photoshop**, **Open in Lightroom** and **Rebuild images**; see below.
 - A one-line **summary**: artist, year, category and subtype.
 - **Tags** to read at a glance: the inventory code, availability (how many copies are still available, or the status for a unique artwork; click it to go down to the details of the **Copies**, with every copy in view) and **In Lightroom** if the artwork is included in Lightroom Classic.
 - The details grouped in blocks, each one in its own box with the name above and the value below: **The piece** (edition, technique, support, dimensions, weight…), **Editing and file** for photography or **Creation** for other categories (year, editing software, file details…) and **Technical details**. Below them, for photography, the **Shooting data** strip (capture date, camera, ISO, shutter speed, aperture and focal length). Only filled fields appear.
@@ -30,7 +30,7 @@ Until it is solved, the **Original file location** field is marked in yellow whe
 
 ## The right-click menu on the image
 
-Right-clicking the image (the thumbnail or the large view) opens a menu with four options.
+Right-clicking the image (the thumbnail or the large view) opens a menu with several options. **Post on Instagram…** is there if you entered your user name in [My profile](cap:mi-perfil) (see below).
 
 ### Export image…
 
@@ -93,6 +93,12 @@ The window starts with the work's photo and, if it has **dimensions** saved, wit
 - For reverse frames, the **Gap** between work and frame and its colour.
 - The **Wall**.
 
+For the mat, and for the spacing of floating frames, you can tick **Different size at top and bottom** and give one size for the sides, another for the top and another for the bottom.
+
+Wherever you choose a colour, besides the swatches you have **Other colour…** and the eyedropper (**Pick a colour from the image**): click it and then click the image to use that colour.
+
+Below the image, **Show the measurements over the image** draws the measurements with arrows. While it is ticked, the downloads include them too.
+
 > Colours and textures are an approximation to help you decide. Before ordering, confirm the moulding and mat with your framer.
 
 ### Diptychs, triptychs and polyptychs
@@ -121,6 +127,16 @@ When **editing a copy**, **Use a saved framing** fills in **Mounting / Conservat
 1. In **Floating**, choose **My backing** and click **Download the photo for Photoshop**.
 2. In Photoshop, extend the canvas from the centre (with the Crop tool and the Option key) up to the size shown in the window, and fill it with **Generative Expand**.
 3. Export it without resizing and choose it in **Load the expanded photo**.
+
+## Post on Instagram
+
+Recer prepares the post and you finish publishing it on Instagram. **Post on Instagram…** appears once you have entered your **Instagram** user name in [My profile](cap:mi-perfil). It is in the right-click menu on the artwork's image, in the **Try framing** window (it posts the framed work) and in [selections](cap:selecciones-y-dossier) (up to 20 images in a single post).
+
+1. Check the text of the post; you can change it.
+2. Click **Choose folder and prepare images…**: the program saves the photos, ready to use, in a new folder and copies the text.
+3. Click **Open Instagram** and log in to your account.
+4. On Instagram, choose **Create** → **Post** and the images in that folder.
+5. Paste the text and click **Share**.
 
 ## Generating reports for the artwork
 

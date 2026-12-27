@@ -20,10 +20,22 @@ Recer Studio funciona solo, sin Lightroom. Si usás Lightroom Classic, podés in
 3. Lightroom prepara una copia de la foto en JPG y abre Recer Studio.
 4. Recer Studio abre **Nueva obra** con los datos cargados. Revisalos, elegí en **Es seriada** si es **Obra única** u **Obra seriada**, y tocá **Guardar obra**. Ver [Cargar una obra nueva](cap:nueva-obra).
 
-- Se manda la foto activa (la que se ve grande), aunque haya varias elegidas.
+- Si hay varias fotos elegidas, se mandan todas. Ver más abajo, **Cargar varias fotos juntas**.
 - Lightroom no se modifica: no cambia la foto ni el catálogo.
 - Si Recer Studio ya estaba abierto, alcanza con que vuelva a primer plano: abre **Nueva obra** solo. Si tenías abierta una pantalla de obra (un formulario o una ficha en edición), pregunta antes de descartarla.
 - Si todavía no abriste tu registro (estás en la pantalla de presentación), la obra espera: cuando entres a **Recer Studio** se abre **Nueva obra**. Hace falta tener completo **Mis datos**. Ver [Mi perfil](cap:mi-perfil).
+
+## Cargar varias fotos juntas
+
+1. En Lightroom Classic, elegí todas las fotos que quieras cargar.
+2. Usá el mismo menú, **Cargar obra en Recer Studio…**. Lightroom prepara las copias (con muchas fotos tarda un rato) y abre Recer Studio.
+3. Recer muestra la lista y pregunta una sola vez lo que vale para todas: **Obra única**, **Obra seriada** (con la **Cantidad total de ediciones**) o **Sin serie (se vende sin límite)**. En Recer Space, además, el artista.
+4. Tocá el botón **Crear las fichas**, que indica cuántas son. Se guardan una tras otra, sin abrirlas, y al final ves cuántas se crearon.
+
+- El título es el de Lightroom; si la foto no tiene, se usa el nombre del archivo.
+- Las fotos que ya estaban cargadas (mismo archivo original) se saltean. Una copia virtual usa el mismo archivo que su original.
+- No se agregan pruebas de autor: si hacen falta, cargá esa foto sola.
+- Si el complemento ya estaba instalado, primero tocá **Actualizar complemento** en Configuración y reiniciá Lightroom Classic.
 
 ## Qué datos se cargan
 

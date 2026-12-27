@@ -6,3 +6,4 @@
 "$$$/RecerStudio/ErrorGeneral=No se pudo mandar la foto a Recer: ^1"
 "$$$/RecerStudio/NoAbrio=La foto y sus datos quedaron listos, pero no se pudo abrir Recer. Abrilo a mano y se cargan solos."
 "$$$/RecerStudio/FotoNoEncontrada=No se encontró esa foto en el catálogo actual de Lightroom. Puede que se haya movido de carpeta, o que pertenezca a otro catálogo.\n\n^1"
+"$$$/RecerStudio/Preparando=Preparando ^1 fotos para Recer"

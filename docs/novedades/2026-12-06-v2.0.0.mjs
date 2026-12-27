@@ -2,7 +2,7 @@
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "23 de diciembre de 2026",
+  fecha: "27 de diciembre de 2026",
   secciones: [
     {
       titulo: "Probar enmarcado",
@@ -87,6 +87,13 @@ export default {
         "La lista de copias muestra la primera disponible y también la anterior, si existe.",
         "Al cargar un cliente de Argentina el CUIT es obligatorio y se avisa si es válido.",
         "Se corrigieron bordes cortados y campos encimados en los formularios.",
+      ],
+    },
+    {
+      titulo: "Varias fotos desde Lightroom",
+      items: [
+        "Con varias fotos elegidas en Lightroom Classic, Recer crea la ficha de todas de una vez: se elige una sola vez si son obra única, seriada o sin serie, y las que ya estaban cargadas se saltean.",
+        "Para usarlo, actualizá el complemento desde Configuración y reiniciá Lightroom Classic.",
       ],
     },
     {

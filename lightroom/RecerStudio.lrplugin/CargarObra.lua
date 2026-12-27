@@ -1,4 +1,5 @@
--- Manda la foto activa de Lightroom Classic a Recer, para cargarla como una obra nueva.
+-- Manda las fotos elegidas en Lightroom Classic a Recer, para cargarlas como obras nuevas. Con una sola, Recer
+-- abre "Nueva obra" para completarla; con varias, pregunta lo que falta una vez y las guarda todas.
 --
 -- Este archivo es una plantilla: al instalar el complemento, Recer escribe una copia para Recer Studio
 -- (destino 'personal') y otra para Recer Space (destino 'galeria'), segun la licencia, completando
@@ -18,6 +19,7 @@ local LrDate = import 'LrDate'
 local LrExportSession = import 'LrExportSession'
 local LrFileUtils = import 'LrFileUtils'
 local LrPathUtils = import 'LrPathUtils'
+local LrProgressScope = import 'LrProgressScope'
 local LrTasks = import 'LrTasks'
 
 local LADO_MAXIMO = 2400
@@ -68,12 +70,45 @@ local function abrirRecer()
   return 1
 end
 
-local function mandarFoto()
-  local foto = LrApplication.activeCatalog():getTargetPhoto()
-  if not foto then
+-- Los datos de una foto, en el formato que entiende Recer.
+local function datosDeFoto(foto, nombreImagen)
+  local fechaCaptura = ''
+  local fechaToma = foto:getRawMetadata('dateTimeOriginal')
+  if fechaToma then fechaCaptura = string.sub(LrDate.timeToW3CDate(fechaToma), 1, 10) end
+
+  -- Palabras clave: los nombres de todas las que tiene la foto en el catalogo.
+  local palabras = {}
+  for _, palabra in ipairs(foto:getRawMetadata('keywords') or {}) do
+    palabras[#palabras + 1] = jsonTexto(palabra:getName())
+  end
+
+  return '{'
+    .. '"version":1,'
+    .. '"id":' .. jsonTexto(tostring(LrDate.currentTime()) .. '-' .. nombreImagen) .. ','
+    .. '"titulo":' .. jsonTexto(metadato(foto, 'title')) .. ','
+    .. '"fechaCaptura":' .. jsonTexto(fechaCaptura) .. ','
+    .. '"palabrasClave":[' .. table.concat(palabras, ',') .. '],'
+    .. '"calificacion":' .. tostring(math.floor(tonumber(foto:getRawMetadata('rating')) or 0)) .. ','
+    .. '"camaraMarca":' .. jsonTexto(metadato(foto, 'cameraMake')) .. ','
+    .. '"camaraModelo":' .. jsonTexto(metadato(foto, 'cameraModel')) .. ','
+    .. '"iso":' .. jsonTexto(foto:getRawMetadata('isoSpeedRating')) .. ','
+    .. '"velocidad":' .. jsonTexto(metadato(foto, 'shutterSpeed')) .. ','
+    .. '"diafragma":' .. jsonTexto(metadato(foto, 'aperture')) .. ','
+    .. '"distanciaFocal":' .. jsonTexto(metadato(foto, 'focalLength')) .. ','
+    .. '"rutaOriginal":' .. jsonTexto(foto:getRawMetadata('path')) .. ','
+    .. '"destino":"__DESTINO__",'
+    .. '"imagen":' .. jsonTexto(nombreImagen)
+    .. '}'
+end
+
+local function mandarFotos()
+  -- Todas las elegidas en la tira de fotos (si hay una sola, es la activa).
+  local catalogo = LrApplication.activeCatalog()
+  if not catalogo:getTargetPhoto() then
     mostrar(LOC "$$$/RecerStudio/SinFoto=Select a photo first.")
     return
   end
+  local fotos = catalogo:getTargetPhotos()
 
   -- La carpeta de datos de Recer: ~/Library/Application Support/__IDENTIFICADOR__.
   -- No sirve getStandardFilePath('appData'): en Lightroom eso es SU propia carpeta.
@@ -88,18 +123,20 @@ local function mandarFoto()
   local buzon = LrPathUtils.child(datosRecer, 'lightroom-entrada')
   LrFileUtils.createAllDirectories(buzon)
   local rutaDatos = LrPathUtils.child(buzon, 'entrada.json')
-  local rutaImagen = LrPathUtils.child(buzon, 'imagen.jpg')
   -- Se borra lo anterior primero: Recer solo actua cuando aparece el archivo de datos, y ese va al final.
   LrFileUtils.delete(rutaDatos)
-  LrFileUtils.delete(rutaImagen)
+  local viejos = {}
+  for archivo in LrFileUtils.files(buzon) do viejos[#viejos + 1] = archivo end
+  for _, archivo in ipairs(viejos) do LrFileUtils.delete(archivo) end
 
   local sesion = LrExportSession {
-    photosToExport = { foto },
+    photosToExport = fotos,
     exportSettings = {
       LR_export_destinationType = 'specificFolder',
       LR_export_destinationPathPrefix = buzon,
       LR_export_useSubfolder = false,
-      LR_collisionHandling = 'overwrite',
+      -- Dos fotos pueden llamarse igual (copias virtuales, carpetas distintas): no se pisan.
+      LR_collisionHandling = 'rename',
       LR_format = 'JPEG',
       LR_jpeg_quality = 0.9,
       LR_export_colorSpace = 'sRGB',
@@ -113,49 +150,36 @@ local function mandarFoto()
     },
   }
 
-  local exportada, fallo
+  local avance
+  if #fotos > 1 then
+    avance = LrProgressScope { title = LOC("$$$/RecerStudio/Preparando=Preparing ^1 photos for Recer", #fotos) }
+  end
+
+  local envios, fallos = {}, {}
+  local hechas = 0
   for _, rendicion in sesion:renditions() do
     local ok, rutaOMensaje = rendicion:waitForRender()
-    if ok then exportada = rutaOMensaje else fallo = rutaOMensaje end
-  end
-  if not exportada then
-    mostrar(LOC("$$$/RecerStudio/ErrorExportar=The photo could not be prepared: ^1", tostring(fallo)))
-    return
-  end
-  if exportada ~= rutaImagen then
-    if not LrFileUtils.move(exportada, rutaImagen) then
-      mostrar(LOC("$$$/RecerStudio/ErrorExportar=The photo could not be prepared: ^1", exportada))
-      return
+    hechas = hechas + 1
+    local nombreImagen = 'imagen-' .. hechas .. '.jpg'
+    if ok and LrFileUtils.move(rutaOMensaje, LrPathUtils.child(buzon, nombreImagen)) then
+      envios[#envios + 1] = datosDeFoto(rendicion.photo, nombreImagen)
+    else
+      fallos[#fallos + 1] = tostring(rutaOMensaje)
     end
+    if avance then avance:setPortionComplete(hechas, #fotos) end
   end
+  if avance then avance:done() end
 
-  local fechaCaptura = ''
-  local fechaToma = foto:getRawMetadata('dateTimeOriginal')
-  if fechaToma then fechaCaptura = string.sub(LrDate.timeToW3CDate(fechaToma), 1, 10) end
-
-  -- Palabras clave: los nombres de todas las que tiene la foto en el catalogo.
-  local palabras = {}
-  for _, palabra in ipairs(foto:getRawMetadata('keywords') or {}) do
-    palabras[#palabras + 1] = jsonTexto(palabra:getName())
+  if #fallos > 0 then
+    mostrar(LOC("$$$/RecerStudio/ErrorExportar=The photo could not be prepared: ^1", table.concat(fallos, '\n')))
   end
+  if #envios == 0 then return end
 
-  local datos = '{'
-    .. '"version":1,'
-    .. '"id":' .. jsonTexto(tostring(LrDate.currentTime())) .. ','
-    .. '"titulo":' .. jsonTexto(metadato(foto, 'title')) .. ','
-    .. '"fechaCaptura":' .. jsonTexto(fechaCaptura) .. ','
-    .. '"palabrasClave":[' .. table.concat(palabras, ',') .. '],'
-    .. '"calificacion":' .. tostring(math.floor(tonumber(foto:getRawMetadata('rating')) or 0)) .. ','
-    .. '"camaraMarca":' .. jsonTexto(metadato(foto, 'cameraMake')) .. ','
-    .. '"camaraModelo":' .. jsonTexto(metadato(foto, 'cameraModel')) .. ','
-    .. '"iso":' .. jsonTexto(foto:getRawMetadata('isoSpeedRating')) .. ','
-    .. '"velocidad":' .. jsonTexto(metadato(foto, 'shutterSpeed')) .. ','
-    .. '"diafragma":' .. jsonTexto(metadato(foto, 'aperture')) .. ','
-    .. '"distanciaFocal":' .. jsonTexto(metadato(foto, 'focalLength')) .. ','
-    .. '"rutaOriginal":' .. jsonTexto(foto:getRawMetadata('path')) .. ','
-    .. '"destino":"__DESTINO__",'
-    .. '"imagen":"imagen.jpg"'
-    .. '}'
+  -- Con una sola foto, el formato de siempre; con varias, la lista.
+  local datos = envios[1]
+  if #envios > 1 then
+    datos = '{"version":2,"fotos":[' .. table.concat(envios, ',') .. ']}'
+  end
   escribirArchivo(rutaDatos, datos)
 
   if abrirRecer() ~= 0 then
@@ -164,7 +188,7 @@ local function mandarFoto()
 end
 
 LrTasks.startAsyncTask(function()
-  local ok, problema = LrTasks.pcall(mandarFoto)
+  local ok, problema = LrTasks.pcall(mandarFotos)
   if not ok then
     mostrar(LOC("$$$/RecerStudio/ErrorGeneral=The photo could not be sent to Recer: ^1", tostring(problema)))
   end

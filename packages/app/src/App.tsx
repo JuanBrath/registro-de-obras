@@ -17,6 +17,7 @@ import { ActivarLicencia } from "./screens/ActivarLicencia.js";
 import { WorkspacePicker } from "./screens/WorkspacePicker.js";
 import { WorkspaceHome } from "./screens/WorkspaceHome.js";
 import { ObraForm } from "./screens/ObraForm.js";
+import { CargaEnTanda } from "./screens/CargaEnTanda.js";
 import { ObrasList } from "./screens/ObrasList.js";
 import { ObraDetail } from "./screens/ObraDetail.js";
 import { PersonalProfileForm } from "./screens/PersonalProfileForm.js";
@@ -37,6 +38,8 @@ type Screen =
   | { name: "home" }
   | { name: "profile" }
   | { name: "nueva-obra" }
+  // Varias fotos llegadas juntas desde Lightroom Classic.
+  | { name: "tanda"; fotos: RecibidoDeLightroom[] }
   | { name: "obras"; seleccionId?: number }
   // `volverA`: a que pantalla vuelve el boton "Volver" (por defecto, "obras") — permite abrir la ficha
   // desde Galeria de obras y que el boton de volver regrese ahi, a la misma foto, en vez de a Obras.
@@ -73,20 +76,26 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   useEffect(() => {
     if (!isTauri() || !context || faltaPerfil) return;
     async function revisarLightroom() {
-      if (revisandoLightroom.current) return;
+      if (revisandoLightroom.current || pantallaActual.current === "tanda") return;
       revisandoLightroom.current = true;
       try {
         const recibido = await leerEnvioLightroom();
         if (!recibido) return;
         // Si es para el otro registro (Recer Studio o Recer Space), lo abre ese: se la deja esperando.
-        const destino = recibido.envio.destino;
+        const primero = recibido[0];
+        const varias = recibido.length > 1;
+        const destino = primero.envio.destino;
         if (destino && destino !== context!.workspace) {
           const habilitado = edicion !== null && (destino === "personal" ? edicionIncluyePersonal(edicion) : edicionIncluyeGaleria(edicion));
           if (!habilitado) {
             await borrarEnvioLightroom();
             return;
           }
-          if (await ask(t(destino === "galeria" ? "lightroom.irASpace" : "lightroom.irAStudio"), { title: "Lightroom Classic", kind: "warning" })) {
+          if (await ask(t(
+              destino === "galeria"
+                ? varias ? "lightroom.irASpaceVarias" : "lightroom.irASpace"
+                : varias ? "lightroom.irAStudioVarias" : "lightroom.irAStudio",
+            ), { title: "Lightroom Classic", kind: "warning" })) {
             await open(destino);
           }
           return;
@@ -94,7 +103,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
         const abiertaConCambios = pantallaActual.current === "nueva-obra" || pantallaActual.current === "obra-detail";
         if (
           abiertaConCambios &&
-          !(await ask(t("lightroom.confirmar"), {
+          !(await ask(t(varias ? "lightroom.confirmarVarias" : "lightroom.confirmar"), {
             title: "Lightroom Classic",
             kind: "warning",
             okLabel: t("lightroom.cargarLaObra"),
@@ -106,9 +115,14 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
         }
         await borrarEnvioLightroom();
 
+        if (varias) {
+          setScreen({ name: "tanda", fotos: recibido });
+          return;
+        }
+
         // Si el archivo original ya se habia cargado antes (misma ruta guardada en otra obra),
         // se abre esa ficha en vez de armar una obra nueva y duplicada.
-        const ruta = recibido.envio.rutaOriginal;
+        const ruta = primero.envio.rutaOriginal;
         if (ruta) {
           const existentes = await context!.db.query<{ id: number }>(
             `SELECT id FROM obra WHERE ubicacion_fisica_actual = ? LIMIT 1`,
@@ -123,7 +137,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
           }
         }
 
-        setPrecarga(recibido);
+        setPrecarga(primero);
         setScreen({ name: "nueva-obra" });
       } catch {
         // Si no se pudo leer lo que mando Lightroom, no pasa nada: se puede volver a mandar.
@@ -165,7 +179,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   const goHome = () => setScreen((prev) => (prev.name === "home" ? prev : { name: "home" }));
   const needsPersonalProfile = context.workspace === "personal" && !personalArtista;
   // En solo lectura (abono vencido) no se abre "Nueva obra": se vuelve a la lista (el cartel de arriba explica por qué).
-  const activeScreen: Screen = needsPersonalProfile ? { name: "profile" } : soloLectura && screen.name === "nueva-obra" ? { name: "obras" } : screen;
+  const activeScreen: Screen = needsPersonalProfile ? { name: "profile" } : soloLectura && (screen.name === "nueva-obra" || screen.name === "tanda") ? { name: "obras" } : screen;
 
   let content: ReactNode;
   switch (activeScreen.name) {
@@ -184,6 +198,15 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
           onViewObra={(obraId) => setScreen({ name: "obra-detail", obraId })}
           onVerObras={() => setScreen({ name: "obras" })}
           onEditProfile={context.workspace === "personal" ? () => setScreen({ name: "profile" }) : undefined}
+        />
+      );
+      break;
+    case "tanda":
+      content = (
+        <CargaEnTanda
+          key={activeScreen.fotos[0].envio.id}
+          fotos={activeScreen.fotos}
+          onVerObras={() => setScreen({ name: "obras" })}
         />
       );
       break;
