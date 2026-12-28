@@ -251,9 +251,11 @@ export function FotografiaFields({
 
       {ver("creacion") && value.subtipoFotografia !== "Sintografia" && (
         <label>
-          {t("fields.fotografia.lugarCaptura")}
-          <input
-            type="text"
+          <NotasLabel texto={value.lugarCaptura} onChange={(lugarCaptura) => onChange({ ...value, lugarCaptura })}>
+            {t("fields.fotografia.lugarCaptura")}
+          </NotasLabel>
+          <textarea
+            rows={3}
             value={value.lugarCaptura}
             onChange={(e) => onChange({ ...value, lugarCaptura: e.target.value })}
           />

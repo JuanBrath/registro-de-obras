@@ -245,7 +245,8 @@ export function textoPosteoObra(o: {
   anio?: string | null;
   lugar?: string | null;
 }): string {
-  const linea2 = [o.anio, o.lugar].map((v) => (v ?? "").trim()).filter(Boolean).join(" · ");
+  // Del lugar va solo el primer renglón: el campo admite notas largas.
+  const linea2 = [o.anio, o.lugar].map((v) => (v ?? "").trim().split("\n")[0]).filter(Boolean).join(" · ");
   const copyright = o.nombreArtista ? `© ${o.nombreArtista}` : "";
   return [o.titulo, linea2, "", copyright].filter((l, i, a) => !(l === "" && (i === 0 || i === a.length - 1))).join("\n").trim();
 }
