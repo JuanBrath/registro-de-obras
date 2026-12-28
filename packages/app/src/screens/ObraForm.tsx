@@ -23,7 +23,6 @@ import {
 } from "./fields/EdicionDetalleFields.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { ArtistaSelector } from "../components/ArtistaSelector.js";
 import { TagPicker } from "../components/TagPicker.js";
 import { ImageFileField } from "../components/ImageFileField.js";
@@ -34,6 +33,7 @@ import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import type { ArchivoMetadata } from "../utils/readImageMetadata.js";
 import type { RecibidoDeLightroom } from "../lightroom/lightroom.js";
 import type { EnLightroom } from "../utils/rutaEnLightroom.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 export function ObraForm({
   onEditProfile,
@@ -464,7 +464,7 @@ export function ObraForm({
         <label>
           {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}
           <HelpIcon fieldKey="historial_procedencia_exhibiciones" />
-          <textarea
+          <AreaDeTexto
             rows={3}
             value={historialProcedenciaExhibiciones}
             onChange={(e) => setHistorialProcedenciaExhibiciones(e.target.value)}
@@ -473,11 +473,10 @@ export function ObraForm({
       )}
 
       <label>
-        <NotasLabel texto={notas} onChange={setNotas}>
           {t("obraForm.notasLabel")}
-        </NotasLabel>{" "}
+        {" "}
         <HelpIcon fieldKey="notas_obra" />
-        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
 
       <label data-recorrido="form-categoria">

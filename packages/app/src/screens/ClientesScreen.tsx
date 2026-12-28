@@ -5,7 +5,6 @@ import { LinkField } from "../components/LinkField.js";
 import { cuitValido } from "@registro/core";
 import { CampoCuit } from "../components/CampoCuit.js";
 import { CampoTelefono } from "../components/CampoTelefono.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 
 const esDeArgentina = (pais: string) => ["", "argentina", "ar"].includes(pais.trim().toLowerCase());
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
@@ -30,6 +29,7 @@ import {
   type ClienteReporteDatos,
 } from "../reports/clienteReports.js";
 import { buildObrasListadoPdfBytes } from "../reports/obrasListadoReports.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 function primerDiaMesActual(): string {
   const hoy = new Date();
@@ -460,16 +460,14 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
             <span className="field-label">
               {t("clientes.perfilInteresesLabel")} <HelpIcon fieldKey="perfil_intereses" />
             </span>
-            <textarea rows={3} value={perfilIntereses} onChange={(e) => setPerfilIntereses(e.target.value)} />
+            <AreaDeTexto rows={3} value={perfilIntereses} onChange={(e) => setPerfilIntereses(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-                <NotasLabel texto={notas} onChange={setNotas}>
                   {t("artistas.notas")}
-                </NotasLabel>
               </span>
-            <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+            <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
           </label>
 
           <div className="obra-form-saved-actions">
@@ -833,7 +831,7 @@ function ClienteRowView({
               <span className="field-label">
                 {t("clientes.perfilInteresesLabel")} <HelpIcon fieldKey="perfil_intereses" />
               </span>
-              <textarea
+              <AreaDeTexto
                 rows={3}
                 value={perfilIntereses}
                 onChange={(e) => setPerfilIntereses(e.target.value)}
@@ -842,11 +840,9 @@ function ClienteRowView({
             </label>
             <label>
               <span className="field-label">
-                <NotasLabel texto={notas} onChange={soloLectura ? undefined : setNotas}>
                   {t("artistas.notas")}
-                </NotasLabel>
               </span>
-              <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
+              <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
             </label>
             <div className="obra-form-saved-actions" data-recorrido="clientes-ficha-acciones">
               <button type="button" onClick={handleAbrirInformesMenu}>

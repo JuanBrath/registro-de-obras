@@ -54,7 +54,6 @@ import { ArtistaSelector } from "../components/ArtistaSelector.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
 import { CamposCostosCopia, costosCopiaDeFila, costosCopiaParaGuardar, type CostosCopia } from "../components/CamposCostosCopia.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { SeccionPlegable } from "../components/SeccionPlegable.js";
 import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
@@ -92,6 +91,7 @@ import {
   buildPresupuestoPdfBytes,
   buildRemitoPdfBytes,
 } from "../reports/ventaReports.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 interface ObraRow {
   id: number;
@@ -4448,13 +4448,13 @@ function ObraEditForm({
       {camposCategoria("statement")}
       <label>
         {t("obraForm.statementEnLabel")} <HelpIcon fieldKey="statement_en" />
-        <textarea rows={3} value={statementEn} onChange={(e) => setStatementEn(e.target.value)} />
+        <AreaDeTexto rows={3} value={statementEn} onChange={(e) => setStatementEn(e.target.value)} />
       </label>
       {!esRegistroPersonal && (
         <label>
           {t("obraForm.historialProcedenciaExhibicionesLabel")}{" "}
           <HelpIcon fieldKey="historial_procedencia_exhibiciones" />
-          <textarea
+          <AreaDeTexto
             rows={3}
             value={historialProcedenciaExhibiciones}
             onChange={(e) => setHistorialProcedenciaExhibiciones(e.target.value)}
@@ -4463,16 +4463,15 @@ function ObraEditForm({
       )}
 
       <label>
-        <NotasLabel texto={notas} onChange={setNotas}>
           {t("obraForm.notasLabel")}
-        </NotasLabel>{" "}
+        {" "}
         <HelpIcon fieldKey="notas_obra" />
-        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
 
       <label>
         {t("obraForm.notasEnLabel")} <HelpIcon fieldKey="notas_obra_en" />
-        <textarea rows={3} value={notasEn} onChange={(e) => setNotasEn(e.target.value)} />
+        <AreaDeTexto rows={3} value={notasEn} onChange={(e) => setNotasEn(e.target.value)} />
       </label>
 
       <div className="campo-con-ayuda">
@@ -4818,7 +4817,7 @@ function EjemplarRowView({
               <span className="field-label">
                 {t("obraDetail.tipoEnmarcadoLabel")} <HelpIcon fieldKey="tipo_enmarcado" />
               </span>
-              <textarea rows={2} value={tipoEnmarcado} onChange={(e) => setTipoEnmarcado(e.target.value)} />
+              <AreaDeTexto rows={2} value={tipoEnmarcado} onChange={(e) => setTipoEnmarcado(e.target.value)} />
             </label>
             <label>
               <span className="field-label">{t("obraDetail.tamanoFinalEnmarcadoLabel")}</span>
@@ -4915,7 +4914,7 @@ function EjemplarRowView({
               {t("fields.escultura.instruccionesManipulacionLabel")}{" "}
               <HelpIcon fieldKey="instrucciones_manipulacion" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={instruccionesManipulacion}
               onChange={(e) => setInstruccionesManipulacion(e.target.value)}
@@ -4928,7 +4927,7 @@ function EjemplarRowView({
               {t("fields.dibujo.inscripcionesAnotacionesLabel")}{" "}
               <HelpIcon fieldKey="inscripciones_anotaciones" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={inscripcionesAnotaciones}
               onChange={(e) => setInscripcionesAnotaciones(e.target.value)}
@@ -5004,7 +5003,7 @@ function EjemplarRowView({
               <span className="field-label">
                 {t("obraDetail.informeConservacionLabel")} <HelpIcon fieldKey="informe_conservacion" />
               </span>
-              <textarea
+              <AreaDeTexto
                 rows={2}
                 value={informeConservacion}
                 onChange={(e) => setInformeConservacion(e.target.value)}
@@ -5015,11 +5014,9 @@ function EjemplarRowView({
         <CamposCostosCopia value={costos} onChange={setCostos} />
         <label>
           <span className="field-label">
-            <NotasLabel texto={notas} onChange={setNotas}>
               {t("obraDetail.notasEjemplarLabel")}
-            </NotasLabel>
           </span>
-          <textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} />
+          <AreaDeTexto rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} />
         </label>
         <div className="obra-form-saved-actions">
           <button

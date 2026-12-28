@@ -18,6 +18,7 @@ import type { VistaHoja } from "./pdf/base.js";
 import { valoresDeStudio, type DatosStudioCertificado, type FormatoCertificado } from "./datosStudio.js";
 import { generarCertificado } from "./generar.js";
 import { leerImagen } from "./imagen.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 type CampoTexto = {
   [K in keyof Certificado]: Certificado[K] extends string ? K : never;
@@ -325,7 +326,7 @@ export function CertificadoEditor({
       <label className={`certificado-campo${opciones.medio ? " certificado-campo-medio" : ""}${corrigiendo ? " certificado-campo-registro" : ""}`}>
         <span className="certificado-etiqueta">{t(etiqueta)}</span>
         {opciones.renglones ? (
-          <textarea rows={opciones.renglones} {...propiedades} />
+          <AreaDeTexto rows={opciones.renglones} {...propiedades} />
         ) : opciones.fecha ? (
           // input type="date" nativo: en Safari/WKWebView el calendario no se cerraba con Enter
           // ni Escape (solo clickeando en otro campo). BotonCalendario + CampoFecha lo evitan del
@@ -463,7 +464,7 @@ export function CertificadoEditor({
                 ) : (
                   <label className="certificado-campo">
                     <span className="certificado-etiqueta">{t("certificado.textoIzquierdo")}</span>
-                    <textarea rows={6} value={textoIzquierdo} placeholder={t("certificado.textoIzquierdoEj")} onChange={(e) => setTextoIzquierdo(e.target.value)} />
+                    <AreaDeTexto rows={6} value={textoIzquierdo} placeholder={t("certificado.textoIzquierdoEj")} onChange={(e) => setTextoIzquierdo(e.target.value)} />
                     <span className="certificado-ayuda">{t("certificado.textoIzquierdoAyuda")}</span>
                   </label>
                 )}

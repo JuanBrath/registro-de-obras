@@ -52,3 +52,12 @@ Se hace desde la configuración. Ver [Configuración](cap:configuracion).
 ## Cerrar el registro y volver a la presentación
 
 Tocando el logo **Recer** de arriba a la izquierda volvés a la pantalla de presentación. Tus datos siguen guardados; para seguir trabajando tocás de nuevo **Recer Studio**.
+
+## Los campos de notas y textos largos
+
+Todos los cuadros de varios renglones (notas, statement, biografía, lugar de captura, datos técnicos y los demás) tienen dos botones:
+
+- **Ver completo**: abre una ventana grande para leer el texto entero y escribir cómodo.
+- **Copiar**: lleva el texto al portapapeles para pegarlo en otro programa. Aparece cuando el cuadro tiene algo escrito.
+
+En la ficha de la obra, al abrir un texto plegado también está **Copiar**.

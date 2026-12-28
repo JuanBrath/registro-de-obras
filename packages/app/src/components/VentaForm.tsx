@@ -13,6 +13,7 @@ import { CampoFecha, BotonCalendario } from "./CampoFecha.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
+import { AreaDeTexto } from "./AreaDeTexto.js";
 
 const MONEDAS: Moneda[] = ["ARS", "USD", "EUR"];
 
@@ -678,7 +679,7 @@ export function VentaForm({
         </label>
         <label>
           {t("ventaForm.clausulaReventaLabel")} <HelpIcon fieldKey="clausula_reventa" />
-          <textarea rows={3} value={clausulaReventa} onChange={(e) => setClausulaReventa(e.target.value)} />
+          <AreaDeTexto rows={3} value={clausulaReventa} onChange={(e) => setClausulaReventa(e.target.value)} />
         </label>
       </fieldset>
 

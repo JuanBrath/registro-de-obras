@@ -86,6 +86,7 @@ export default {
         "Al tocar la disponibilidad de una obra se va directo al detalle de los ejemplares.",
         "La lista de copias muestra la primera disponible y también la anterior, si existe.",
         "Lugar de captura es ahora un campo de notas: se puede escribir varios renglones y abrirlo con Ver completo.",
+        "Todos los cuadros de notas y textos largos tienen ahora Ver completo y un botón Copiar para llevar el texto al portapapeles.",
         "Al cargar un cliente de Argentina el CUIT es obligatorio y se avisa si es válido.",
         "Se corrigieron bordes cortados y campos encimados en los formularios.",
       ],

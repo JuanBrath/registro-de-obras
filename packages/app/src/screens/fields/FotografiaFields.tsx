@@ -9,10 +9,10 @@ import { HelpIcon } from "../../components/HelpIcon.js";
 import { BotonLightroom } from "../../components/BotonLightroom.js";
 import { FilePathField } from "../../components/FilePathField.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
-import { NotasLabel } from "../../components/NotasLabel.js";
 import { useLanguage } from "../../i18n/LanguageContext.js";
 import type { ArchivoMetadata } from "../../utils/readImageMetadata.js";
 import type { EnLightroom } from "../../utils/rutaEnLightroom.js";
+import { AreaDeTexto } from "../../components/AreaDeTexto.js";
 
 export interface FotografiaFieldsState {
   subtipoFotografia: SubtipoFotografia;
@@ -181,11 +181,10 @@ export function FotografiaFields({
 
       {ver("statement") && (
       <label>
-        <NotasLabel texto={statement} onChange={onStatementChange}>
           {t("obraForm.statementLabel")}
-        </NotasLabel>{" "}
+        {" "}
         <HelpIcon fieldKey="statement" />
-        <textarea rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
+        <AreaDeTexto rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
       </label>
       )}
 
@@ -251,10 +250,8 @@ export function FotografiaFields({
 
       {ver("creacion") && value.subtipoFotografia !== "Sintografia" && (
         <label>
-          <NotasLabel texto={value.lugarCaptura} onChange={(lugarCaptura) => onChange({ ...value, lugarCaptura })}>
             {t("fields.fotografia.lugarCaptura")}
-          </NotasLabel>
-          <textarea
+          <AreaDeTexto
             rows={3}
             value={value.lugarCaptura}
             onChange={(e) => onChange({ ...value, lugarCaptura: e.target.value })}
@@ -307,7 +304,7 @@ export function FotografiaFields({
       {ver("creacion") && (
       <label>
         {t("field.tecnica")} <HelpIcon fieldKey="tecnica_fotografia" />
-        <textarea
+        <AreaDeTexto
           rows={2}
           value={value.tecnica}
           onChange={(e) => onChange({ ...value, tecnica: e.target.value })}
@@ -337,7 +334,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.procesoQuimicoLabel")} <HelpIcon fieldKey="proceso_quimico_analogica" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.procesoQuimicoAnalogica}
               onChange={(e) => onChange({ ...value, procesoQuimicoAnalogica: e.target.value })}
@@ -398,7 +395,7 @@ export function FotografiaFields({
           <label>
             {t("fields.fotografia.condicionesCustodiaArchivoLabel")}{" "}
             <HelpIcon fieldKey="condiciones_custodia_archivo" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.condicionesCustodiaArchivo}
               onChange={(e) => onChange({ ...value, condicionesCustodiaArchivo: e.target.value })}
@@ -413,7 +410,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.procesoQuimicoLabel")} <HelpIcon fieldKey="proceso_quimico_historicos" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.procesoQuimicoHistoricos}
               onChange={(e) => onChange({ ...value, procesoQuimicoHistoricos: e.target.value })}
@@ -422,7 +419,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.preparacionSoporteLabel")} <HelpIcon fieldKey="preparacion_soporte" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.preparacionSoporte}
               onChange={(e) => onChange({ ...value, preparacionSoporte: e.target.value })}
@@ -460,7 +457,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.estructuraObjetoLabel")} <HelpIcon fieldKey="estructura_objeto" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.estructuraObjeto}
               onChange={(e) => onChange({ ...value, estructuraObjeto: e.target.value })}
@@ -489,7 +486,7 @@ export function FotografiaFields({
             <label>
               {t("fields.fotografia.detalleCopiaColeccionistaLabel")}{" "}
               <HelpIcon fieldKey="detalle_copia_coleccionista" />
-              <textarea
+              <AreaDeTexto
                 rows={2}
                 value={value.detalleCopiaColeccionista}
                 onChange={(e) => onChange({ ...value, detalleCopiaColeccionista: e.target.value })}
@@ -499,7 +496,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.creditosEditorialesLabel")} <HelpIcon fieldKey="creditos_editoriales" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.creditosEditoriales}
               onChange={(e) => onChange({ ...value, creditosEditoriales: e.target.value })}
@@ -513,7 +510,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.colofonLabel")} <HelpIcon fieldKey="colofon" />
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={value.colofon}
               onChange={(e) => onChange({ ...value, colofon: e.target.value })}
@@ -537,7 +534,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.promptParametrosLabel")} <HelpIcon fieldKey="prompt_parametros" />
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={value.promptParametros}
               onChange={(e) => onChange({ ...value, promptParametros: e.target.value })}
@@ -560,7 +557,7 @@ export function FotografiaFields({
           <label>
             {t("fields.fotografia.intervencionPostproduccionLabel")}{" "}
             <HelpIcon fieldKey="intervencion_postproduccion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.intervencionPostproduccion}
               onChange={(e) => onChange({ ...value, intervencionPostproduccion: e.target.value })}
@@ -583,7 +580,7 @@ export function FotografiaFields({
 
           <label>
             {t("fields.fotografia.declaracionDerechosIaLabel")} <HelpIcon fieldKey="declaracion_derechos_ia" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.declaracionDerechosIa}
               onChange={(e) => onChange({ ...value, declaracionDerechosIa: e.target.value })}

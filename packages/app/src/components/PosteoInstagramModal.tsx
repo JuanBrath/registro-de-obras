@@ -5,6 +5,7 @@ import { useLanguage } from "../i18n/LanguageContext.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { openExternalUrl, revealInFileManager } from "../utils/openExternalUrl.js";
 import { buildInstagramUrl } from "../utils/socialLinks.js";
+import { AreaDeTexto } from "./AreaDeTexto.js";
 
 /** Instagram permite hasta 20 imágenes por posteo. */
 export const MAX_IMAGENES_INSTAGRAM = 20;
@@ -74,7 +75,6 @@ export function PosteoInstagramModal({
   const usuario = useInstagramUsuario();
   const [texto, setTexto] = useState(textoInicial);
   const [trabajando, setTrabajando] = useState(false);
-  const [carpeta, setCarpeta] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [vistas, setVistas] = useState<string[]>([]);
@@ -126,7 +126,6 @@ export function PosteoInstagramModal({
         }
       }
       await navigator.clipboard.writeText(texto).catch(() => {});
-      setCarpeta(destino);
       setAviso(t("instagram.listo", { cantidad: aUsar.length }));
       const urls: string[] = [];
       for (let i = 0; i < aUsar.length; i++) {
@@ -200,7 +199,7 @@ export function PosteoInstagramModal({
 
       <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {t("instagram.textoLabel")}
-        <textarea rows={8} style={{ width: "100%" }} value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <AreaDeTexto rows={8} style={{ width: "100%" }} value={texto} onChange={(e) => setTexto(e.target.value)} />
       </label>
 
       {error && (
@@ -225,11 +224,6 @@ export function PosteoInstagramModal({
         >
           {t("instagram.abrirBoton")}
         </button>
-        {carpeta && (
-          <button type="button" onClick={() => void navigator.clipboard.writeText(texto)}>
-            {t("instagram.copiarTexto")}
-          </button>
-        )}
         <button type="button" onClick={onClose} disabled={trabajando}>
           {t("common.close")}
         </button>

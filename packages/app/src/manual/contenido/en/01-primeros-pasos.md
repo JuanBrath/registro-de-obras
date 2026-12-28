@@ -52,3 +52,12 @@ This is done from the settings. See [Settings](cap:configuracion).
 ## Closing your records and going back to the welcome screen
 
 Click the **Recer** logo at the top left to go back to the welcome screen. Your data stays saved; to keep working, click **Recer Studio** again.
+
+## Notes fields and long texts
+
+Every multi-line box (notes, statement, biography, capture location, technical details and the rest) has two buttons:
+
+- **View full**: opens a large window to read the whole text and write comfortably.
+- **Copy**: copies the text to the clipboard so you can paste it in another program. It appears when the box has something in it.
+
+On the artwork sheet, opening a folded text also shows **Copy**.

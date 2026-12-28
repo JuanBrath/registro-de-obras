@@ -4,6 +4,7 @@ import { HelpIcon } from "../../components/HelpIcon.js";
 import { CamposCostosCopia, costosCopiaVacios, type CostosCopia } from "../../components/CamposCostosCopia.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../../i18n/LanguageContext.js";
+import { AreaDeTexto } from "../../components/AreaDeTexto.js";
 
 export interface EdicionDetalleState extends CostosCopia {
   estado: string;
@@ -251,7 +252,7 @@ export function EdicionDetalleRow({
           <>
             <label>
               {t("obraDetail.tipoEnmarcadoLabel")} <HelpIcon fieldKey="tipo_enmarcado" />
-              <textarea
+              <AreaDeTexto
                 rows={2}
                 value={value.tipoEnmarcado}
                 onChange={(e) => onChange({ ...value, tipoEnmarcado: e.target.value })}
@@ -397,7 +398,7 @@ export function EdicionDetalleRow({
             </label>
             <label>
               {t("obraDetail.informeConservacionLabel")} <HelpIcon fieldKey="informe_conservacion" />
-              <textarea
+              <AreaDeTexto
                 rows={2}
                 value={value.informeConservacion}
                 onChange={(e) => onChange({ ...value, informeConservacion: e.target.value })}
@@ -410,7 +411,7 @@ export function EdicionDetalleRow({
           <label>
             {t("fields.escultura.instruccionesManipulacionLabel")}{" "}
             <HelpIcon fieldKey="instrucciones_manipulacion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.instruccionesManipulacion}
               onChange={(e) => onChange({ ...value, instruccionesManipulacion: e.target.value })}
@@ -422,7 +423,7 @@ export function EdicionDetalleRow({
           <label>
             {t("fields.dibujo.inscripcionesAnotacionesLabel")}{" "}
             <HelpIcon fieldKey="inscripciones_anotaciones" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.inscripcionesAnotaciones}
               onChange={(e) => onChange({ ...value, inscripcionesAnotaciones: e.target.value })}
@@ -434,7 +435,7 @@ export function EdicionDetalleRow({
 
         <label>
           {t("obraDetail.notasEjemplarLabel")}
-          <textarea rows={2} value={value.notas} onChange={(e) => onChange({ ...value, notas: e.target.value })} />
+          <AreaDeTexto rows={2} value={value.notas} onChange={(e) => onChange({ ...value, notas: e.target.value })} />
         </label>
 
         <div className="obra-form-saved-actions">

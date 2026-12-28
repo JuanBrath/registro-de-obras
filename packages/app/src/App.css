@@ -321,8 +321,8 @@ input[type="date"] {
   gap: 0.5rem 0.25rem;
 }
 
-.obra-form label > *:not(.help-icon-wrapper):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]),
-.obra-form .campo-con-ayuda > *:not(.help-icon-wrapper):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
+.obra-form label > *:not(.help-icon-wrapper):not(.notas-botones):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]),
+.obra-form .campo-con-ayuda > *:not(.help-icon-wrapper):not(.notas-botones):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
   flex: 1 1 100%;
 }
 
@@ -473,6 +473,14 @@ input[type="date"] {
 
 .cantidad-ediciones-ayuda {
   margin-left: 0.5rem;
+}
+
+/* Ver completo y Copiar, juntos, antes del cuadro de texto. */
+.notas-botones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  text-transform: none;
 }
 
 .notas-expandir-boton {

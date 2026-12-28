@@ -2,7 +2,6 @@ import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { InformeListadoObrasModal, SQL_INFORME_OBRAS, type InformeObraRow } from "../components/InformeListadoObrasModal.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { SelectorObras } from "../components/SelectorObras.js";
 import { useMenuExportarImagen } from "../components/useMenuExportarImagen.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
@@ -43,6 +42,7 @@ import {
   reordenarSeleccion,
   type Seleccion,
 } from "../data/selecciones.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 // Misma presentación que Obras (tarjetas o columnas), con su propio tamaño de miniaturas guardado aparte.
 const COLUMNAS_TARJETAS_KEY = "seleccionesColumnasGrid";
@@ -754,11 +754,9 @@ export function SeleccionesScreen({
           </div>
           <label>
             <div className="selecciones-notas-cabecera">
-              <NotasLabel texto={notas} onChange={setNotas}>
                 <span>{t("selecciones.notasLabel")}</span>
-              </NotasLabel>
             </div>
-            <textarea value={notas} onChange={(e) => setNotas(e.target.value)} rows={2} />
+            <AreaDeTexto value={notas} onChange={(e) => setNotas(e.target.value)} rows={2} />
           </label>
           <div className="form-actions">
             <button type="button" onClick={guardarDatos} disabled={!nombre.trim()}>
@@ -826,11 +824,9 @@ export function SeleccionesScreen({
               </div>
               <label>
                 <div className="selecciones-notas-cabecera">
-                  <NotasLabel texto={notas} onChange={setNotas}>
                     <span>{t("selecciones.notasLabel")}</span>
-                  </NotasLabel>
                 </div>
-                <textarea value={notas} onChange={(e) => setNotas(e.target.value)} rows={3} />
+                <AreaDeTexto value={notas} onChange={(e) => setNotas(e.target.value)} rows={3} />
               </label>
               <div className="form-actions selecciones-edicion-acciones">
                 <button type="button" className="selecciones-principal" data-recorrido="sel-guardar" onClick={guardarDatos} disabled={!nombre.trim()}>

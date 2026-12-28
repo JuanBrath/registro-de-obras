@@ -10,7 +10,6 @@ import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { LinkField } from "../components/LinkField.js";
 import { CampoCuit } from "../components/CampoCuit.js";
 import { CampoTelefono } from "../components/CampoTelefono.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { Modal } from "../components/Modal.js";
 import { InformesModal } from "../components/InformesModal.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
@@ -21,6 +20,7 @@ import type { FirmaEleccion } from "../utils/pdfBranding.js";
 import { type InformeIdioma } from "../reports/informeIdioma.js";
 import { resolveFirmaBytes, resolveMembreteLogoBytes } from "../reports/reportBranding.js";
 import { buildPersonalBiografiaPdfBytes, buildPersonalFichaCompletaPdfBytes } from "../reports/personalReports.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
   const { context, personalArtista: existing, reloadPersonalArtista, galeriaPerfil } = useWorkspace();
@@ -439,25 +439,20 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
 
       <div className="perfil-textos">
       <label>
-        <NotasLabel texto={bio} onChange={setBio}>
           {t("artistas.bio")}
-        </NotasLabel>
-        <textarea rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
+        <AreaDeTexto rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
       </label>
 
       <label>
-        <NotasLabel texto={bioEn} onChange={setBioEn}>
           {t("artistas.bioEnLabel")}
-        </NotasLabel>{" "}
+        {" "}
         <HelpIcon fieldKey="bio_en" />
-        <textarea rows={4} value={bioEn} onChange={(e) => setBioEn(e.target.value)} />
+        <AreaDeTexto rows={4} value={bioEn} onChange={(e) => setBioEn(e.target.value)} />
       </label>
 
       <label>
-        <NotasLabel texto={notas} onChange={setNotas}>
           {t("artistas.notas")}
-        </NotasLabel>
-        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
       </div>
 

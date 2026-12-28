@@ -6,7 +6,6 @@ import { leerMiniaturasPorIdEnParalelo } from "../utils/imageObjectUrl.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { LinkField } from "../components/LinkField.js";
 import { CampoTelefono } from "../components/CampoTelefono.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { buildListadoArtistasPdfBytes, buildPlanillaArtistaPdfBytes } from "../reports/artistaReports.js";
 import { AyudaSeccion, pasoAyuda } from "../components/AyudaSeccion.js";
 import { HelpIcon } from "../components/HelpIcon.js";
@@ -36,6 +35,7 @@ import {
   buildMailtoUrl,
   buildLinkedinUrl,
 } from "../utils/socialLinks.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 interface ArtistaRow {
   id: number;
@@ -865,29 +865,26 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={bio} onChange={setBio}>
-                {t("artistas.bio")}
-              </NotasLabel> <HelpIcon fieldKey="artista_bio_corta" />
+                {t("artistas.bio")}{" "}
+              <HelpIcon fieldKey="artista_bio_corta" />
             </span>
-            <textarea rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
+            <AreaDeTexto rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={bioEn} onChange={setBioEn}>
-                {t("artistas.bioEnLabel")}
-              </NotasLabel> <HelpIcon fieldKey="bio_en" />
+                {t("artistas.bioEnLabel")}{" "}
+              <HelpIcon fieldKey="bio_en" />
             </span>
-            <textarea rows={4} value={bioEn} onChange={(e) => setBioEn(e.target.value)} />
+            <AreaDeTexto rows={4} value={bioEn} onChange={(e) => setBioEn(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={declaracionArtista} onChange={setDeclaracionArtista}>
-                {t("artistas.declaracionArtistaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_declaracion" />
+                {t("artistas.declaracionArtistaLabel")}{" "}
+              <HelpIcon fieldKey="artista_declaracion" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={4}
               value={declaracionArtista}
               onChange={(e) => setDeclaracionArtista(e.target.value)}
@@ -900,11 +897,10 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={formacionAcademica} onChange={setFormacionAcademica}>
-                {t("artistas.formacionAcademicaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_formacion_academica" />
+                {t("artistas.formacionAcademicaLabel")}{" "}
+              <HelpIcon fieldKey="artista_formacion_academica" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={formacionAcademica}
               onChange={(e) => setFormacionAcademica(e.target.value)}
@@ -913,12 +909,11 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={exposicionesIndividuales} onChange={setExposicionesIndividuales}>
                 {t("artistas.exposicionesIndividualesLabel")}
-              </NotasLabel>{" "}
+              {" "}
               <HelpIcon fieldKey="artista_exposiciones_individuales" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={exposicionesIndividuales}
               onChange={(e) => setExposicionesIndividuales(e.target.value)}
@@ -927,12 +922,11 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={exposicionesColectivas} onChange={setExposicionesColectivas}>
                 {t("artistas.exposicionesColectivasLabel")}
-              </NotasLabel>{" "}
+              {" "}
               <HelpIcon fieldKey="artista_exposiciones_colectivas" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={exposicionesColectivas}
               onChange={(e) => setExposicionesColectivas(e.target.value)}
@@ -941,11 +935,10 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={premiosBecasReconocimientos} onChange={setPremiosBecasReconocimientos}>
-                {t("artistas.premiosBecasReconocimientosLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_premios_becas" />
+                {t("artistas.premiosBecasReconocimientosLabel")}{" "}
+              <HelpIcon fieldKey="artista_premios_becas" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={premiosBecasReconocimientos}
               onChange={(e) => setPremiosBecasReconocimientos(e.target.value)}
@@ -954,20 +947,18 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={colecciones} onChange={setColecciones}>
-                {t("artistas.coleccionesLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_colecciones" />
+                {t("artistas.coleccionesLabel")}{" "}
+              <HelpIcon fieldKey="artista_colecciones" />
             </span>
-            <textarea rows={3} value={colecciones} onChange={(e) => setColecciones(e.target.value)} />
+            <AreaDeTexto rows={3} value={colecciones} onChange={(e) => setColecciones(e.target.value)} />
           </label>
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={publicacionesPrensa} onChange={setPublicacionesPrensa}>
-                {t("artistas.publicacionesPrensaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_publicaciones_prensa" />
+                {t("artistas.publicacionesPrensaLabel")}{" "}
+              <HelpIcon fieldKey="artista_publicaciones_prensa" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={publicacionesPrensa}
               onChange={(e) => setPublicacionesPrensa(e.target.value)}
@@ -976,10 +967,10 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
         </fieldset>
 
         <label>
-          <span className="field-label"><NotasLabel texto={notas} onChange={setNotas}>
+          <span className="field-label">
                 {t("artistas.notas")}
-              </NotasLabel></span>
-          <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+              </span>
+          <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
         </label>
 
         <div className="obra-form-saved-actions">
@@ -1556,29 +1547,26 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={bio} onChange={soloLectura ? undefined : setBio}>
-                {t("artistas.bio")}
-              </NotasLabel> <HelpIcon fieldKey="artista_bio_corta" />
+                {t("artistas.bio")}{" "}
+              <HelpIcon fieldKey="artista_bio_corta" />
             </span>
-            <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} disabled={soloLectura} />
+            <AreaDeTexto rows={3} value={bio} onChange={(e) => setBio(e.target.value)} disabled={soloLectura} />
           </label>
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={bioEn} onChange={soloLectura ? undefined : setBioEn}>
-                {t("artistas.bioEnLabel")}
-              </NotasLabel> <HelpIcon fieldKey="bio_en" />
+                {t("artistas.bioEnLabel")}{" "}
+              <HelpIcon fieldKey="bio_en" />
             </span>
-            <textarea rows={3} value={bioEn} onChange={(e) => setBioEn(e.target.value)} disabled={soloLectura} />
+            <AreaDeTexto rows={3} value={bioEn} onChange={(e) => setBioEn(e.target.value)} disabled={soloLectura} />
           </label>
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={declaracionArtista} onChange={soloLectura ? undefined : setDeclaracionArtista}>
-                {t("artistas.declaracionArtistaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_declaracion" />
+                {t("artistas.declaracionArtistaLabel")}{" "}
+              <HelpIcon fieldKey="artista_declaracion" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={declaracionArtista}
               onChange={(e) => setDeclaracionArtista(e.target.value)}
@@ -1592,11 +1580,10 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={formacionAcademica} onChange={soloLectura ? undefined : setFormacionAcademica}>
-                {t("artistas.formacionAcademicaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_formacion_academica" />
+                {t("artistas.formacionAcademicaLabel")}{" "}
+              <HelpIcon fieldKey="artista_formacion_academica" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={formacionAcademica}
               onChange={(e) => setFormacionAcademica(e.target.value)}
@@ -1606,12 +1593,11 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={exposicionesIndividuales} onChange={soloLectura ? undefined : setExposicionesIndividuales}>
                 {t("artistas.exposicionesIndividualesLabel")}
-              </NotasLabel>{" "}
+              {" "}
               <HelpIcon fieldKey="artista_exposiciones_individuales" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={exposicionesIndividuales}
               onChange={(e) => setExposicionesIndividuales(e.target.value)}
@@ -1621,12 +1607,11 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={exposicionesColectivas} onChange={soloLectura ? undefined : setExposicionesColectivas}>
                 {t("artistas.exposicionesColectivasLabel")}
-              </NotasLabel>{" "}
+              {" "}
               <HelpIcon fieldKey="artista_exposiciones_colectivas" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={exposicionesColectivas}
               onChange={(e) => setExposicionesColectivas(e.target.value)}
@@ -1636,11 +1621,10 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={premiosBecasReconocimientos} onChange={soloLectura ? undefined : setPremiosBecasReconocimientos}>
-                {t("artistas.premiosBecasReconocimientosLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_premios_becas" />
+                {t("artistas.premiosBecasReconocimientosLabel")}{" "}
+              <HelpIcon fieldKey="artista_premios_becas" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={premiosBecasReconocimientos}
               onChange={(e) => setPremiosBecasReconocimientos(e.target.value)}
@@ -1650,11 +1634,10 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={colecciones} onChange={soloLectura ? undefined : setColecciones}>
-                {t("artistas.coleccionesLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_colecciones" />
+                {t("artistas.coleccionesLabel")}{" "}
+              <HelpIcon fieldKey="artista_colecciones" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={colecciones}
               onChange={(e) => setColecciones(e.target.value)}
@@ -1664,11 +1647,10 @@ function ArtistaRowView({
 
           <label>
             <span className="field-label">
-              <NotasLabel texto={publicacionesPrensa} onChange={soloLectura ? undefined : setPublicacionesPrensa}>
-                {t("artistas.publicacionesPrensaLabel")}
-              </NotasLabel> <HelpIcon fieldKey="artista_publicaciones_prensa" />
+                {t("artistas.publicacionesPrensaLabel")}{" "}
+              <HelpIcon fieldKey="artista_publicaciones_prensa" />
             </span>
-            <textarea
+            <AreaDeTexto
               rows={3}
               value={publicacionesPrensa}
               onChange={(e) => setPublicacionesPrensa(e.target.value)}
@@ -1678,10 +1660,10 @@ function ArtistaRowView({
         </fieldset>
 
         <label>
-          <span className="field-label"><NotasLabel texto={notas} onChange={soloLectura ? undefined : setNotas}>
+          <span className="field-label">
                 {t("artistas.notas")}
-              </NotasLabel></span>
-          <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
+              </span>
+          <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={soloLectura} />
         </label>
 
         <div className="obra-form-saved-actions">

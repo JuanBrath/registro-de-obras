@@ -5,7 +5,6 @@ import { tieneLineaDeTiempo } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { Modal } from "./Modal.js";
-import { NotasLabel } from "./NotasLabel.js";
 import { AyudaSeccion, pasoAyuda } from "./AyudaSeccion.js";
 import { ESTADOS_OFRECIBLES } from "../utils/estadosOfrecibles.js";
 import { listObraIdsDeSeleccion, proximoNumeroDossier, registrarDossier } from "../data/selecciones.js";
@@ -22,6 +21,7 @@ import {
   type LetraPortada,
   type TonoHoja,
 } from "../reports/dossierReports.js";
+import { AreaDeTexto } from "./AreaDeTexto.js";
 
 interface FilaObra {
   id: number;
@@ -462,10 +462,8 @@ export function DossierModal({
 
   const campoTexto = (etiqueta: string, valor: string, onChange: (v: string) => void) => (
     <div className="dossier-campo">
-      <NotasLabel texto={valor} onChange={onChange}>
         <span className="field-label">{etiqueta}</span>
-      </NotasLabel>
-      <textarea rows={7} value={valor} onChange={(e) => onChange(e.target.value)} />
+      <AreaDeTexto rows={7} value={valor} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 

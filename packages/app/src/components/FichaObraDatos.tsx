@@ -3,6 +3,7 @@ import { parseTags, type CategoriaObra } from "@registro/core";
 import type { TranslationKey } from "../i18n/LanguageContext.js";
 import { subtipoLabelKey, type CategoriaObraDetalle } from "../screens/fields/ObraDetalleFields.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
+import { BotonCopiar } from "./AreaDeTexto.js";
 
 /**
  * Datos de la vista de una obra, ordenados para leerlos de un vistazo: un resumen
@@ -339,6 +340,7 @@ export function FichaObraDetalle({
             <span className="ficha-texto-adelanto">{item.texto.split("\n")[0]}</span>
           </summary>
           <p>{item.texto}</p>
+          <BotonCopiar texto={item.texto} />
         </details>
       ))}
       {datos.etiquetas.length > 0 && (

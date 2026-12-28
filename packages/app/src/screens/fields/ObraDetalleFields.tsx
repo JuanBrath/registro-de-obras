@@ -2,8 +2,8 @@ import { derivarEsSeriadaObraGrafica, type CategoriaObra, type SubtipoObraGrafic
 import { HelpIcon } from "../../components/HelpIcon.js";
 import { CampoFecha, BotonCalendario } from "../../components/CampoFecha.js";
 import type { GrupoCampos } from "./FotografiaFields.js";
-import { NotasLabel } from "../../components/NotasLabel.js";
 import { useLanguage, type TranslationKey } from "../../i18n/LanguageContext.js";
+import { AreaDeTexto } from "../../components/AreaDeTexto.js";
 
 export type CategoriaObraDetalle = Exclude<CategoriaObra, "Fotografia">;
 
@@ -256,11 +256,10 @@ export function ObraDetalleFields({
 
       {ver("statement") && (
       <label>
-        <NotasLabel texto={statement} onChange={onStatementChange}>
           {t("obraForm.statementLabel")}
-        </NotasLabel>{" "}
+        {" "}
         <HelpIcon fieldKey="statement" />
-        <textarea rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
+        <AreaDeTexto rows={3} value={statement} onChange={(e) => onStatementChange(e.target.value)} />
       </label>
       )}
 
@@ -294,7 +293,7 @@ export function ObraDetalleFields({
       ) : (
         <label>
           {t("field.tecnica")} <HelpIcon fieldKey="tecnica" />
-          <textarea
+          <AreaDeTexto
             rows={2}
             value={value.tecnica}
             onChange={(e) => onChange({ ...value, tecnica: e.target.value })}
@@ -326,7 +325,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.pintura.materialesMixturaLabel")} <HelpIcon fieldKey="materiales_mixtura" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.materialesMixtura}
               onChange={(e) => onChange({ ...value, materialesMixtura: e.target.value })}
@@ -362,7 +361,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.pintura.configuracionPanelLabel")} <HelpIcon fieldKey="configuracion_panel" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.configuracionPanel}
               onChange={(e) => onChange({ ...value, configuracionPanel: e.target.value })}
@@ -371,7 +370,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.pintura.estabilidadCapasLabel")} <HelpIcon fieldKey="estabilidad_capas" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.estabilidadCapas}
               onChange={(e) => onChange({ ...value, estabilidadCapas: e.target.value })}
@@ -389,7 +388,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.pintura.sensibilidadAmbientalLabel")} <HelpIcon fieldKey="sensibilidad_ambiental" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.sensibilidadAmbiental}
               onChange={(e) => onChange({ ...value, sensibilidadAmbiental: e.target.value })}
@@ -453,7 +452,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.obraGrafica.papelCaracteristicasLabel")} <HelpIcon fieldKey="papel_caracteristicas" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.papelCaracteristicas}
               onChange={(e) => onChange({ ...value, papelCaracteristicas: e.target.value })}
@@ -477,7 +476,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.escultura.materialesPrincipalesLabel")} <HelpIcon fieldKey="materiales_principales" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.materialesPrincipales}
               onChange={(e) => onChange({ ...value, materialesPrincipales: e.target.value })}
@@ -514,7 +513,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.escultura.requisitosInstalacionLabel")} <HelpIcon fieldKey="requisitos_instalacion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.requisitosInstalacion}
               onChange={(e) => onChange({ ...value, requisitosInstalacion: e.target.value })}
@@ -547,7 +546,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.obraGrafica.papelCaracteristicasLabel")} <HelpIcon fieldKey="papel_caracteristicas" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.papelCaracteristicas}
               onChange={(e) => onChange({ ...value, papelCaracteristicas: e.target.value })}
@@ -565,7 +564,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.dibujo.elementosAdicionalesLabel")} <HelpIcon fieldKey="elementos_adicionales" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.elementosAdicionales}
               onChange={(e) => onChange({ ...value, elementosAdicionales: e.target.value })}
@@ -582,7 +581,7 @@ export function ObraDetalleFields({
             <>
               <label>
                 {t("fields.textilCeramica.composicionFibrasLabel")} <HelpIcon fieldKey="composicion_fibras" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.composicionFibras}
                   onChange={(e) => onChange({ ...value, composicionFibras: e.target.value })}
@@ -632,7 +631,7 @@ export function ObraDetalleFields({
               <label>
                 {t("fields.textilCeramica.tratamientoSuperficieLabel")}{" "}
                 <HelpIcon fieldKey="tratamiento_superficie" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.tratamientoSuperficie}
                   onChange={(e) => onChange({ ...value, tratamientoSuperficie: e.target.value })}
@@ -641,7 +640,7 @@ export function ObraDetalleFields({
 
               <label>
                 {t("fields.textilCeramica.tipoCoccionLabel")} <HelpIcon fieldKey="tipo_coccion" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.tipoCoccion}
                   onChange={(e) => onChange({ ...value, tipoCoccion: e.target.value })}
@@ -661,7 +660,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.escultura.requisitosInstalacionLabel")} <HelpIcon fieldKey="requisitos_instalacion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.requisitosInstalacion}
               onChange={(e) => onChange({ ...value, requisitosInstalacion: e.target.value })}
@@ -676,7 +675,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.nuevosMedios.naturalezaObraLabel")} <HelpIcon fieldKey="naturaleza_obra" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.naturalezaObra}
               onChange={(e) => onChange({ ...value, naturalezaObra: e.target.value })}
@@ -685,7 +684,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.nuevosMedios.componentesEntregadosLabel")} <HelpIcon fieldKey="componentes_entregados" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.componentesEntregados}
               onChange={(e) => onChange({ ...value, componentesEntregados: e.target.value })}
@@ -695,7 +694,7 @@ export function ObraDetalleFields({
           <label>
             {t("fields.nuevosMedios.planPreservacionDigitalLabel")}{" "}
             <HelpIcon fieldKey="plan_preservacion_digital" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.planPreservacionDigital}
               onChange={(e) => onChange({ ...value, planPreservacionDigital: e.target.value })}
@@ -705,7 +704,7 @@ export function ObraDetalleFields({
           <label>
             {t("fields.nuevosMedios.instruccionesReinstalacionLabel")}{" "}
             <HelpIcon fieldKey="instrucciones_reinstalacion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.instruccionesReinstalacion}
               onChange={(e) => onChange({ ...value, instruccionesReinstalacion: e.target.value })}
@@ -714,7 +713,7 @@ export function ObraDetalleFields({
 
           <label>
             {t("fields.nuevosMedios.derechosExhibicionLabel")} <HelpIcon fieldKey="derechos_exhibicion" />
-            <textarea
+            <AreaDeTexto
               rows={2}
               value={value.derechosExhibicion}
               onChange={(e) => onChange({ ...value, derechosExhibicion: e.target.value })}
@@ -735,7 +734,7 @@ export function ObraDetalleFields({
               <label>
                 {t("fields.nuevosMedios.especificacionesVideoLabel")}{" "}
                 <HelpIcon fieldKey="especificaciones_video" />
-                <textarea
+                <AreaDeTexto
                   rows={3}
                   value={value.especificacionesVideo}
                   onChange={(e) => onChange({ ...value, especificacionesVideo: e.target.value })}
@@ -766,7 +765,7 @@ export function ObraDetalleFields({
 
               <label>
                 {t("fields.nuevosMedios.hardwareRequeridoLabel")} <HelpIcon fieldKey="hardware_requerido" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.hardwareRequerido}
                   onChange={(e) => onChange({ ...value, hardwareRequerido: e.target.value })}
@@ -819,7 +818,7 @@ export function ObraDetalleFields({
               <label>
                 {t("fields.nuevosMedios.equipamientoExhibicionLabel")}{" "}
                 <HelpIcon fieldKey="equipamiento_exhibicion" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.equipamientoExhibicion}
                   onChange={(e) => onChange({ ...value, equipamientoExhibicion: e.target.value })}
@@ -828,7 +827,7 @@ export function ObraDetalleFields({
 
               <label>
                 {t("fields.escultura.requisitosInstalacionLabel")} <HelpIcon fieldKey="requisitos_instalacion" />
-                <textarea
+                <AreaDeTexto
                   rows={2}
                   value={value.requisitosInstalacion}
                   onChange={(e) => onChange({ ...value, requisitosInstalacion: e.target.value })}

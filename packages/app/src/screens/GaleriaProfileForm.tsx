@@ -6,13 +6,13 @@ import { CampoCuit } from "../components/CampoCuit.js";
 import { CampoTelefono } from "../components/CampoTelefono.js";
 import { ImageFileField } from "../components/ImageFileField.js";
 import { HelpIcon } from "../components/HelpIcon.js";
-import { NotasLabel } from "../components/NotasLabel.js";
 import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { savePdfWithDialog } from "../utils/savePdfDialog.js";
 import { bytesToObjectUrl } from "../utils/imageObjectUrl.js";
 import { buildWebUrl, buildInstagramUrl, buildFacebookUrl, buildXUrl, buildMailtoUrl } from "../utils/socialLinks.js";
 import { drawPdfHeader, writeWrappedText } from "../utils/pdfBranding.js";
+import { AreaDeTexto } from "../components/AreaDeTexto.js";
 
 interface GaleriaPerfilRow {
   nombre: string;
@@ -308,10 +308,8 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
       </label>
 
       <label>
-        <NotasLabel texto={notas} onChange={setNotas}>
           {t("artistas.notas")}
-        </NotasLabel>
-        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
 
       <fieldset>
