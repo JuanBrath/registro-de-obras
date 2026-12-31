@@ -30,7 +30,7 @@ The search box finds matches in any of the client's data, not just the name: it'
 Each client in the list has three buttons:
 
 - **View**: opens their sheet to read it.
-- **Edit**: opens their sheet to modify it. Save with **Save** or leave with **Cancel**.
+- **Edit**: opens their sheet to modify it. Save with **Save** (the name can't be left empty) or leave with **Cancel**.
 - **Delete**: asks for confirmation ("Delete this client? This cannot be undone."). If the client has recorded sales it can't be deleted.
 
 ## The client's sheet

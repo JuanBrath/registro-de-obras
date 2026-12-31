@@ -69,7 +69,7 @@ En **Etiquetas** elegí una existente o escribí una nueva. Las etiquetas son pr
 
 ## Paso 5: obra única o seriada
 
-1. En **Es seriada** elegí **Obra única**, **Obra seriada** o **Sin serie (se vende sin límite)**. (En Obra Gráfica esto se decide solo según el subtipo: por ejemplo, el monotipo es único y las demás técnicas son seriadas.)
+1. En **Tipo de obra** (obligatorio) elegí **Obra única**, **Obra seriada** o **Sin serie (se vende sin límite)**. (En Obra Gráfica esto se decide solo según el subtipo: por ejemplo, el monotipo es único y las demás técnicas son seriadas.)
 2. Si es seriada, completá la **Cantidad total de ediciones**. El programa crea automáticamente las copias numeradas 1/N, 2/N… N/N.
 3. Solo si es seriada aparece el tamaño de referencia de la edición: en Fotografía, primero **Escala por tamaños** (si la edición se divide en distintos tamaños, se deja constancia acá; si elegís **No**, completá el **Tamaño de la imagen (mm)**); en las demás categorías, directamente **Dimensiones**. Para una obra única no hace falta: alcanza con el tamaño de su única copia, que se completa en el paso siguiente.
 4. Tildá **¿Hay prueba de autor?** si corresponde y poné la **Cantidad de pruebas de autor**. Las pruebas de autor (PA) van fuera de la numeración comercial. La regla habitual es el 10 % de la edición, redondeado hacia arriba: para 7 obras corresponde 1 PA y para 25 obras, 3 PA. Si ponés más que eso, el programa muestra una advertencia. Por convención las PA no se venden. Ver [Copias y estados](cap:copias).
@@ -86,7 +86,7 @@ Si usás Lightroom Classic, podés mandar la foto directamente y que este formul
 
 ## Paso 7: guardar
 
-Tocá **Guardar obra**. Si falta algo obligatorio, el programa te dice qué: elegir la categoría, elegir si la obra es única o seriada, o escribir el título.
+Tocá **Guardar obra**. Los campos obligatorios están marcados con un asterisco rojo (*), como en todas las fichas del programa. Si falta alguno, el programa te dice qué: elegir la categoría, elegir si la obra es única o seriada, o escribir el título.
 
 Al guardar ves el mensaje "«Título» se guardó correctamente" (y cuántas ediciones se generaron) con tres botones:
 

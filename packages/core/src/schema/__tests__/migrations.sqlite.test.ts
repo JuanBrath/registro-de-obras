@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { applyMigrations } from "../migrationRunner.js";
 import { ALL_MIGRATIONS, migration0001Init } from "../migrations/0001_init.js";
 import type { DatabaseAdapter, ExecuteResult } from "../../adapters/DatabaseAdapter.js";
+import { guardarPagos, leerPagosDeObra } from "../../business/pagos.js";
 import { asegurarCopiaOfrecible } from "../../business/copiasSinLimite.js";
 
 function adaptNodeSqlite(sqliteDb: DatabaseSync): DatabaseAdapter {
@@ -224,6 +225,8 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0098_lugar_captura",
       "0099_obsequio_costos_copia",
       "0100_ejemplar_fecha_salida",
+      "0101_venta_pagos",
+      "0102_ayuda_biografia",
     ]);
   });
 
@@ -804,5 +807,42 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
     await db.execute("UPDATE ejemplar SET estado = 'obsequiada' WHERE id = 1");
     await db.execute("UPDATE ejemplar SET estado = 'donada' WHERE id = 1");
     await db.execute("UPDATE obra SET estado = 'donada' WHERE id = 1");
+  });
+
+  it("0101 pasa la seña y el estado de pago a registros de pago, y se borran con la venta", async () => {
+    const db = adaptNodeSqlite(new DatabaseSync(":memory:"));
+    await applyMigrations(db, ALL_MIGRATIONS.filter((m) => m.name < "0101"));
+    await db.execute("INSERT INTO artista (nombre_completo) VALUES ('A')");
+    await db.execute("INSERT INTO obra (titulo, categoria_obra, artista_id) VALUES ('O', 'Fotografia', 1)");
+    const venta = (cols: string, vals: string) =>
+      db.execute(
+        `INSERT INTO venta (obra_id, comprador_nombre, fecha_venta, valor_venta, moneda, tipo, ${cols}) VALUES (1, 'C', '2026-01-01', 100, 'USD', ${vals})`,
+      );
+    await venta("estado_pago, metodo_pago, fecha_cobro", "'venta', 'pagado', 'Transferencia Galicia', '2026-01-05'");
+    await venta("sena_monto, sena_moneda, estado_pago", "'reserva', 30, 'USD', 'pendiente'");
+    await venta("sena_monto, sena_moneda", "'reserva', 5000, 'ARS'");
+    await venta("estado_pago", "'venta', 'en_cuotas'");
+    await venta("estado_pago", "'venta', NULL");
+
+    await applyMigrations(db, ALL_MIGRATIONS);
+
+    const pagos = await leerPagosDeObra(db, 1);
+    expect(pagos[1]).toMatchObject([
+      { tipo: "pago", monto: 100, medio: "Transferencia Galicia", cobrado: true, fechaCobro: "2026-01-05" },
+    ]);
+    expect(pagos[2]).toMatchObject([
+      { tipo: "sena", monto: 30, cobrado: true },
+      { tipo: "pago", monto: 70, cobrado: false, fechaCobro: null },
+    ]);
+    expect(pagos[3]).toMatchObject([{ tipo: "sena", monto: 5000, moneda: "ARS", equivalente: null }]);
+    expect(pagos[4]).toBeUndefined();
+    expect(pagos[5]).toBeUndefined();
+    const modalidades = await db.query<{ m: string | null }>("SELECT modalidad_pago as m FROM venta ORDER BY id");
+    expect(modalidades.map((x) => x.m)).toEqual(["contado", "contado", null, "cuotas", null]);
+
+    await guardarPagos(db, 2, pagos[2].slice(0, 1));
+    expect((await leerPagosDeObra(db, 1))[2]).toEqual(pagos[2].slice(0, 1));
+    await db.execute("DELETE FROM venta WHERE id = 2");
+    expect(await db.query("SELECT id FROM venta_pago WHERE venta_id = 2")).toEqual([]);
   });
 });

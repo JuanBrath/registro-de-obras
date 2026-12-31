@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { artistaFirmaPath, artistaFotoPath, artistaLogoPath } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -374,6 +375,8 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
         </div>
       </div>
 
+      <NotaObligatorios />
+
       <div className="perfil-imagenes">
       <div className="imagen-campo" data-recorrido="perfil-foto">
         <span className="field-label">{t("artistas.foto")}</span>
@@ -427,7 +430,7 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
 
       <div className="perfil-datos">
       <label>
-        {t("artistaSelector.nombreCompleto")}
+        {t("artistaSelector.nombreCompleto")} <Obligatorio />
         <input type="text" required value={nombreCompleto} onChange={(e) => setNombreCompleto(e.target.value)} />
       </label>
 
@@ -452,7 +455,7 @@ export function PersonalProfileForm({ onExit }: { onExit: () => void }) {
 
       <label>
           {t("artistas.notas")}
-        <AreaDeTexto rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />
+        <AreaDeTexto rows={4} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </label>
       </div>
 

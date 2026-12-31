@@ -14,7 +14,7 @@ To open it, on the home screen click **My profile (owner)**. The first time you 
 2. **Personal logo**: your logo (optional). It appears in reports if you choose **With logo**.
 3. **Digital signature**: an image of your signature, with a transparent or white background. It is inserted automatically in the reports where you choose **Digital signature**, instead of leaving a blank space to sign by hand.
 4. **Full name**: this is the only required field.
-5. **Date of birth**, **Short Bio**, **Biography (English)** and **Notes**: optional. If you generate a report in English and the English biography is empty, the Spanish one is used as it is.
+5. **Date of birth**, **Biography**, **Biography (English)** and **Notes**: optional. If you generate a report in English and the English biography is empty, the Spanish one is used as it is.
 6. In the **Contact** group: **Email**, **Phone**, **Address**, **City/Locality**, **CUIT**, **Website**, **Instagram**, **Facebook** and **X (Twitter)**. The **City/Locality** is used, for example, next to the date in the header of reports.
 7. Click **Save my info**. The notice "Info saved successfully." appears.
 

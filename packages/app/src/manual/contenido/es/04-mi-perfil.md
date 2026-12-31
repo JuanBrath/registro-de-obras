@@ -14,7 +14,7 @@ Para abrirlo, en la pantalla de inicio tocá **Mi perfil (titular)**. La primera
 2. **Logo personal**: tu logo (opcional). Aparece en los informes si elegís **Con logo**.
 3. **Firma digital**: una imagen de tu firma, con fondo transparente o blanco. Se inserta sola en los informes en que elijas **Firma digital**, en lugar de dejar el espacio en blanco para firmar a mano.
 4. **Nombre completo**: es el único dato obligatorio.
-5. **Fecha de nacimiento**, **Biografía corta (Short Bio)**, **Biografía (inglés)** y **Notas**: opcionales. Si generás un informe en inglés y la biografía en inglés está vacía, se usa la de español tal cual.
+5. **Fecha de nacimiento**, **Biografía**, **Biografía (inglés)** y **Notas**: opcionales. Si generás un informe en inglés y la biografía en inglés está vacía, se usa la de español tal cual.
 6. En el grupo **Contacto**: **Mail**, **Teléfono**, **Dirección**, **Localidad**, **CUIT**, **Página web**, **Instagram**, **Facebook** y **X (Twitter)**. La **Localidad** se usa, por ejemplo, junto a la fecha en el encabezado de los informes.
 7. Tocá **Guardar mis datos**. Aparece el aviso "Datos guardados correctamente."
 

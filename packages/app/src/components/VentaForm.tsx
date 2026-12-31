@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   calcularPorcentajeComision,
+  guardarPagos,
   type DatabaseAdapter,
   type EstadoLiquidacion,
-  type EstadoPago,
+  type FrecuenciaCuotas,
+  type ModalidadPago,
   type Moneda,
+  type PagoVenta,
   type TipoVenta,
 } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -14,6 +17,8 @@ import { useLanguage } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { AreaDeTexto } from "./AreaDeTexto.js";
+import { NotaObligatorios, Obligatorio } from "./Obligatorio.js";
+import { PagosVenta, usePagosVenta } from "./PagosVenta.js";
 
 const MONEDAS: Moneda[] = ["ARS", "USD", "EUR"];
 
@@ -44,9 +49,11 @@ export interface VentaExistente {
   costoEmbalaje: number | null;
   costoTransporte: number | null;
   costoSeguro: number | null;
-  estadoPago: EstadoPago | null;
   metodoPago: string | null;
-  fechaCobro: string | null;
+  modalidadPago: ModalidadPago | null;
+  frecuenciaCuotas: FrecuenciaCuotas | null;
+  recargoPorcentaje: number | null;
+  pagos: PagoVenta[];
   estadoLiquidacion: EstadoLiquidacion | null;
   droitSuiteAplica: boolean;
   droitSuitePorcentaje: number | null;
@@ -57,8 +64,6 @@ export interface VentaExistente {
   confidencial: boolean;
   clausulaReventa: string | null;
   asesorVenta: string | null;
-  senaMonto: number | null;
-  senaMoneda: Moneda | null;
 }
 
 interface ClienteOption {
@@ -118,8 +123,19 @@ export function VentaForm({
   const [lugarVenta, setLugarVenta] = useState(existingVenta?.lugarVenta ?? "");
   const [moneda, setMoneda] = useState<Moneda>(existingVenta?.moneda ?? "ARS");
   const [valorVenta, setValorVenta] = useState(existingVenta ? String(existingVenta.valorVenta) : "");
-  const [senaMonto, setSenaMonto] = useState(existingVenta?.senaMonto != null ? String(existingVenta.senaMonto) : "");
-  const [senaMoneda, setSenaMoneda] = useState<Moneda>(existingVenta?.senaMoneda ?? "ARS");
+  const pagos = usePagosVenta(
+    existingVenta
+      ? {
+          modalidad: existingVenta.modalidadPago,
+          frecuencia: existingVenta.frecuenciaCuotas,
+          recargoPorcentaje: existingVenta.recargoPorcentaje,
+          medio: existingVenta.metodoPago,
+          pagos: existingVenta.pagos,
+        }
+      : null,
+    parseFloat(valorVenta) || 0,
+    moneda,
+  );
   const [aplicaComision, setAplicaComision] = useState(existingVenta?.aplicaComision ?? false);
   const [porcentajeComision, setPorcentajeComision] = useState(
     existingVenta?.porcentajeComision != null ? String(existingVenta.porcentajeComision) : "",
@@ -142,9 +158,6 @@ export function VentaForm({
   const [arancelesMonto, setArancelesMonto] = useState(
     existingVenta?.arancelesMonto != null ? String(existingVenta.arancelesMonto) : "",
   );
-  const [estadoPago, setEstadoPago] = useState<EstadoPago | "">(existingVenta?.estadoPago ?? "");
-  const [metodoPago, setMetodoPago] = useState(existingVenta?.metodoPago ?? "");
-  const [fechaCobro, setFechaCobro] = useState(existingVenta?.fechaCobro ?? "");
   const [estadoLiquidacion, setEstadoLiquidacion] = useState<EstadoLiquidacion | "">(
     existingVenta?.estadoLiquidacion ?? "",
   );
@@ -182,8 +195,6 @@ export function VentaForm({
       lugarVenta: existingVenta?.lugarVenta ?? "",
       moneda: existingVenta?.moneda ?? "ARS",
       valorVenta: existingVenta ? String(existingVenta.valorVenta) : "",
-      senaMonto: existingVenta?.senaMonto != null ? String(existingVenta.senaMonto) : "",
-      senaMoneda: existingVenta?.senaMoneda ?? "ARS",
       aplicaComision: existingVenta?.aplicaComision ?? false,
       porcentajeComision: existingVenta?.porcentajeComision != null ? String(existingVenta.porcentajeComision) : "",
       montoComision: existingVenta?.montoComision != null ? String(existingVenta.montoComision) : "",
@@ -194,9 +205,6 @@ export function VentaForm({
       tipoCambio: existingVenta?.tipoCambio != null ? String(existingVenta.tipoCambio) : "",
       retencionesMonto: existingVenta?.retencionesMonto != null ? String(existingVenta.retencionesMonto) : "",
       arancelesMonto: existingVenta?.arancelesMonto != null ? String(existingVenta.arancelesMonto) : "",
-      estadoPago: existingVenta?.estadoPago ?? "",
-      metodoPago: existingVenta?.metodoPago ?? "",
-      fechaCobro: existingVenta?.fechaCobro ?? "",
       estadoLiquidacion: existingVenta?.estadoLiquidacion ?? "",
       droitSuiteAplica: existingVenta?.droitSuiteAplica ?? false,
       droitSuitePorcentaje: existingVenta?.droitSuitePorcentaje != null ? String(existingVenta.droitSuitePorcentaje) : "",
@@ -211,6 +219,7 @@ export function VentaForm({
   ).current;
 
   const isDirty =
+    pagos.modificado ||
     JSON.stringify({
       tipo,
       clienteId,
@@ -221,8 +230,6 @@ export function VentaForm({
       lugarVenta,
       moneda,
       valorVenta,
-      senaMonto,
-      senaMoneda,
       aplicaComision,
       porcentajeComision,
       montoComision,
@@ -233,9 +240,6 @@ export function VentaForm({
       tipoCambio,
       retencionesMonto,
       arancelesMonto,
-      estadoPago,
-      metodoPago,
-      fechaCobro,
       estadoLiquidacion,
       droitSuiteAplica,
       droitSuitePorcentaje,
@@ -357,8 +361,8 @@ export function VentaForm({
     try {
       const { db } = context!;
       const valorVentaNum = sinValor ? 0 : parseFloat(valorVenta) || 0;
-      const senaMontoNum = esReserva && senaMonto !== "" ? parseFloat(senaMonto) || 0 : null;
-      const senaMonedaVal = senaMontoNum != null ? senaMoneda : null;
+      const pagosAGuardar = sinValor ? [] : pagos.datos.pagos;
+      const sena = pagosAGuardar.find((p) => p.tipo === "sena");
       const aplica = !sinValor && esGaleria && aplicaComision;
       const porcentaje = aplica ? parseFloat(porcentajeComision) || 0 : null;
       const montoComisionNum = aplica ? parseFloat(montoComision) || 0 : 0;
@@ -378,9 +382,12 @@ export function VentaForm({
       const costoEmbalajeNum = existingVenta?.costoEmbalaje ?? null;
       const costoTransporteNum = existingVenta?.costoTransporte ?? null;
       const costoSeguroNum = existingVenta?.costoSeguro ?? null;
-      const estadoPagoVal = !sinValor && estadoPago !== "" ? estadoPago : null;
-      const metodoPagoVal = !sinValor ? metodoPago || null : null;
-      const fechaCobroVal = !sinValor && fechaCobro !== "" ? fechaCobro : null;
+      const estadoPagoVal = !sinValor ? pagos.estadoPago : null;
+      const metodoPagoVal = !sinValor ? pagos.datos.medio : null;
+      const fechaCobroVal = estadoPagoVal === "pagado" ? pagos.fechaCobroFinal : null;
+      const modalidadPagoVal = !sinValor ? pagos.datos.modalidad : null;
+      const frecuenciaCuotasVal = !sinValor ? pagos.datos.frecuencia : null;
+      const recargoPorcentajeNum = !sinValor ? pagos.datos.recargoPorcentaje : null;
       const estadoLiquidacionVal = aplicaFiscalExtra && estadoLiquidacion !== "" ? estadoLiquidacion : null;
       const droitSuiteAplicaVal = aplicaFiscalExtra && droitSuiteAplica;
       const droitSuitePorcentajeNum = droitSuiteAplicaVal ? parseFloat(droitSuitePorcentaje) || 0 : null;
@@ -404,7 +411,8 @@ export function VentaForm({
                estado_pago = ?, metodo_pago = ?, fecha_cobro = ?, estado_liquidacion = ?,
                droit_suite_aplica = ?, droit_suite_porcentaje = ?, droit_suite_monto = ?,
                direccion_entrega = ?, ciudad_entrega = ?, pais_entrega = ?, confidencial = ?, clausula_reventa = ?,
-               asesor_venta = ?, sena_monto = ?, sena_moneda = ?
+               asesor_venta = ?, sena_monto = ?, sena_moneda = ?,
+               modalidad_pago = ?, frecuencia_cuotas = ?, recargo_porcentaje = ?
              WHERE id = ?`,
             [
               finalClienteId,
@@ -444,11 +452,15 @@ export function VentaForm({
               confidencial ? 1 : 0,
               clausulaReventaVal,
               asesorVentaVal,
-              senaMontoNum,
-              senaMonedaVal,
+              sena?.monto ?? null,
+              sena?.moneda ?? null,
+              modalidadPagoVal,
+              frecuenciaCuotasVal,
+              recargoPorcentajeNum,
               existingVenta.id,
             ],
           );
+          await guardarPagos(tx, existingVenta.id, pagosAGuardar);
           await tx.execute(`INSERT INTO historial_evento (obra_id, tipo, descripcion) VALUES (?, 'edicion', ?)`, [
             obraId,
             `${esVenta ? "Venta" : esDonacion ? "Donación" : esObsequio ? "Obsequio" : "Reserva"} editada`,
@@ -476,9 +488,9 @@ export function VentaForm({
                estado_pago, metodo_pago, fecha_cobro, estado_liquidacion,
                droit_suite_aplica, droit_suite_porcentaje, droit_suite_monto,
                direccion_entrega, ciudad_entrega, pais_entrega, confidencial, clausula_reventa, asesor_venta,
-               sena_monto, sena_moneda
+               sena_monto, sena_moneda, modalidad_pago, frecuencia_cuotas, recargo_porcentaje
              )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               obraId,
               ejemplarId,
@@ -521,11 +533,15 @@ export function VentaForm({
               confidencial ? 1 : 0,
               clausulaReventaVal,
               asesorVentaVal,
-              senaMontoNum,
-              senaMonedaVal,
+              sena?.monto ?? null,
+              sena?.moneda ?? null,
+              modalidadPagoVal,
+              frecuenciaCuotasVal,
+              recargoPorcentajeNum,
             ],
           );
-          const ventaId = insertVenta.lastInsertId;
+          const ventaId = insertVenta.lastInsertId!;
+          await guardarPagos(tx, ventaId, pagosAGuardar);
           const nuevoEstado = esReserva ? "reservada" : esDonacion ? "donada" : esObsequio ? "obsequiada" : "vendida";
 
           if (ejemplarId) {
@@ -588,6 +604,8 @@ export function VentaForm({
         </button>
       </div>
 
+      <NotaObligatorios />
+
       {!existingVenta && (
         <fieldset>
           <legend>{t("ventaForm.tipoLegend")}</legend>
@@ -634,7 +652,7 @@ export function VentaForm({
         <p className="field-note">{t("ventaForm.compradorNombreNota")}</p>
         <div className="venta-form-row-2">
           <label>
-            {t("ventaForm.compradorNombreLabel")}
+            {t("ventaForm.compradorNombreLabel")} <Obligatorio />
             <input
               type="text"
               required
@@ -685,6 +703,7 @@ export function VentaForm({
 
       <label>
         {esVenta ? t("ventaForm.fechaVenta") : esDonacion ? t("ventaForm.fechaDonacion") : esObsequio ? t("ventaForm.fechaObsequio") : t("ventaForm.fechaReserva")}{" "}
+        <Obligatorio />{" "}
         <BotonCalendario valorIso={fechaVenta} onChangeIso={setFechaVenta} />
         <CampoFecha valorIso={fechaVenta} onChangeIso={setFechaVenta} required />
       </label>
@@ -718,28 +737,8 @@ export function VentaForm({
           </label>
 
           <label>
-            {esVenta ? t("ventaForm.valorVenta") : t("ventaForm.valorReserva")}
+            {esVenta ? t("ventaForm.valorVenta") : t("ventaForm.valorReserva")} <Obligatorio />
             <input type="number" min={0} step="0.01" required value={valorVenta} onChange={(e) => setValorVenta(e.target.value)} />
-          </label>
-        </div>
-      )}
-
-      {esReserva && (
-        <div className="venta-form-valor-row">
-          <label>
-            {t("ventaForm.senaMoneda")}
-            <select value={senaMoneda} onChange={(e) => setSenaMoneda(e.target.value as Moneda)}>
-              {MONEDAS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            {t("ventaForm.senaMontoLabel")} <HelpIcon fieldKey="sena_monto" />
-            <input type="number" min={0} step="0.01" value={senaMonto} onChange={(e) => setSenaMonto(e.target.value)} />
           </label>
         </div>
       )}
@@ -764,30 +763,12 @@ export function VentaForm({
             </label>
           )}
 
-          <fieldset>
-            <legend>{t("ventaForm.condicionPagoLegend")}</legend>
-            <label>
-              {t("ventaForm.estadoPagoLabel")}
-              <select value={estadoPago} onChange={(e) => setEstadoPago(e.target.value as EstadoPago | "")}>
-                <option value="">—</option>
-                <option value="pagado">{t("ventaForm.estadoPagoPagado")}</option>
-                <option value="pendiente">{t("ventaForm.estadoPagoPendiente")}</option>
-                <option value="en_cuotas">{t("ventaForm.estadoPagoEnCuotas")}</option>
-              </select>
-            </label>
-            <div className="venta-form-row-2">
-              <label>
-                {t("ventaForm.metodoPagoLabel")}
-                <input type="text" value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)} />
-              </label>
-              {estadoPago !== "pendiente" && (
-                <label>
-                  {t("ventaForm.fechaCobroLabel")} <BotonCalendario valorIso={fechaCobro} onChangeIso={setFechaCobro} />
-                  <CampoFecha valorIso={fechaCobro} onChangeIso={setFechaCobro} />
-                </label>
-              )}
-            </div>
-          </fieldset>
+          <PagosVenta
+            estado={pagos}
+            esReserva={esReserva}
+            exigir={esVenta && (!existingVenta || existingVenta.pagos.length > 0)}
+            fechaVenta={fechaVenta}
+          />
         </>
       )}
 

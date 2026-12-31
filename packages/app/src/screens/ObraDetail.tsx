@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { MedidasDeCopia } from "../conjunto/MedidasDeCopia.js";
 import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
@@ -25,6 +26,11 @@ import {
   type CategoriaObra,
   type EstadoLiquidacion,
   type EstadoPago,
+  type FrecuenciaCuotas,
+  type ModalidadPago,
+  type PagoVenta,
+  leerPagosDeObra,
+  resumirPagos,
   type Moneda,
   type SubtipoObraGrafica,
   type TipoVenta,
@@ -59,6 +65,7 @@ import { CampoFecha, BotonCalendario } from "../components/CampoFecha.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
 import { savePdfWithDialog } from "../utils/savePdfDialog.js";
+import { formatImporte } from "../utils/pagosTexto.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
 import { focusNextOnEnter } from "../utils/focusNextOnEnter.js";
 import { generarMiniatura } from "../utils/generarMiniatura.js";
@@ -411,6 +418,11 @@ interface VentaRow {
   estado_pago: EstadoPago | null;
   metodo_pago: string | null;
   fecha_cobro: string | null;
+  modalidad_pago: ModalidadPago | null;
+  frecuencia_cuotas: FrecuenciaCuotas | null;
+  recargo_porcentaje: number | null;
+  /** Los registros de pago (tabla venta_pago). */
+  pagos: PagoVenta[];
   estado_liquidacion: EstadoLiquidacion | null;
   droit_suite_aplica: number;
   droit_suite_porcentaje: number | null;
@@ -421,8 +433,6 @@ interface VentaRow {
   confidencial: number;
   clausula_reventa: string | null;
   asesor_venta: string | null;
-  sena_monto: number | null;
-  sena_moneda: Moneda | null;
 }
 
 function toVentaExistente(v: VentaRow): VentaExistente {
@@ -453,9 +463,11 @@ function toVentaExistente(v: VentaRow): VentaExistente {
     costoEmbalaje: v.costo_embalaje,
     costoTransporte: v.costo_transporte,
     costoSeguro: v.costo_seguro,
-    estadoPago: v.estado_pago,
     metodoPago: v.metodo_pago,
-    fechaCobro: v.fecha_cobro,
+    modalidadPago: v.modalidad_pago,
+    frecuenciaCuotas: v.frecuencia_cuotas,
+    recargoPorcentaje: v.recargo_porcentaje,
+    pagos: v.pagos,
     estadoLiquidacion: v.estado_liquidacion,
     droitSuiteAplica: Number(v.droit_suite_aplica) === 1,
     droitSuitePorcentaje: v.droit_suite_porcentaje,
@@ -466,8 +478,6 @@ function toVentaExistente(v: VentaRow): VentaExistente {
     confidencial: Number(v.confidencial) === 1,
     clausulaReventa: v.clausula_reventa,
     asesorVenta: v.asesor_venta,
-    senaMonto: v.sena_monto,
-    senaMoneda: v.sena_moneda,
   };
 }
 
@@ -1092,11 +1102,12 @@ export function ObraDetail({
                 estado_pago, metodo_pago, fecha_cobro, estado_liquidacion,
                 droit_suite_aplica, droit_suite_porcentaje, droit_suite_monto,
                 direccion_entrega, ciudad_entrega, pais_entrega, confidencial, clausula_reventa, asesor_venta,
-                sena_monto, sena_moneda
+                modalidad_pago, frecuencia_cuotas, recargo_porcentaje
          FROM venta WHERE obra_id = ?`,
         [obraId],
       );
-      setVentas(Object.fromEntries(ventaRows.map((v) => [v.id, v])));
+      const pagosPorVenta = await leerPagosDeObra(context.db, obraId);
+      setVentas(Object.fromEntries(ventaRows.map((v) => [v.id, { ...v, pagos: pagosPorVenta[v.id] ?? [] }])));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1611,6 +1622,9 @@ export function ObraDetail({
           metodoPago: venta.metodo_pago ?? "",
           estadoPago: venta.estado_pago ?? "",
           fechaCobro: venta.fecha_cobro ?? "",
+          modalidadPago: venta.modalidad_pago,
+          recargoPorcentaje: venta.recargo_porcentaje,
+          pagos: venta.pagos,
           numeroCertificado: venta.numero_certificado,
           ivaPorcentaje: venta.iva_porcentaje,
           ivaMonto: venta.iva_monto,
@@ -4030,6 +4044,7 @@ function ObraEditForm({
         </button>
       </div>
       </div>
+      <NotaObligatorios />
       <SeccionPlegable
         titulo={t("seccion.identificacion")}
         abierta={secciones.identificacion}
@@ -4041,7 +4056,7 @@ function ObraEditForm({
       </label>
 
       <label>
-        {t("obraForm.tituloLabel")}
+        {t("obraForm.tituloLabel")} <Obligatorio />
         <input ref={tituloInputRef} type="text" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       </label>
 
@@ -4073,7 +4088,7 @@ function ObraEditForm({
 
       {!esRegistroPersonal && (
         <label>
-          {t("obraForm.artistaLabel")}
+          {t("obraForm.artistaLabel")} <Obligatorio />
           <ArtistaSelector value={artistaId} onChange={setArtistaId} />
         </label>
       )}
@@ -4086,7 +4101,7 @@ function ObraEditForm({
         onCambiar={(abierta) => alternarSeccion("clasificacion", abierta)}
       >
       <label>
-        {t("obraForm.categoriaLabel")} <HelpIcon fieldKey="categoria_obra" />
+        {t("obraForm.categoriaLabel")} <Obligatorio /> <HelpIcon fieldKey="categoria_obra" />
         <select value={categoriaObra} onChange={(e) => setCategoriaObra(e.target.value as CategoriaObra)}>
           <option value="Fotografia">{t("fields.fotografia.legend")}</option>
           <option value="Pintura">{t("fields.pintura.legend")}</option>
@@ -4131,7 +4146,7 @@ function ObraEditForm({
           {!eraSeriada && esSeriadaCalculada && (
             <>
               <label className="cantidad-ediciones-compacta">
-                {t("obraForm.cantidadEdicionesLabel")} <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
+                {t("obraForm.cantidadEdicionesLabel")} <Obligatorio /> <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
                 <input
                   type="number"
                   min={1}
@@ -4176,7 +4191,7 @@ function ObraEditForm({
           {eraSeriada && esSeriadaCalculada && (
             <>
               <label className="cantidad-ediciones-compacta">
-                {t("obraForm.cantidadEdicionesLabel")} <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
+                {t("obraForm.cantidadEdicionesLabel")} <Obligatorio /> <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
                 <input
                   type="number"
                   min={1}
@@ -4298,7 +4313,7 @@ function ObraEditForm({
             )}
             {!eraSeriada && esSeriada && (
               <label className="cantidad-ediciones-compacta">
-                {t("obraForm.cantidadEdicionesLabel")} <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
+                {t("obraForm.cantidadEdicionesLabel")} <Obligatorio /> <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
                 <input
                   type="number"
                   min={1}
@@ -4309,7 +4324,7 @@ function ObraEditForm({
             )}
             {eraSeriada && esSeriada && (
               <label className="cantidad-ediciones-compacta">
-                {t("obraForm.cantidadEdicionesLabel")} <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
+                {t("obraForm.cantidadEdicionesLabel")} <Obligatorio /> <span className="cantidad-ediciones-ayuda"><HelpIcon fieldKey="pruebas_artista" /></span>
                 <input
                   type="number"
                   min={1}
@@ -4515,6 +4530,40 @@ function ObraEditForm({
       )}
       </div>
     </div>
+  );
+}
+
+/** En qué está el cobro de una venta o reserva, en el renglón de la copia. */
+function ResumenPagosVenta({ venta }: { venta: VentaRow }) {
+  const { t } = useLanguage();
+  const r = resumirPagos(
+    venta.pagos,
+    {
+      valorVenta: venta.valor_venta,
+      moneda: venta.moneda,
+      modalidad: venta.modalidad_pago,
+      recargoPorcentaje: venta.recargo_porcentaje,
+    },
+    todayISO(),
+  );
+  const partes = [
+    t("pagos.resumenCobrado", { cobrado: formatImporte(venta.moneda, r.cobrado), total: formatImporte(venta.moneda, r.total) }),
+  ];
+  if (r.cuotas > 0) partes.push(t("pagos.resumenCuotas", { n: r.cuotasCobradas, total: r.cuotas }));
+  if (r.saldo > 0) partes.push(`${t("pagos.saldo")}: ${formatImporte(venta.moneda, r.saldo)}`);
+  if (r.proximoVencimiento && r.vencidos === 0) {
+    partes.push(t("pagos.proximoVencimiento", { fecha: formatFechaDDMMYYYY(r.proximoVencimiento) }));
+  }
+  return (
+    <span>
+      {partes.join(" · ")}
+      {r.vencidos > 0 && (
+        <>
+          {" · "}
+          <span className="pago-aviso-vencido">{t("pagos.resumenVencidos", { n: r.vencidos })}</span>
+        </>
+      )}
+    </span>
   );
 }
 
@@ -5194,14 +5243,9 @@ function EjemplarRowView({
               <a href={`tel:${venta.comprador_telefono}`}>{venta.comprador_telefono}</a>
             </>
           )}
-          {venta.tipo === "reserva" && venta.sena_monto != null && (
-            <>
-              {" — "}
-              {t("ventaForm.senaMontoLabel")}: {venta.sena_moneda} {venta.sena_monto}
-            </>
-          )}
         </span>
       )}
+      {venta && venta.pagos.length > 0 && <ResumenPagosVenta venta={venta} />}
 
       {!venta && ejemplar.estado === "coleccion_autor" && (
         <p className="field-note">{t("obraDetail.coleccionAutorNoDisponibleVenta")}</p>

@@ -32,7 +32,7 @@ The copy is in the hands of a third party (a gallery, a fair, a warehouse) for a
 
 ## Reservation and deposit
 
-A **reservation** sets a copy aside for a buyer. The **deposit** is the money handed over as a down payment to hold the reservation.
+A **reservation** sets a copy aside for a buyer. The **deposit** is the money paid in advance to hold the reservation or close the sale, and it is deducted from the total.
 
 ## Donation
 

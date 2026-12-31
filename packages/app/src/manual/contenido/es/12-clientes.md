@@ -30,7 +30,7 @@ El cuadro de búsqueda encuentra coincidencias en cualquier dato del cliente, no
 Cada cliente de la lista tiene tres botones:
 
 - **Consultar**: abre su ficha para leerla.
-- **Editar**: abre su ficha para modificarla. Guardá con **Guardar** o salí con **Cancelar**.
+- **Editar**: abre su ficha para modificarla. Guardá con **Guardar** (el nombre no puede quedar vacío) o salí con **Cancelar**.
 - **Eliminar**: pide confirmación ("¿Eliminar este cliente? No se puede deshacer."). Si el cliente tiene ventas registradas no se puede eliminar.
 
 ## La ficha del cliente

@@ -2,7 +2,7 @@
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "27 de diciembre de 2026",
+  fecha: "31 de diciembre de 2026",
   secciones: [
     {
       titulo: "Probar enmarcado",
@@ -75,6 +75,14 @@ export default {
       ],
     },
     {
+      titulo: "Forma de pago",
+      items: [
+        "En las ventas y reservas se registra la forma de pago: seña, al contado o en cuotas, y el método (efectivo, transferencia, tarjeta, Mercado Pago, PayPal, cheque).",
+        "Al vender en cuotas se abre un registro por cada una, con importe y vencimiento calculados. Se puede sumar un recargo por financiación y pagar en otra moneda.",
+        "Al marcar cada pago como cobrado, la copia muestra lo cobrado, el saldo, el próximo vencimiento y los pagos vencidos. El detalle sale en el comprobante y en el contrato.",
+      ],
+    },
+    {
       titulo: "Informes de la obra",
       items: [
         "Las etiquetas ya no salen en los informes. En fotografía se incluye el lugar de captura.",
@@ -88,6 +96,8 @@ export default {
         "Lugar de captura es ahora un campo de notas: se puede escribir varios renglones y abrirlo con Ver completo.",
         "Todos los cuadros de notas y textos largos tienen ahora Ver completo y un botón Copiar para llevar el texto al portapapeles.",
         "Al cargar un cliente de Argentina el CUIT es obligatorio y se avisa si es válido.",
+        "Al editar una fotografía digital, la ubicación del archivo original está ahora en la sección Archivo maestro; en la sintografía, en la ficha de IA.",
+        "Los campos obligatorios de todas las fichas están marcados con un asterisco.",
         "Se corrigieron bordes cortados y campos encimados en los formularios.",
       ],
     },

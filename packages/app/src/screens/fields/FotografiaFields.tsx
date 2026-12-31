@@ -149,6 +149,10 @@ export function FotografiaFields({
 }) {
   const { t } = useLanguage();
   const ver = (g: GrupoCampos) => !grupo || grupo === g;
+  // La ubicacion del archivo original va con los datos del archivo: "Archivo maestro" en la fotografia digital y la
+  // ficha de IA en la sintografia. La del negativo queda en la clasificacion.
+  const tieneArchivoOriginal = value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia";
+  const grupoUbicacion: GrupoCampos = tieneArchivoOriginal ? "rigurosa" : "clasificacion";
 
   const contenido = (
     <>
@@ -188,8 +192,8 @@ export function FotografiaFields({
       </label>
       )}
 
-      {ver("clasificacion") && mostrarUbicacion &&
-        (value.subtipoFotografia === "DigitalFineArt" || value.subtipoFotografia === "Sintografia" ? (
+      {ver(grupoUbicacion) && mostrarUbicacion &&
+        (tieneArchivoOriginal ? (
           <>
             {ubicacionPorPieza ? (
               <p className="field-note">{t("conjunto.ubicacionArriba")}</p>

@@ -69,7 +69,7 @@ In **Tags** choose an existing one or type a new one. Tags belong to Recer: they
 
 ## Step 5: unique artwork or edition
 
-1. Under **Is an edition** choose **Unique artwork**, **Edition artwork** or **Non-editioned (sold without limit)**. (In Graphic Work this is decided automatically by the subtype: for example, the monotype is unique and the other techniques are editions.)
+1. Under **Artwork type** (required) choose **Unique artwork**, **Edition artwork** or **Non-editioned (sold without limit)**. (In Graphic Work this is decided automatically by the subtype: for example, the monotype is unique and the other techniques are editions.)
 2. If it's an edition, fill in the **Total edition size**. The program automatically creates the numbered copies 1/N, 2/N… N/N.
 3. Only for editions, the edition's reference size appears: in Photography, first **Size scale** (if the edition is split into different sizes, it is recorded here; if you choose **No**, fill in the **Image size (mm)**); in the other categories, **Dimensions** directly. A unique artwork doesn't need this: the size of its single copy, filled in on the next step, is enough.
 4. Tick **Any artist's proofs?** if it applies and enter the **Number of artist's proofs**. Artist's proofs (AP) sit outside the commercial numbering. The usual rule is 10% of the edition, rounded up: for 7 pieces that's 1 AP and for 25 pieces, 3 AP. If you enter more than that, the program shows a warning. By convention APs are not sold. See [Copies and statuses](cap:copias).
@@ -86,7 +86,7 @@ If you use Lightroom Classic, you can send the photo directly and this form open
 
 ## Step 7: save
 
-Click **Save artwork**. If something required is missing, the program tells you what: choose the category, choose whether the artwork is unique or an edition, or type the title.
+Click **Save artwork**. Required fields are marked with a red asterisk (*), as in all the forms in the program. If one is missing, the program tells you what: choose the category, choose whether the artwork is unique or an edition, or type the title.
 
 When it saves you see the message “Title” saved successfully (and how many editions were generated) with three buttons:
 

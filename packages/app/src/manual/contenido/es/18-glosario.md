@@ -32,7 +32,7 @@ La copia está en manos de un tercero (una galería, una feria, un depósito) pa
 
 ## Reserva y seña
 
-Una **reserva** aparta una copia para un comprador. La **seña** es el dinero que se entrega como señal para mantener la reserva.
+Una **reserva** aparta una copia para un comprador. La **seña** es el dinero que se adelanta para mantener la reserva o cerrar la venta, y se descuenta del total.
 
 ## Donación
 

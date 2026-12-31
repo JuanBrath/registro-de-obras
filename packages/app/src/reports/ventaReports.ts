@@ -1,7 +1,9 @@
 import type { TranslationKey } from "../i18n/LanguageContext.js";
+import type { ModalidadPago, PagoVenta } from "@registro/core";
 import { tInforme, type InformeIdioma } from "./informeIdioma.js";
 import { detectImageFormat } from "../utils/detectImageFormat.js";
 import { formatFechaDDMMYYYY } from "../utils/formatFecha.js";
+import { lineasDePagos, textoMedioPago } from "../utils/pagosTexto.js";
 import { drawSignatureBlock, fittedImageSize, writeWrappedText } from "../utils/pdfBranding.js";
 import { dibujarObraEnPdf, MARCA_GRUPO } from "../utils/pdfObraDescripcion.js";
 import { nuevoDocConMembrete, type InformeBrandingOpts } from "./reportPdfBase.js";
@@ -60,6 +62,9 @@ export interface VentaReporteVentaDatos {
   metodoPago: string;
   estadoPago: string;
   fechaCobro: string;
+  modalidadPago: ModalidadPago | null;
+  recargoPorcentaje: number | null;
+  pagos: PagoVenta[];
   numeroCertificado: number | null;
   ivaPorcentaje: number | null;
   ivaMonto: number | null;
@@ -103,6 +108,29 @@ function estadoPagoKey(estadoPago: string): TranslationKey {
   if (estadoPago === "pagado") return "ventaForm.estadoPagoPagado";
   if (estadoPago === "en_cuotas") return "ventaForm.estadoPagoEnCuotas";
   return "ventaForm.estadoPagoPendiente";
+}
+
+function textoModalidad(
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
+  venta: Pick<VentaReporteVentaDatos, "modalidadPago" | "pagos">,
+): string {
+  if (venta.modalidadPago === "contado") return t("pagos.contado");
+  const n = venta.pagos.filter((p) => p.tipo === "cuota").length;
+  return n > 0 ? t("pagos.nCuotas", { n }) : t("pagos.enCuotas");
+}
+
+/** Como se paga, para la clausula de precio del contrato (que siempre es en castellano). */
+function formaDePagoContrato(venta: VentaReporteVentaDatos): string {
+  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => tInforme("es", key, vars);
+  const medio = venta.metodoPago ? ` mediante ${textoMedioPago(tr, venta.metodoPago)}` : "";
+  const comprobante = `, conforme al comprobante Nº ${venta.numeroCertificado ?? "____________"}.`;
+  if (venta.pagos.length <= 1) return `abonado${medio || " segun lo convenido entre las partes"}${comprobante}`;
+  const recargo =
+    venta.modalidadPago === "cuotas" && venta.recargoPorcentaje
+      ? ` con un recargo por financiacion del ${venta.recargoPorcentaje}% sobre el saldo financiado,`
+      : "";
+  const modalidad = venta.modalidadPago === "cuotas" ? ` en ${textoModalidad(tr, venta)}` : "";
+  return `a abonar${modalidad}${medio},${recargo} segun el siguiente detalle${comprobante}\n${lineasDePagos(tr, venta.pagos, venta.moneda).join("\n")}`;
 }
 
 /**
@@ -243,10 +271,17 @@ export async function buildComprobanteVentaPdfBytes(
   if (venta.costoTransporte != null) lineas.push(campo(opts.idioma, "ventaForm.costoTransporteLabel", formatMoneda(venta.moneda, venta.costoTransporte)));
   if (venta.costoSeguro != null) lineas.push(campo(opts.idioma, "ventaForm.costoSeguroLabel", formatMoneda(venta.moneda, venta.costoSeguro)));
   if (venta.estadoPago) {
-    lineas.push(campo(opts.idioma, "ventaForm.estadoPagoLabel", tInforme("es", estadoPagoKey(venta.estadoPago))));
+    lineas.push(campo(opts.idioma, "ventaForm.estadoPagoLabel", tInforme(opts.idioma, estadoPagoKey(venta.estadoPago))));
   }
-  if (venta.metodoPago) lineas.push(campo(opts.idioma, "ventaForm.metodoPagoLabel", venta.metodoPago));
+  const tr = (key: TranslationKey, vars?: Record<string, string | number>) => tInforme(opts.idioma, key, vars);
+  if (venta.modalidadPago) lineas.push(campo(opts.idioma, "pagos.modalidad", textoModalidad(tr, venta)));
+  if (venta.metodoPago) lineas.push(campo(opts.idioma, "ventaForm.metodoPagoLabel", textoMedioPago(tr, venta.metodoPago)));
+  if (venta.modalidadPago === "cuotas" && venta.recargoPorcentaje) {
+    lineas.push(campo(opts.idioma, "pagos.recargo", `${venta.recargoPorcentaje}%`));
+  }
   if (venta.fechaCobro) lineas.push(campo(opts.idioma, "ventaForm.fechaCobroLabel", formatFechaDDMMYYYY(venta.fechaCobro)));
+  // Con un solo pago al contado alcanza con lo de arriba; si hay seña, cuotas o varios pagos, va el detalle.
+  if (venta.pagos.length > 1) lineas.push(...lineasDePagos(tr, venta.pagos, venta.moneda));
   if (venta.direccionEntrega) lineas.push(campo(opts.idioma, "ventaForm.direccionEntregaLabel", venta.direccionEntrega));
   if (venta.ciudadEntrega) lineas.push(campo(opts.idioma, "ventaForm.ciudadEntregaLabel", venta.ciudadEntrega));
   if (venta.paisEntrega) lineas.push(campo(opts.idioma, "ventaForm.paisEntregaLabel", venta.paisEntrega));
@@ -352,7 +387,7 @@ export async function buildContratoPdfBytes(
     },
     {
       titulo: "PRECIO Y FORMA DE PAGO",
-      texto: `El precio total pactado para la presente operacion es de ${formatMoneda(venta.moneda, venta.valorVenta)}, abonado ${venta.metodoPago ? `mediante ${venta.metodoPago}` : "segun lo convenido entre las partes"}, conforme al comprobante Nº ${venta.numeroCertificado ?? "____________"}.`,
+      texto: `El precio total pactado para la presente operacion es de ${formatMoneda(venta.moneda, venta.valorVenta)}, ${formaDePagoContrato(venta)}`,
     },
     { titulo: "PROPIEDAD Y DERECHOS DE AUTOR", texto: CLAUSULA_DERECHOS_AUTOR },
   ];

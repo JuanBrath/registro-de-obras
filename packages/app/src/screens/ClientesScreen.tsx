@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { TipoCliente } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -404,9 +405,12 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
       {mostrandoAlta && (
         <form className="obra-form" onSubmit={handleSubmit} onKeyDown={focusNextOnEnter}>
           <h2>{t("clientes.nuevoClienteTitulo")}</h2>
+          <NotaObligatorios />
 
           <label>
-            <span className="field-label">{t("clientes.nombreLabel")}</span>
+            <span className="field-label">
+              {t("clientes.nombreLabel")} <Obligatorio />
+            </span>
             <input type="text" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
           </label>
 
@@ -452,7 +456,9 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
           </div>
 
           <label>
-            <span className="field-label">{t("common.cuit")}</span>
+            <span className="field-label">
+              {t("common.cuit")} {esDeArgentina(pais) && <Obligatorio />}
+            </span>
             <CampoCuit value={cuit} onChange={setCuit} exigir={esDeArgentina(pais)} requerido />
           </label>
 
@@ -595,6 +601,10 @@ function ClienteRowView({
   const [notas, setNotas] = useState(cliente.notas ?? "");
 
   async function handleGuardar() {
+    if (!nombre.trim()) {
+      setError(t("common.errorNombreObligatorio"));
+      return;
+    }
     if (cuit.trim() && esDeArgentina(pais) && !cuitValido(cuit)) {
       setError(t("common.cuitInvalido"));
       return;
@@ -762,8 +772,11 @@ function ClienteRowView({
 
         {activeTab === "datos" && (
           <>
+            {!soloLectura && <NotaObligatorios />}
             <label>
-              <span className="field-label">{t("clientes.nombreLabel")}</span>
+              <span className="field-label">
+                {t("clientes.nombreLabel")} {!soloLectura && <Obligatorio />}
+              </span>
               <input
                 type="text"
                 required

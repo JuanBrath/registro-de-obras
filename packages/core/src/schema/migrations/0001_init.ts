@@ -97,6 +97,8 @@ import { migration0097ArtistaWhatsapp } from "./0097_artista_whatsapp.js";
 import { migration0098LugarCaptura } from "./0098_lugar_captura.js";
 import { migration0099ObsequioCostosCopia } from "./0099_obsequio_costos_copia.js";
 import { migration0100EjemplarFechaSalida } from "./0100_ejemplar_fecha_salida.js";
+import { migration0101VentaPagos } from "./0101_venta_pagos.js";
+import { migration0102AyudaBiografia } from "./0102_ayuda_biografia.js";
 
 export interface Migration {
   name: string;
@@ -327,4 +329,6 @@ export const ALL_MIGRATIONS: Migration[] = [
   migration0098LugarCaptura,
   migration0099ObsequioCostosCopia,
   migration0100EjemplarFechaSalida,
+  migration0101VentaPagos,
+  migration0102AyudaBiografia,
 ];

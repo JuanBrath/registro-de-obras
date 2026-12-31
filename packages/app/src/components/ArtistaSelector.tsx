@@ -1,3 +1,4 @@
+import { Obligatorio } from "./Obligatorio.js";
 import { useEffect, useState } from "react";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { createArtista } from "../data/createArtista.js";
@@ -110,7 +111,7 @@ export function ArtistaSelector({
             <input type="text" value={nextNumero ?? "…"} disabled readOnly />
           </label>
           <label>
-            {t("artistaSelector.nombreCompleto")}
+            {t("artistaSelector.nombreCompleto")} <Obligatorio />
             <input type="text" value={nuevoNombre} onChange={(e) => setNuevoNombre(e.target.value)} />
           </label>
           <div className="obra-form-saved-actions">

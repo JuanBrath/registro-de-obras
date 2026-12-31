@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { galeriaFirmaPath, galeriaLogoPath } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -285,6 +286,7 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
           ✕
         </button>
       </div>
+      <NotaObligatorios />
 
       <div className="perfil-imagenes">
       <div className="imagen-campo">
@@ -303,7 +305,7 @@ export function GaleriaProfileForm({ onBack }: { onBack: () => void }) {
       </div>
 
       <label>
-        {t("galeriaProfile.nombreLabel")}
+        {t("galeriaProfile.nombreLabel")} <Obligatorio />
         <input type="text" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
       </label>
 

@@ -35,17 +35,38 @@ Si querés salir sin guardar, tocá **Volver**: el programa avisa "Hay cambios s
 
 - **Moneda**: **ARS**, **USD** o **EUR**.
 - **Valor de venta** (o **Valor de reserva**).
-- En una **reserva**, además, **Monto de la seña** y **Moneda de la seña**: lo entregado como señal para mantener la reserva.
 - Las **donaciones** y los **obsequios** no tienen valor comercial: no se registra precio.
 
 También, si no es una donación ni un obsequio:
 
 - **Precio de lista**, **Motivo / autorización del descuento** y **Tipo de cambio aplicado**.
-- **Condición de pago**: **Estado de pago** (**Pagado**, **Pendiente** o **En cuotas / leasing**), **Método de pago** y **Fecha de cobro efectiva**.
+- La **Forma de pago** (ver abajo).
 
 Los costos (impresión, enmarcado, embalaje, etc.) no se cargan en la venta sino en cada copia: ver [Copias y estados](cap:copias).
 
 En Recer Studio el artista recibe el valor total: no hay comisión. Las comisiones, el IVA y otros datos comerciales existen en Recer Space. Ver [Recer Space](cap:recer-space).
+
+## Forma de pago
+
+En las ventas y las reservas, el cuadro **Forma de pago** registra cómo se paga. En una venta nueva es obligatorio elegir la forma y el método; en una reserva se puede dejar **Sin definir**.
+
+- **Hay seña**: marcá la casilla si el comprador adelantó dinero, y completá su importe. Se descuenta del total.
+- **Forma de pago**: **Al contado** o **En cuotas**.
+- **Método de pago**: efectivo, transferencia bancaria, tarjeta de crédito o débito, Mercado Pago / billetera virtual, PayPal, cheque u otro.
+
+**Al contado** se abre un registro por el total, o por lo que falta después de la seña. Con **Agregar otro pago** lo repartís, por ejemplo una parte en efectivo y otra con tarjeta.
+
+**En cuotas** se abre un registro por cada cuota:
+
+1. Escribí la **Cantidad de cuotas**. El saldo se reparte en partes iguales.
+2. Elegí el **Primer vencimiento** y la **Frecuencia** (**Mensual**, **Cada 15 días** o **Semanal**): los demás vencimientos se calculan solos.
+3. Si cobrás interés, completá **Recargo (%)**. Se suma a las cuotas y no cambia el valor de venta, la comisión ni los reportes.
+
+En cada registro podés cambiar el importe, la moneda, el vencimiento y el método, y anotar un **Comprobante / detalle**. Si alguien paga en una moneda distinta a la de la venta, indicá en **Equivale a** cuánto cancela.
+
+Para registrar un cobro, tocá **Editar venta** en la copia, marcá **Cobrado** en la cuota que corresponda, revisá la **Fecha de cobro** y guardá. El programa calcula lo cobrado, el saldo y el próximo vencimiento, los muestra en la copia y avisa si hay pagos vencidos. El detalle sale también en el comprobante de venta y en el contrato.
+
+> Si cambiás el valor de venta, la seña o la cantidad de cuotas, el saldo se vuelve a repartir entre las cuotas que faltan cobrar. Las que ya cobraste no se tocan. Si los importes no suman el total, aparece un aviso.
 
 ## El número de certificado
 
@@ -70,7 +91,7 @@ Cuando la reserva se concreta en venta, tocá **Confirmar venta** en la fila de 
 
 La copia vuelve al estado que elegiste y queda libre para otra operación.
 
-> Anular **borra** la venta, reserva, donación u obsequio del registro: ya no aparece en el historial del cliente ni en el reporte de ventas. El número de certificado que tenía una venta anulada queda sin uso (no se vuelve a asignar). Si anulás una **reserva**, el programa la cuenta como reserva **caída** en el Reporte de ventas.
+> Anular **borra** la venta, reserva, donación u obsequio del registro, junto con sus pagos (también los ya cobrados): ya no aparece en el historial del cliente ni en el reporte de ventas. El número de certificado que tenía una venta anulada queda sin uso (no se vuelve a asignar). Si anulás una **reserva**, el programa la cuenta como reserva **caída** en el Reporte de ventas.
 
 ## Ver las ventas en conjunto
 

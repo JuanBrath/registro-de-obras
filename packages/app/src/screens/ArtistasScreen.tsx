@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { artistaFotoPath } from "@registro/core";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -726,6 +727,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
       {mostrandoAlta && (
       <form className="obra-form" onSubmit={handleSubmit} onKeyDown={focusNextOnEnter}>
         <h2>{t("artistas.nuevoArtistaTitulo")}</h2>
+        <NotaObligatorios />
 
         <label>
           <span className="field-label">
@@ -744,7 +746,9 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
           <legend>{t("artistas.seccionIdentificacion")}</legend>
 
           <label>
-            <span className="field-label">{t("artistaSelector.nombreCompleto")}</span>
+            <span className="field-label">
+              {t("artistaSelector.nombreCompleto")} <Obligatorio />
+            </span>
             <input
               type="text"
               required
@@ -1305,6 +1309,10 @@ function ArtistaRowView({
   }
 
   async function handleSaveEdit() {
+    if (!nombreCompleto.trim()) {
+      setError(t("common.errorNombreObligatorio"));
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -1373,6 +1381,7 @@ function ArtistaRowView({
     return (
       <div className="ejemplar-row ejemplar-row-editing">
         <h2>{artista.nombre_completo}</h2>
+        {!soloLectura && <NotaObligatorios />}
         <label>
           <span className="field-label">{t("artistas.foto")}</span>
           {fotoPreviewUrl && (
@@ -1384,7 +1393,9 @@ function ArtistaRowView({
           <legend>{t("artistas.seccionIdentificacion")}</legend>
 
           <label>
-            <span className="field-label">{t("artistaSelector.nombreCompleto")}</span>
+            <span className="field-label">
+              {t("artistaSelector.nombreCompleto")} {!soloLectura && <Obligatorio />}
+            </span>
             <input
               type="text"
               value={nombreCompleto}

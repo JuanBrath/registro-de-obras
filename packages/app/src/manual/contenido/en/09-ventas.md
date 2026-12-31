@@ -35,17 +35,38 @@ If you want to leave without saving, click **Back**: the program warns "You have
 
 - **Currency**: **ARS**, **USD** or **EUR**.
 - **Sale amount** (or **Reservation amount**).
-- On a **reservation**, also the **Deposit amount** and the **Deposit currency**: what was handed over as a down payment to hold the reservation.
 - **Donations** and **gifts** have no commercial value: no price is recorded.
 
 Also, if it isn't a donation or a gift:
 
 - **List price**, **Discount reason / authorization** and **Exchange rate applied**.
-- **Payment condition**: **Payment status** (**Paid**, **Pending** or **Installments / leasing**), **Payment method** and **Effective collection date**.
+- The **Payment terms** (see below).
 
 Costs (printing, framing, packing, etc.) are not entered on the sale but on each copy: see [Copies and statuses](cap:copias).
 
 In Recer Studio the artist receives the full amount: there is no commission. Commissions, VAT and other commercial data exist in Recer Space. See [Recer Space](cap:recer-space).
+
+## Payment terms
+
+On sales and reservations, the **Payment terms** box records how the payment is made. On a new sale you must choose the terms and the method; on a reservation you can leave it as **Not decided**.
+
+- **There is a deposit**: check the box if the buyer paid something in advance, and fill in its amount. It is deducted from the total.
+- **Payment terms**: **Paid in full** or **Installments**.
+- **Payment method**: cash, bank transfer, credit or debit card, Mercado Pago / digital wallet, PayPal, check or other.
+
+With **Paid in full**, one record is opened for the total, or for what is left after the deposit. Use **Add another payment** to split it, for example part in cash and part by card.
+
+With **Installments**, one record is opened for each installment:
+
+1. Type the **Number of installments**. The balance is split into equal parts.
+2. Choose the **First due date** and the **Frequency** (**Monthly**, **Every 15 days** or **Weekly**): the other due dates are calculated on their own.
+3. If you charge interest, fill in **Surcharge (%)**. It is added to the installments and doesn't change the sale amount, the commission or the reports.
+
+On each record you can change the amount, the currency, the due date and the method, and write down a **Receipt / details**. If someone pays in a currency other than the currency of the sale, enter in **Equivalent to** how much it settles.
+
+To record a collection, click **Edit sale** on the copy, check **Collected** on the right installment, review the **Collection date** and save. The program works out the amount collected, the balance and the next due date, shows them on the copy and warns you about overdue payments. The breakdown also appears on the sale receipt and in the contract.
+
+> If you change the sale amount, the deposit or the number of installments, the balance is split again among the installments still to be collected. The ones already collected are not changed. If the amounts don't add up to the total, a warning appears.
 
 ## The certificate number
 
@@ -70,7 +91,7 @@ When the reservation turns into a sale, click **Confirm sale** on the reserved c
 
 The copy goes back to the status you chose and is free for another operation.
 
-> Cancelling **deletes** the sale, reservation, donation or gift from the records: it no longer appears in the client's history or in the sales report. The certificate number that a cancelled sale had stays unused (it is not assigned again). If you cancel a **reservation**, the program counts it as a **dropped** reservation in the Sales report.
+> Cancelling **deletes** the sale, reservation, donation or gift from the records, along with its payments (including the ones already collected): it no longer appears in the client's history or in the sales report. The certificate number that a cancelled sale had stays unused (it is not assigned again). If you cancel a **reservation**, the program counts it as a **dropped** reservation in the Sales report.
 
 ## Viewing sales as a whole
 

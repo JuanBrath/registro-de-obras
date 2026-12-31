@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { ImagenObra } from "../conjunto/ImagenObra.js";
 import { ConjuntoFields } from "../conjunto/ConjuntoFields.js";
 import { guardarConjunto, type Conjunto } from "../conjunto/conjunto.js";
@@ -382,6 +383,7 @@ export function ObraForm({
         </div>
       </div>
 
+      <NotaObligatorios />
       {precarga && <p className="field-note">{t("obraForm.desdeLightroom")}</p>}
 
       {esRegistroPersonal && personalArtista && (
@@ -397,7 +399,7 @@ export function ObraForm({
 
       {!esRegistroPersonal && (
         <label data-recorrido="form-artista">
-          {t("obraForm.artistaLabel")}
+          {t("obraForm.artistaLabel")} <Obligatorio />
           <ArtistaSelector value={selectedArtistaId} onChange={setSelectedArtistaId} />
         </label>
       )}
@@ -421,7 +423,7 @@ export function ObraForm({
       <ConjuntoFields enLightroom={enLightroom} value={conjunto} onChange={setConjunto} onImagen={handleImageChange} />
 
       <label data-recorrido="form-titulo">
-        {t("obraForm.tituloLabel")}
+        {t("obraForm.tituloLabel")} <Obligatorio />
         <input
           ref={tituloInputRef}
           type="text"
@@ -480,7 +482,7 @@ export function ObraForm({
       </label>
 
       <label data-recorrido="form-categoria">
-        {t("obraForm.categoriaLabel")} <HelpIcon fieldKey="categoria_obra" />
+        {t("obraForm.categoriaLabel")} <Obligatorio /> <HelpIcon fieldKey="categoria_obra" />
         <select
           required
           value={categoria ?? ""}
@@ -544,6 +546,9 @@ export function ObraForm({
           {categoria && categoria !== "ObraGrafica" && (
             <div className="modalidad-obra">
               <div className="radio-row">
+                <span>
+                  {t("obraForm.modalidadLabel")} <Obligatorio />
+                </span>
                 <label>
                   <input
                     type="radio"
@@ -583,10 +588,11 @@ export function ObraForm({
 
           {esSeriada === true && (
             <label>
-              {t("obraForm.cantidadEdicionesLabel")}
+              {t("obraForm.cantidadEdicionesLabel")} <Obligatorio />
               <input
                 type="number"
                 min={1}
+                required
                 value={cantidadTotalEdiciones}
                 onChange={(e) => setCantidadTotalEdiciones(e.target.value)}
               />

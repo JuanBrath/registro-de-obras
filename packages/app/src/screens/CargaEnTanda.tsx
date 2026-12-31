@@ -1,3 +1,4 @@
+import { NotaObligatorios, Obligatorio } from "../components/Obligatorio.js";
 import { useState, type FormEvent } from "react";
 import { tituloDeEnvio } from "@registro/core";
 import { ArtistaSelector } from "../components/ArtistaSelector.js";
@@ -141,8 +142,17 @@ export function CargaEnTanda({ fotos, onVerObras }: { fotos: RecibidoDeLightroom
           <li key={i}>{tituloDeEnvio(f.envio, i + 1)}</li>
         ))}
       </ul>
+      <NotaObligatorios />
       <fieldset disabled={avance !== null}>
-        {!esRegistroPersonal && <ArtistaSelector value={artistaElegido} onChange={setArtistaElegido} />}
+        {!esRegistroPersonal && (
+          <label>
+            {t("obraForm.artistaLabel")} <Obligatorio />
+            <ArtistaSelector value={artistaElegido} onChange={setArtistaElegido} />
+          </label>
+        )}
+        <p>
+          {t("obraForm.modalidadLabel")} <Obligatorio />
+        </p>
         {opciones.map(([valor, texto]) => (
           <label key={valor}>
             <input type="radio" name="modalidad" checked={modalidad === valor} onChange={() => setModalidad(valor)} />
@@ -151,8 +161,8 @@ export function CargaEnTanda({ fotos, onVerObras }: { fotos: RecibidoDeLightroom
         ))}
         {modalidad === "seriada" && (
           <label>
-            {t("obraForm.cantidadEdicionesLabel")}
-            <input type="number" min={1} value={cantidadTexto} onChange={(e) => setCantidadTexto(e.target.value)} />
+            {t("obraForm.cantidadEdicionesLabel")} <Obligatorio />
+            <input type="number" min={1} required value={cantidadTexto} onChange={(e) => setCantidadTexto(e.target.value)} />
           </label>
         )}
       </fieldset>

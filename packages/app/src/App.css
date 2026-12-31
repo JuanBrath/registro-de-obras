@@ -321,7 +321,7 @@ input[type="date"] {
   gap: 0.5rem 0.25rem;
 }
 
-.obra-form label > *:not(.help-icon-wrapper):not(.notas-botones):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]),
+.obra-form label > *:not(.help-icon-wrapper):not(.marca-obligatorio):not(.notas-botones):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]),
 .obra-form .campo-con-ayuda > *:not(.help-icon-wrapper):not(.notas-botones):not(.notas-expandir-boton):not(.cantidad-ediciones-ayuda):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
   flex: 1 1 100%;
 }
@@ -1639,7 +1639,7 @@ input[type="date"] {
   gap: 0.5rem 0.25rem;
 }
 
-.ejemplar-row-editing label > *:not(.help-icon-wrapper):not(.notas-expandir-boton):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
+.ejemplar-row-editing label > *:not(.help-icon-wrapper):not(.marca-obligatorio):not(.notas-expandir-boton):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
   flex: 1 1 100%;
 }
 
@@ -1748,7 +1748,7 @@ input[type="date"] {
   gap: 0.5rem 0.25rem;
 }
 
-.venta-form label > *:not(.help-icon-wrapper):not(.notas-expandir-boton):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
+.venta-form label > *:not(.help-icon-wrapper):not(.marca-obligatorio):not(.notas-expandir-boton):not(.campo-fecha-calendario):not([type="checkbox"]):not([type="radio"]) {
   flex: 1 1 100%;
 }
 
@@ -3372,7 +3372,8 @@ button:not(:disabled):hover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem 1.5rem;
-  align-items: start;
+  /* Abajo: aunque un título ocupe dos renglones, los cuadros de texto quedan a la misma altura. */
+  align-items: end;
 }
 
 .profile-form fieldset {
@@ -4875,4 +4876,69 @@ button {
 .lightbox-artista {
   text-align: center;
   opacity: 0.85;
+}
+
+/* Asterisco de los campos obligatorios (ver Obligatorio.tsx). */
+.marca-obligatorio {
+  color: #c62828;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .marca-obligatorio {
+  color: #ff8a80;
+}
+.nota-obligatorios {
+  margin: 0;
+}
+
+/* Forma de pago de la venta: un renglón por seña, pago o cuota (ver PagosVenta.tsx). */
+.pagos-venta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.pagos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.pago-registro {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--azul-resalte);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+.pago-registro.pago-cobrado {
+  border-left-color: #2e7d32;
+}
+.pago-registro.pago-vencido {
+  border-left-color: #c62828;
+}
+.pago-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.pago-encabezado label {
+  margin-left: auto;
+}
+.pago-aviso-vencido {
+  color: #c62828;
+  font-weight: 600;
+}
+:root[data-theme="dark"] .pago-aviso-vencido {
+  color: #ff8a80;
+}
+.pago-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.6rem 1rem;
+  align-items: end;
+}
+.pagos-resumen {
+  margin: 0;
 }
