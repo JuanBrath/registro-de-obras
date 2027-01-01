@@ -101,6 +101,8 @@ Below the image, **Show the measurements over the image** draws the measurements
 
 > Colours and textures are an approximation to help you decide. Before ordering, confirm the moulding and mat with your framer.
 
+If the artwork has **Included in Lightroom Classic** set to **Yes** and an original file loaded, you get **Save to Lightroom with wall** and **Save to Lightroom, frame only**. See [Lightroom Classic](cap:lightroom-classic).
+
 ### Diptychs, triptychs and polyptychs
 
 Each piece appears in its own frame, all matching, and you can adjust the **Gap between frames**. Width and height are those of each piece (the largest, if they differ). The Photoshop background is not available for these artworks.

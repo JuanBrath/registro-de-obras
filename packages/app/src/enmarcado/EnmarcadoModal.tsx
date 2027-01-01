@@ -1,3 +1,4 @@
+import { guardarEnmarcadoEnLightroom } from "../lightroom/lightroom.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "../components/Modal.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
@@ -52,6 +53,7 @@ export function EnmarcadoModal({
   obra,
   medidaTexto,
   textoInstagram,
+  originalLightroom,
   onClose,
 }: {
   obra: ObraAEnmarcar;
@@ -59,6 +61,8 @@ export function EnmarcadoModal({
   textoInstagram?: string;
   /** Dimensiones cargadas en la obra, para arrancar con su medida real. */
   medidaTexto: string | null;
+  /** Archivo original de una obra incluida en Lightroom Classic: permite guardar el enmarcado ahí. */
+  originalLightroom: string | null;
   onClose: () => void;
 }) {
   const { context } = useWorkspace();
@@ -215,9 +219,7 @@ export function EnmarcadoModal({
     });
 
   /** Imagen para descargar: con la pared, o solo el cuadro con fondo transparente. */
-  const handleDescargar = (conPared: boolean) =>
-    conEspera(async () => {
-      if (!piezas) return;
+  const armarImagen = async (piezas: ImagenCargada[], conPared: boolean) => {
       const med = medidasDelConjunto(cfgVista, piezas, colgado);
       const lienzo = document.createElement("canvas");
       // "Solo el cuadro" normalmente queda justo del tamaño de la obra, sin fondo (transparente). Pero con
@@ -242,11 +244,25 @@ export function EnmarcadoModal({
       dibujarConjunto(lienzo.getContext("2d")!, { config: cfgVista, piezas, colgado, fondo, escala, conPared: conFondo });
       // Más grande que en la vista en vivo: en el archivo no hay achique de CSS que compensar.
       if (mostrarMedidas) dibujarMedidasSuperpuestas(lienzo.getContext("2d")!, cfgVista, piezas, colgado, escala, conFondo, tx, 1.8);
-      const bytes = await bytesDelLienzo(lienzo, conPared ? "image/jpeg" : "image/png");
+      return bytesDelLienzo(lienzo, conPared ? "image/jpeg" : "image/png");
+  };
+
+  const handleDescargar = (conPared: boolean) =>
+    conEspera(async () => {
+      if (!piezas) return;
+      const bytes = await armarImagen(piezas, conPared);
       const base = obra.titulo.replace(/[^\p{L}\p{N}]+/gu, "_");
       if (await saveImagenWithDialog(bytes, `${base}_${tx("archivo")}.${conPared ? "jpg" : "png"}`, conPared ? "jpg" : "png")) {
         setMensaje(tx("descargado"));
       }
+    });
+
+  const handleGuardarEnLightroom = (conPared: boolean) =>
+    conEspera(async () => {
+      if (!piezas || !originalLightroom) return;
+      const bytes = await armarImagen(piezas, conPared);
+      const ruta = await guardarEnmarcadoEnLightroom(originalLightroom, bytes, conPared ? "jpg" : "png");
+      setMensaje(tx("guardadoLightroom", { ruta }));
     });
 
   const instagramUsuario = useInstagramUsuario();
@@ -718,6 +734,16 @@ export function EnmarcadoModal({
                   </button>
                 )}
               </div>
+              {originalLightroom && (
+                <div className="enmarcado-fila">
+                  <button type="button" onClick={() => handleGuardarEnLightroom(true)} disabled={ocupado}>
+                    {tx("lightroomPared")}
+                  </button>
+                  <button type="button" onClick={() => handleGuardarEnLightroom(false)} disabled={ocupado}>
+                    {tx("lightroomCuadro")}
+                  </button>
+                </div>
+              )}
             </>
           )}
           {mensaje && (

@@ -107,6 +107,10 @@ Lo demás (número de copia, pruebas de autor, subtipo, artista, datos de galer�
 
 Tocá **Guardar PDF**, elegí dónde guardarlo y, si querés verlo enseguida, **Abrir PDF**. El archivo se llama, por ejemplo, `coa_El_Cielo_en_el_Agua_3_10.pdf`.
 
+Las medidas tienen que decir la unidad. Si vienen solo con números, el programa avisa, ofrece **Agregar cm** o **Agregar mm** (solo para este certificado) y no lo guarda hasta que la elijas.
+
+Si tenés Photoshop instalado aparece además **Guardar y abrir en Photoshop**: guarda el PDF y lo abre en Photoshop, que muestra primero su ventana para importarlo (para imprimir, 300 píxeles por pulgada).
+
 ## Preguntas frecuentes
 
 - **¿Por qué no aparece el botón Certificado?** Solo pasa si la copia está **Destruida** o **Descartada** y nunca tuvo una venta, reserva o donación.

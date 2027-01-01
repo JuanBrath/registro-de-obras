@@ -12,6 +12,9 @@ export default {
         "Ventas muestra al entrar los resultados del año en curso, y en Obras los controles ocupan menos lugar.",
         "Con la licencia activada ya no se muestran los campos de activación.",
         "Certificados con una letra nueva y los modelos Simple y Ficha rediseñados, con la foto grande.",
+        "El certificado avisa cuando las medidas no tienen unidad y no se guarda hasta agregar cm o mm.",
+        "Con Photoshop instalado, el certificado se puede guardar y abrir en Photoshop.",
+        "El enmarcado se puede guardar en Lightroom Classic, junto al archivo original (hay que actualizar el complemento).",
       ],
     },
     {

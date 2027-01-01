@@ -107,6 +107,10 @@ The rest (copy number, artist's proofs, subtype, artist, gallery data and images
 
 Click **Save PDF**, choose where to save it and, if you want to see it right away, **Open PDF**. The file is named, for example, `coa_The_Sky_in_the_Water_3_10.pdf`.
 
+The size has to state its unit. If it has only numbers, the program warns you, offers **Add cm** or **Add mm** (for this certificate only) and does not save it until you choose one.
+
+If you have Photoshop installed you also get **Save and open in Photoshop**: it saves the PDF and opens it in Photoshop, which first shows its import window (for printing, 300 pixels per inch).
+
 ## Frequently asked questions
 
 - **Why doesn't the Certificate button appear?** It only happens if the copy is **Destroyed** or **Discarded** and never had a sale, reservation or donation.

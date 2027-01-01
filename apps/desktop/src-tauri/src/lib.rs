@@ -47,6 +47,7 @@ pub fn run() {
       lightroom::leer_imagen_envio_lightroom,
       lightroom::borrar_envio_lightroom,
       lightroom::pedir_abrir_en_lightroom,
+      lightroom::guardar_enmarcado_en_lightroom,
       licencia::validar_licencia,
       activacion::equipo_info,
       activacion::activar_en_linea,
@@ -56,6 +57,7 @@ pub fn run() {
       imagen::leer_archivo_crudo,
       exportar_imagen::exportar_imagen_obra,
       photoshop::abrir_en_photoshop,
+      photoshop::hay_photoshop,
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {

@@ -2187,6 +2187,9 @@ input[type="date"] {
   margin-top: 1rem;
 }
 
+/* Aire entre el botón "Buscar" y lo que aparece debajo (aviso o resultados). */
+.ventas-report-filtros { margin-bottom: 1.25rem; }
+
 .ventas-report-filtros label {
   display: flex;
   flex-direction: column;
@@ -4946,3 +4949,11 @@ button.boton-eliminar { background: transparent; border: 1px solid #c62828; colo
 .obras-toolbar .obras-busqueda-fila .buscador-con-ayuda.obras-list-buscador-fila-principal { flex: 1 1 14em; max-width: 24em; }
 .obras-toolbar .obras-busqueda-fila > button { min-width: 0; }
 .obras-toolbar .obras-busqueda-fila .obras-accesos-botones { margin-left: auto; }
+
+.certificado-aviso-medidas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  color: #d9534f;
+}

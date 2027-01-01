@@ -12,8 +12,9 @@ import { BotonCalendario, CampoFecha } from "../components/CampoFecha.js";
 import { Modal } from "../components/Modal.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { detectImageFormat } from "../utils/detectImageFormat.js";
-import { savePdfWithDialogAndPath } from "../utils/savePdfDialog.js";
-import { certificadoVacio, esHojaDoble, type Certificado, type GuiasCorte, type Idioma, type LadoIzquierdo, type Modelo, type TamanoHoja } from "./certificado.js";
+import { guardarPdfSinAbrir, savePdfWithDialogAndPath } from "../utils/savePdfDialog.js";
+import { abrirEnPhotoshop, hayPhotoshop } from "../utils/photoshop.js";
+import { certificadoVacio, esHojaDoble, type Certificado, type GuiasCorte, type Idioma, type LadoIzquierdo, type Modelo, type TamanoHoja, faltaUnidad } from "./certificado.js";
 import type { VistaHoja } from "./pdf/base.js";
 import { valoresDeStudio, type DatosStudioCertificado, type FormatoCertificado } from "./datosStudio.js";
 import { generarCertificado } from "./generar.js";
@@ -106,6 +107,12 @@ export function CertificadoEditor({
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
   const urlAnterior = useRef<string | null>(null);
+  // Unidad que se agrega a medidas que vinieron sin ella (solo para este certificado).
+  const [unidad, setUnidad] = useState("");
+  const [photoshop, setPhotoshop] = useState(false);
+  useEffect(() => {
+    hayPhotoshop().then(setPhotoshop);
+  }, []);
 
   // Datos del registro tal como estan guardados (cambian al guardar correcciones), y correcciones aun sin guardar.
   const [datosBase, setDatosBase] = useState(datos);
@@ -159,8 +166,9 @@ export function CertificadoEditor({
       if (deStudio.galeriaFirma) c.galeriaFirma = null;
     }
     if (!incluirLogo && deStudio.logo) c.logo = null;
+    if (unidad && faltaUnidad(c.medidas)) c.medidas = `${c.medidas.trim()} ${unidad}`;
     return c;
-  }, [manual, deStudio, modelo, sinFirmaGaleria, datosBase.sintografia, tamanoHoja, idioma, guiasCorte, hojaDoble, ladoIzquierdo, textoIzquierdo, girarFotoIzquierda, incluirFirma, incluirLogo]);
+  }, [manual, deStudio, modelo, sinFirmaGaleria, datosBase.sintografia, tamanoHoja, idioma, guiasCorte, hojaDoble, ladoIzquierdo, textoIzquierdo, girarFotoIzquierda, incluirFirma, incluirLogo, unidad]);
 
   // La vista previa se regenera medio segundo despues de dejar de tocar algo.
   useEffect(() => {
@@ -281,15 +289,21 @@ export function CertificadoEditor({
     }
   }
 
-  async function guardar() {
+  async function guardar(conPhotoshop = false) {
     setMensaje(null);
+    if (faltaUnidad(cert.medidas)) {
+      setMensaje({ tipo: "error", texto: t("certificado.medidasFaltaParaGuardar") });
+      return;
+    }
     setGuardando(true);
     try {
       const bytes = await generarCertificado(cert);
-      const { saved, path } = await savePdfWithDialogAndPath(bytes, `${nombreArchivo}.pdf`);
+      const guardarEn = conPhotoshop ? guardarPdfSinAbrir : savePdfWithDialogAndPath;
+      const { saved, path } = await guardarEn(bytes, `${nombreArchivo}.pdf`);
       if (saved) {
         setMensaje({ tipo: "ok", texto: t("certificado.generadoCorrectamente") });
         if (path) onGuardado?.(path);
+        if (conPhotoshop && path) await abrirEnPhotoshop(path);
       }
     } catch (e) {
       setMensaje({ tipo: "error", texto: e instanceof Error ? e.message : String(e) });
@@ -573,6 +587,16 @@ export function CertificadoEditor({
                 {texto("pruebasAutor", "certificado.pruebasAutor", { medio: true })}
               </div>
               {texto("medidas", "certificado.medidas")}
+              {faltaUnidad(cert.medidas) && (
+                <div className="certificado-aviso-medidas" role="alert">
+                  <span>{t("certificado.medidasSinUnidad")}</span>
+                  {["cm", "mm"].map((u) => (
+                    <button key={u} type="button" className="certificado-link" onClick={() => setUnidad(u)}>
+                      {t("certificado.medidasAgregar", { unidad: u })}
+                    </button>
+                  ))}
+                </div>
+              )}
             </Subseccion>
 
             <Subseccion titulo={t("certificado.seccionDetalles")}>
@@ -681,9 +705,14 @@ export function CertificadoEditor({
                 {mensaje.texto}
               </p>
             )}
-            <button type="button" onClick={guardar} disabled={guardando}>
+            <button type="button" onClick={() => guardar()} disabled={guardando}>
               {guardando ? t("common.saving") : t("certificado.guardarPdf")}
             </button>
+            {photoshop && (
+              <button type="button" onClick={() => guardar(true)} disabled={guardando}>
+                {t("certificado.abrirEnPhotoshop")}
+              </button>
+            )}
             <button type="button" onClick={salir} disabled={guardando}>
               {t("common.back")}
             </button>

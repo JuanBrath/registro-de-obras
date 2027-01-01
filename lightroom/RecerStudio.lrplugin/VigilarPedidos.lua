@@ -50,6 +50,46 @@ local function revisarPedido(carpeta)
   catalogo:setSelectedPhotos(foto, {})
 end
 
+-- Enmarcado guardado desde Recer Studio: agregar.txt trae la ruta del archivo nuevo y la del original.
+local function revisarAgregado(carpeta)
+  local rutaPedido = LrPathUtils.child(carpeta, 'agregar.txt')
+  if not LrFileUtils.exists(rutaPedido) then return end
+  local contenido = LrFileUtils.readFile(rutaPedido)
+  LrFileUtils.delete(rutaPedido)
+  if not contenido then return end
+  local ruta, original = contenido:match('^([^\r\n]+)\r?\n([^\r\n]*)')
+  if not ruta or not LrFileUtils.exists(ruta) then return end
+
+  local catalogo = LrApplication.activeCatalog()
+  local apilarCon = catalogo:findPhotoByPath(original)
+  local nueva
+  local function agregar(foto)
+    catalogo:withWriteAccessDo('Recer Studio', function()
+      if foto then
+        nueva = catalogo:addPhoto(ruta, foto, 'below')
+      else
+        nueva = catalogo:addPhoto(ruta)
+      end
+    end, { timeout = 10 })
+  end
+  -- Apilar no se puede con todas las fotos (copias virtuales): si falla, se agrega suelta.
+  if not (apilarCon and LrTasks.pcall(agregar, apilarCon)) then
+    if not LrTasks.pcall(agregar, nil) then
+      mostrar(LOC("$$$/RecerStudio/NoSeAgrego=No se pudo agregar el enmarcado al catálogo. El archivo quedó guardado junto al original:\n\n^1", ruta))
+      return
+    end
+  end
+
+  LrApplicationView.switchToModule('library')
+  local fotoCarpeta = catalogo:getFolderByPath(LrPathUtils.parent(ruta))
+  if fotoCarpeta then
+    catalogo:setActiveSources({ fotoCarpeta })
+  end
+  if nueva then
+    catalogo:setSelectedPhotos(nueva, {})
+  end
+end
+
 LrTasks.startAsyncTask(function()
   -- Misma base que lightroom-entrada (ver CargarObra.lua), pero una carpeta hermana aparte para no
   -- mezclarse con los envios de Lightroom hacia Studio (esta va en la direccion opuesta).
@@ -63,6 +103,7 @@ LrTasks.startAsyncTask(function()
   local carpeta = LrPathUtils.child(datosRecer, 'lightroom-pedido')
   while true do
     LrTasks.pcall(revisarPedido, carpeta)
+    LrTasks.pcall(revisarAgregado, carpeta)
     LrTasks.sleep(1.5)
   end
 end)

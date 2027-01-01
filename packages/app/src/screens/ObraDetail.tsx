@@ -3318,6 +3318,7 @@ export function ObraDetail({
       {enmarcadoAbierto && obra && (
         <EnmarcadoModal
           obra={obra}
+          originalLightroom={rutaEnLightroom(obra)}
           medidaTexto={ext?.dimensiones || ejemplares.find((e) => e.dimensiones)?.dimensiones || null}
           textoInstagram={textoPosteoObra({
             titulo: obra.titulo,

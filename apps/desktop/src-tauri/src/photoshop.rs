@@ -96,6 +96,12 @@ fn photoshop_mas_reciente() -> Option<PathBuf> {
     None
 }
 
+/// Para ofrecer botones de Photoshop solo si está instalado.
+#[tauri::command]
+pub fn hay_photoshop() -> bool {
+    photoshop_mas_reciente().is_some()
+}
+
 /// Abre el archivo en la copia de Photoshop mas nueva instalada en este equipo.
 #[tauri::command]
 pub fn abrir_en_photoshop(ruta: String) -> Result<(), String> {

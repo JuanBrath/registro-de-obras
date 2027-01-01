@@ -61,6 +61,12 @@ It also works the other way: if an artwork has its **Original file location** fi
 
 > Next to the **LrC** button on the artwork's sheet, a **Ps** (**Open in Photoshop**) button may also appear, unrelated to Lightroom: it opens the original file in Adobe Photoshop. It's available for any artwork category, not just photography — see [Artwork sheet](cap:ficha-de-obra).
 
+## Save a framing to Lightroom
+
+In the framing window, **Save to Lightroom with wall** or **Save to Lightroom, frame only** puts the file next to the original, with `_enmarcado` in its name and without overwriting anything. The plug-in adds it to the catalog, stacked with the original, and selects it.
+
+> If the plug-in was already installed, update it in **Settings** and restart Lightroom.
+
 ## If nothing is loaded
 
 - Check that the plug-in is up to date: in Recer Studio, gear ⚙ › **Lightroom Classic**. If it says there is a newer version, click **Update plug-in** and restart Lightroom Classic.

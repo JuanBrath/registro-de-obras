@@ -150,3 +150,6 @@ export function esHojaDoble(c: Pick<Certificado, "hojaDoble" | "tamanoHoja">): b
 export function imagenDelCertificado(c: Pick<Certificado, "hojaDoble" | "tamanoHoja" | "ladoIzquierdo" | "imagen">): Uint8Array | null {
   return esHojaDoble(c) && c.ladoIzquierdo === "imagen" ? null : c.imagen;
 }
+
+/** Si las medidas tienen números pero no dicen en qué unidad están (cm, mm, pulgadas...). */
+export const faltaUnidad = (medidas: string) => /\d/.test(medidas) && !/cm|mm|pulg|inch|["″]|\d\s*(m|in)\b/i.test(medidas);

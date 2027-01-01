@@ -1,4 +1,5 @@
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
@@ -218,6 +219,31 @@ pub fn pedir_abrir_en_lightroom<R: Runtime>(app: AppHandle<R>, ruta: String) -> 
     let carpeta = carpeta_pedido(&app)?;
     fs::create_dir_all(&carpeta).map_err(|e| e.to_string())?;
     fs::write(carpeta.join("pedido.txt"), ruta).map_err(|e| e.to_string())?;
+    traer_lightroom_al_frente()
+}
+
+/// Guarda el enmarcado junto al archivo original (sin pisar nada) y le pide al complemento que lo
+/// agregue al catálogo, apilado con el original. Devuelve la ruta del archivo nuevo.
+#[tauri::command]
+pub fn guardar_enmarcado_en_lightroom<R: Runtime>(
+    app: AppHandle<R>,
+    original: String,
+    bytes: Vec<u8>,
+    extension: String,
+) -> Result<String, String> {
+    if extension != "jpg" && extension != "png" {
+        return Err("Formato no admitido.".to_string());
+    }
+    let destino = guardar_al_lado(Path::new(&original), &bytes, &extension)?.to_string_lossy().into_owned();
+    let carpeta = carpeta_pedido(&app)?;
+    fs::create_dir_all(&carpeta).map_err(|e| e.to_string())?;
+    fs::write(carpeta.join("agregar.txt"), format!("{destino}\n{original}")).map_err(|e| e.to_string())?;
+    // El archivo ya quedó guardado: si Lightroom no abre, el pedido espera hasta la próxima vez.
+    let _ = traer_lightroom_al_frente();
+    Ok(destino)
+}
+
+fn traer_lightroom_al_frente() -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
         let exe = lightroom_exe().ok_or("no se encontró Adobe Lightroom Classic instalado")?;
@@ -229,4 +255,50 @@ pub fn pedir_abrir_en_lightroom<R: Runtime>(app: AppHandle<R>, ruta: String) -> 
         .spawn()
         .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+fn guardar_al_lado(original: &Path, bytes: &[u8], extension: &str) -> Result<PathBuf, String> {
+    if !original.is_absolute() || !original.is_file() {
+        return Err("No se encontró el archivo original.".to_string());
+    }
+    let carpeta = original.parent().ok_or("No se encontró la carpeta del original.")?;
+    let base = original.file_stem().ok_or("El original no tiene nombre.")?.to_string_lossy();
+    for n in 1..1000 {
+        let sufijo = if n == 1 { String::new() } else { format!("_{n}") };
+        let destino = carpeta.join(format!("{base}_enmarcado{sufijo}.{extension}"));
+        match OpenOptions::new().write(true).create_new(true).open(&destino) {
+            Ok(mut archivo) => {
+                if let Err(e) = archivo.write_all(bytes) {
+                    drop(archivo);
+                    let _ = fs::remove_file(&destino);
+                    return Err(e.to_string());
+                }
+                return Ok(destino);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err("Ya hay demasiados enmarcados de esta foto.".to_string())
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn no_pisa_archivos() {
+        let dir = std::env::temp_dir().join(format!("recer-enmarcado-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let original = dir.join("Foto.CR3");
+        fs::write(&original, b"original").unwrap();
+        let a = guardar_al_lado(&original, b"uno", "jpg").unwrap();
+        let b = guardar_al_lado(&original, b"dos", "jpg").unwrap();
+        assert_eq!(a, dir.join("Foto_enmarcado.jpg"));
+        assert_eq!(b, dir.join("Foto_enmarcado_2.jpg"));
+        assert_eq!(fs::read(&a).unwrap(), b"uno");
+        assert_eq!(fs::read(&original).unwrap(), b"original");
+        assert!(guardar_al_lado(&dir.join("no-existe.jpg"), b"x", "jpg").is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }

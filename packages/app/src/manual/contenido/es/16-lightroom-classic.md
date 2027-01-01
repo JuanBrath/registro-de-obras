@@ -61,6 +61,12 @@ También funciona al revés: si una obra tiene cargada su **Ubicación del archi
 
 > Al lado del botón **LrC** de la ficha de la obra también puede aparecer el botón **Ps** (**Abrir en Photoshop**), que no tiene relación con Lightroom: abre el archivo original en Adobe Photoshop. Está disponible para cualquier categoría de obra, no solo fotografía — ver [Ficha de la obra](cap:ficha-de-obra).
 
+## Guardar un enmarcado en Lightroom
+
+En **Probar enmarcado**, **Guardar en Lightroom con pared** o **solo el cuadro** deja el archivo junto al original, con `_enmarcado` en el nombre y sin pisar ningún otro. El complemento lo agrega al catálogo, apilado con el original, y lo selecciona.
+
+> Si ya tenías el complemento instalado, actualizalo en **Configuración** y reiniciá Lightroom.
+
 ## Si no se carga nada
 
 - Revisá que el complemento esté al día: en Recer Studio, engranaje ⚙ › **Lightroom Classic**. Si dice que hay una versión nueva, tocá **Actualizar complemento** y reiniciá Lightroom Classic.

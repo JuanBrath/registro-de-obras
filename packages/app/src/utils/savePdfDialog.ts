@@ -62,6 +62,10 @@ export async function savePdfWithDialogAndPath(
   return { saved, path };
 }
 
+/** Guarda el PDF sin preguntar si abrirlo (quien llama lo abre con otro programa). */
+export const guardarPdfSinAbrir = (bytes: Uint8Array, defaultFileName: string) =>
+  saveBytesWithDialog(bytes, defaultFileName, "application/pdf", "PDF", ["pdf"]);
+
 export async function savePdfWithDialog(bytes: Uint8Array, defaultFileName: string): Promise<boolean> {
   const { saved } = await savePdfWithDialogAndPath(bytes, defaultFileName);
   return saved;

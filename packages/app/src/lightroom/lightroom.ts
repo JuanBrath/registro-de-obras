@@ -74,3 +74,10 @@ export const quitarComplementoLightroom = () => invoke<void>("quitar_complemento
  * Recer Studio no se entera del resultado, asi que esto no tira error si la foto no estaba.
  */
 export const pedirAbrirEnLightroom = (ruta: string) => invoke<void>("pedir_abrir_en_lightroom", { ruta });
+
+/**
+ * Guarda el enmarcado junto al archivo original y le pide al complemento que lo agregue al catálogo.
+ * Devuelve la ruta del archivo nuevo.
+ */
+export const guardarEnmarcadoEnLightroom = (original: string, bytes: Uint8Array, extension: "jpg" | "png") =>
+  invoke<string>("guardar_enmarcado_en_lightroom", { original, bytes: Array.from(bytes), extension });
