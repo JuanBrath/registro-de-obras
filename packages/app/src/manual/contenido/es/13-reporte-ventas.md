@@ -8,7 +8,7 @@ En la pantalla de inicio, tocá **Ventas**.
 
 ## Elegir qué ver
 
-1. **Desde** y **Hasta**: las fechas vienen precargadas con el mes actual. Cambialas por el rango que quieras. La fecha "Hasta" no puede ser anterior a "Desde".
+1. **Desde** y **Hasta**: al entrar ya ves los resultados del año en curso. Para otro período, cambiá las fechas y tocá **Buscar**. La fecha "Hasta" no puede ser anterior a "Desde".
 2. Si querés, filtrá por **Cliente**, **Técnica** o **Asesor de venta**. En cada uno, **Todos** (o **Todas**) no filtra.
 3. En Recer Space, además podés filtrar por **Artista** y por **Estado de liquidación** (**Pendiente de liquidación**, **Liquidado** o **Comprobante de pago emitido**).
 4. En **Operaciones**, dejá tildado lo que querés ver: **Vendida**, **Donada**, **Obsequiada**, **Descartada** y **Destruida**. Al empezar están todas.

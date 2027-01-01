@@ -7,10 +7,11 @@ import { EdicionProvider, useEdicion } from "./state/EdicionContext.js";
 import { ThemeProvider } from "./state/ThemeContext.js";
 import { FontSizeProvider } from "./state/FontSizeContext.js";
 import { MiniaturasModoProvider } from "./state/MiniaturasModoContext.js";
-import { LanguageProvider, useLanguage } from "./i18n/LanguageContext.js";
+import { LanguageProvider, useLanguage, type TranslationKey } from "./i18n/LanguageContext.js";
 import { useForceReflowOnResize } from "./utils/useForceReflowOnResize.js";
 import { forzarReflowDelRoot } from "./utils/forzarReflowDelRoot.js";
 import { useAutoScrollToAlerts } from "./utils/useAutoScrollToAlerts.js";
+import { EVENTO_CERRAR_MANUAL, MenuPrincipal, type ItemMenu } from "./components/MenuPrincipal.js";
 import { BrandHeader } from "./components/BrandHeader.js";
 import { AvisoLicencia } from "./components/AvisoLicencia.js";
 import { ActivarLicencia } from "./screens/ActivarLicencia.js";
@@ -51,7 +52,7 @@ type Screen =
   // `seleccionId`: selección que estaba abierta, para volver exactamente ahí (ej. desde la ficha de una obra).
   | { name: "selecciones"; seleccionId?: number };
 
-function WorkspaceScreens({ onManual }: { onManual: () => void }) {
+function WorkspaceScreens({ onManual, manualAbierto }: { onManual: () => void; manualAbierto: boolean }) {
   const { context, personalArtista, close, open } = useWorkspace();
   const { t } = useLanguage();
   const { soloLectura, edicion } = useEdicion();
@@ -63,6 +64,7 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
   const revisandoLightroom = useRef(false);
   // Cambia cuando Lightroom manda una obra ya cargada, para que su ficha se vuelva a leer aunque esté abierta.
   const [enviosVinculados, setEnviosVinculados] = useState(0);
+  const [vuelta, setVuelta] = useState(0);
 
   // Al salir de "Nueva obra" se olvida la precarga, para que no se vuelva a cargar al abrirla de nuevo a mano.
   useEffect(() => {
@@ -272,7 +274,33 @@ function WorkspaceScreens({ onManual }: { onManual: () => void }) {
       );
   }
 
-  return content;
+  const item = (clave: string, texto: TranslationKey, pantallas: Screen["name"][], ir: () => void): ItemMenu => ({
+    clave,
+    texto,
+    activo: !manualAbierto && pantallas.includes(activeScreen.name),
+    ir: () => {
+      setVuelta((v) => v + 1);
+      ir();
+    },
+  });
+  // Sin perfil todavía no hay a dónde ir: el menú no se muestra.
+  const items: ItemMenu[] = needsPersonalProfile
+    ? []
+    : [
+        item("inicio", "menu.inicio", ["home"], goHome),
+        ...(context.workspace === "galeria" ? [item("artistas", "workspaceHome.artistas", ["artistas"], () => setScreen({ name: "artistas" }))] : []),
+        item("obras", "workspaceHome.obras", ["obras", "obra-detail", "nueva-obra", "tanda", "selecciones"], () => setScreen({ name: "obras" })),
+        item("clientes", "workspaceHome.clientes", ["clientes"], () => setScreen({ name: "clientes" })),
+        item("ventas", "workspaceHome.ventas", ["ventas"], () => setScreen({ name: "ventas" })),
+        { clave: "manual", texto: "workspaceHome.manual", activo: manualAbierto, ir: onManual },
+      ];
+
+  // La "key" hace que, al tocar en el menú la sección en la que ya se está, vuelva a su comienzo.
+  return (
+    <MenuPrincipal items={items} onInicio={goHome}>
+      <div key={vuelta} style={{ display: "contents" }}>{content}</div>
+    </MenuPrincipal>
+  );
 }
 
 function AppShell() {
@@ -297,6 +325,12 @@ function AppShell() {
     };
   }, []);
 
+  useEffect(() => {
+    const cerrar = () => setShowManual(false);
+    window.addEventListener(EVENTO_CERRAR_MANUAL, cerrar);
+    return () => window.removeEventListener(EVENTO_CERRAR_MANUAL, cerrar);
+  }, []);
+
   // El botón "?" de cada sección puede pedir abrir el manual (ver AyudaSeccion).
   useEffect(() => {
     const abrir = () => setShowManual(true);
@@ -318,6 +352,7 @@ function AppShell() {
     <>
       <div className="app-topbar">
         <BrandHeader size="navbar" />
+        <nav id="menu-principal" className="menu-principal" />
         <button
           type="button"
           className="settings-gear-button"
@@ -334,7 +369,7 @@ function AppShell() {
         {estadoLicencia.estado === "cargando" ? null : estadoLicencia.estado !== "valida" ? (
           <ActivarLicencia />
         ) : context ? (
-          <WorkspaceScreens key={context.workspace} onManual={() => setShowManual(true)} />
+          <WorkspaceScreens key={context.workspace} onManual={() => setShowManual(true)} manualAbierto={showManual} />
         ) : !bienvenidaVista ? (
           <BienvenidaRecer onContinuar={() => setBienvenidaVista(true)} />
         ) : (

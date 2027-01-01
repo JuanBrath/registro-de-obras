@@ -2,8 +2,18 @@
 // Solo lo que cambió desde la 1.6.0: ver README.md.
 export default {
   version: "2.0.0",
-  fecha: "31 de diciembre de 2026",
+  fecha: "1 de enero de 2027",
   secciones: [
+    {
+      titulo: "Presentación y navegación",
+      items: [
+        "Un menú fijo arriba permite pasar de una sección a otra, y el programa abre directo en el inicio de tu registro.",
+        "La acción principal se destaca en dorado y Eliminar se distingue en rojo.",
+        "Ventas muestra al entrar los resultados del año en curso, y en Obras los controles ocupan menos lugar.",
+        "Con la licencia activada ya no se muestran los campos de activación.",
+        "Certificados con una letra nueva y los modelos Simple y Ficha rediseñados, con la foto grande.",
+      ],
+    },
     {
       titulo: "Probar enmarcado",
       items: [

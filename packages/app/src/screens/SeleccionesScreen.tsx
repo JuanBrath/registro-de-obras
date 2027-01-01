@@ -836,7 +836,7 @@ export function SeleccionesScreen({
                   {t("common.cancel")}
                 </button>
                 {!confirmarEliminar ? (
-                  <button type="button" className="selecciones-eliminar" data-recorrido="sel-eliminar" onClick={() => setConfirmarEliminar(true)}>
+                  <button type="button" className="boton-eliminar selecciones-eliminar" data-recorrido="sel-eliminar" onClick={() => setConfirmarEliminar(true)}>
                     {t("selecciones.eliminar")}
                   </button>
                 ) : (

@@ -22,17 +22,15 @@ Para volver a verlo cuando quieras, tocá el botón **Ver recorrido inicial**, a
 
 ## La barra de arriba
 
-- El logo **Recer** (arriba a la izquierda) cierra el registro y te lleva de vuelta a la pantalla de presentación.
+- El logo **Recer** (arriba a la izquierda) te lleva al inicio.
+- El menú **Inicio**, **Obras**, **Clientes**, **Ventas** y **Manual del usuario** (en Recer Space también **Artistas**) está siempre a la vista, para pasar de una sección a otra. Si hay cambios sin guardar, el programa pregunta antes de salir.
 - El engranaje ⚙ (arriba a la derecha) abre la **Configuración**. Ver [Configuración](cap:configuracion).
 
 ## Volver atrás
 
-En casi todas las pantallas hay dos formas de volver:
+Para volver a la pantalla anterior usá la **✕** de arriba a la derecha. Para ir a otra sección, usá el menú de arriba.
 
-- La **✕** de arriba a la derecha.
-- El botón **Volver** al final de la pantalla.
-
-Las dos hacen lo mismo. Si estás cargando datos y salís sin guardar, en algunas pantallas el programa te avisa que se van a perder los cambios y te deja elegir entre **Salir sin guardar** y **Seguir editando**.
+Si estás cargando datos y salís sin guardar, en algunas pantallas el programa te avisa que se van a perder los cambios y te deja elegir entre **Salir sin guardar** y **Seguir editando**.
 
 ## La ayuda de cada campo
 

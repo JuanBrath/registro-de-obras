@@ -1069,8 +1069,7 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
 
       {!mostrandoAlta && (
       <div className="obras-list">
-        {fichaId === null && <h2>{t("artistas.artistasRegistrados")}</h2>}
-        {loading && <p>{t("common.loading")}</p>}
+                {loading && <p>{t("common.loading")}</p>}
         {error && (
           <p className="error" role="alert">
             ⚠️ {error}
@@ -1116,12 +1115,6 @@ export function ArtistasScreen({ onBack }: { onBack: () => void }) {
                 onSave={(fields, newFoto) => handleUpdateArtista(a.id, fields, newFoto)}
               />
             ))}
-        </div>
-
-        <div className="screen-footer-back">
-          <button type="button" onClick={handleVolver}>
-            {t("common.back")}
-          </button>
         </div>
       </div>
       )}
@@ -1734,7 +1727,7 @@ function ArtistaRowView({
         <button type="button" onClick={handleAbrirInformesMenu} disabled={generandoPdf}>
           {generandoPdf ? t("common.saving") : t("artistas.informeFicha")}
         </button>
-        <button type="button" onClick={() => setConfirming(true)}>
+        <button className="boton-eliminar" type="button" onClick={() => setConfirming(true)}>
           {t("common.delete")}
         </button>
       </div>

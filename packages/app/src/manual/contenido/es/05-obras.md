@@ -73,7 +73,7 @@ El botón **Pantalla completa**, al lado del deslizador de tamaño, deja solo la
 
 ## Abrir en Lightroom Classic o Photoshop desde la foto
 
-Al lado de **Generar informe**, en **Accesos en las fotos**, están los botones **Lightroom Classic** y **Photoshop**. Tocá el que quieras habilitar (queda con **✓**); podés habilitar uno, los dos o ninguno, y el programa lo recuerda.
+Al lado de **Generar informe** están los botones **Lightroom Classic** y **Photoshop**. Tocá el que quieras habilitar (queda con **✓**); podés habilitar uno, los dos o ninguno, y el programa lo recuerda.
 
 Con un botón habilitado, al pasar el cursor por una foto, en las vistas **Columnas**, **Tarjetas** e **Imágenes**, aparece su acceso: **LrC** en el ángulo superior izquierdo y **Ps** en el superior derecho. Un clic abre el archivo original en ese programa, sin abrir la ficha ni ampliar la foto.
 

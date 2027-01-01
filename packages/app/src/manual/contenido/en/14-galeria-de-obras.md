@@ -10,7 +10,7 @@ In **Artworks**, next to **Columns** and **Cards**, click **Images**. It is the 
 
 In **Artworks** the list's search box and filters apply: they open with the **Filters** button (**Category**, **Subtype**, **Selection**, **Rating**, **Tags** and, in Recer Space, **Artist**), and the ones in use stay in view even if you close the panel. The top area stays pinned while you scroll through the photos. The filters combine with each other and, with several tags, the photos that have **at least one** of them are shown. See [Filtering by tags](cap:obras).
 
-Also in **Artworks**, if you turn on **Lightroom Classic** or **Photoshop** under **Shortcuts on photos**, hovering over a photo in the grid shows **LrC** and **Ps** to open the original file. See [Artworks](cap:obras).
+Also in **Artworks**, if you turn on **Lightroom Classic** or **Photoshop**, hovering over a photo in the grid shows **LrC** and **Ps** to open the original file. See [Artworks](cap:obras).
 
 ## Viewing a photo large
 
@@ -48,4 +48,4 @@ With the photo open, click the **ⓘ** button (**View artwork info**). A small w
 - The availability ("3/10 available") and how many copies there are in each status. Clicking any of them opens the sheet at the details of the copies.
 - If the artwork is an edition, the **First available copy**: its **Copy number**, **Print date**, **Medium**, **Size (mm)** and **Current location of this copy**. If none is left, it says "There is no available copy right now."
 
-It's a quick look-up. If you need more (to edit it, generate reports, record a sale), click **View this artwork**: its full sheet opens. To go back, use the **✕** or the button at the bottom. See [Artwork sheet](cap:ficha-de-obra).
+It's a quick look-up. If you need more (to edit it, generate reports, record a sale), click **View this artwork**: its full sheet opens. To go back, use the **✕**. See [Artwork sheet](cap:ficha-de-obra).

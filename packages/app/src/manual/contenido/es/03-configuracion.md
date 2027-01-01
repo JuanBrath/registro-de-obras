@@ -38,7 +38,7 @@ Le indica a Recer una carpeta distinta para leer y guardar los datos. Sirve, por
 1. Tocá **Cambiar carpeta…**.
 2. Elegí la carpeta.
 3. Si esa carpeta ya tiene datos de Recer, se usan esos. Si está vacía, se empieza de cero.
-4. Después volvés a la pantalla de presentación para reabrir el registro.
+4. Después el registro se vuelve a abrir (si tenés las dos ediciones, primero elegís cuál).
 
 ### Mover carpeta automáticamente…
 
@@ -70,6 +70,8 @@ Recer numera solo algunas cosas: el número de artista y el número de certifica
 ## Licencia
 
 En **Configuración**, la sección **Licencia** muestra a nombre de quién está, qué edición tenés, si es **De por vida** o **Abono anual**, cuándo vence y hasta cuándo tenés actualizaciones incluidas. Cada licencia se puede usar en **dos computadoras**.
+
+Cuando ya está activado, los campos de activación quedan escondidos: para cargar otra clave tocá **Activar con otra clave**.
 
 ### Activar Recer
 

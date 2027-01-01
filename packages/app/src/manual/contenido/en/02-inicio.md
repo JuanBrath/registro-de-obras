@@ -22,17 +22,15 @@ To watch it again whenever you like, click the **View initial tour** button, nex
 
 ## The top bar
 
-- The **Recer** logo (top left) closes your records and takes you back to the welcome screen.
+- The **Recer** logo (top left) takes you to the home screen.
+- The **Home**, **Artworks**, **Clients**, **Sales** and **User manual** menu (in Recer Space also **Artists**) is always visible, to move between sections. If there are unsaved changes, the program asks before leaving.
 - The gear ⚙ (top right) opens **Settings**. See [Settings](cap:configuracion).
 
 ## Going back
 
-On almost every screen there are two ways to go back:
+To go back to the previous screen use the **✕** at the top right. To go to another section, use the menu at the top.
 
-- The **✕** at the top right.
-- The **Back** button at the bottom of the screen.
-
-Both do the same thing. If you're entering data and you leave without saving, some screens warn you that the changes will be lost and let you choose between **Leave without saving** and **Keep editing**.
+If you're entering data and you leave without saving, some screens warn you that the changes will be lost and let you choose between **Leave without saving** and **Keep editing**.
 
 ## Help on each field
 

@@ -227,6 +227,7 @@ describe("ALL_MIGRATIONS against real SQLite", () => {
       "0100_ejemplar_fecha_salida",
       "0101_venta_pagos",
       "0102_ayuda_biografia",
+      "0103_ayuda_ventas_anio",
     ]);
   });
 

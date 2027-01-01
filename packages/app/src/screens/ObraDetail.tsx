@@ -2800,7 +2800,7 @@ export function ObraDetail({
                 )}
             </div>
             <div className="ficha-acciones">
-              <button type="button" data-recorrido="obra-editar" onClick={() => setEditingObra(true)}>
+              <button type="button" className="selecciones-principal" data-recorrido="obra-editar" onClick={() => setEditingObra(true)}>
                 {t("obraDetail.editarObra")}
               </button>
               {thumbnailUrl && obra.categoria_obra !== "Escultura" && obra.categoria_obra !== "NuevosMedios" && (
@@ -3049,12 +3049,6 @@ export function ObraDetail({
           )}
         </div>
       )}
-
-      <div className="screen-footer-back">
-        <button type="button" onClick={cerrarOVolver}>
-          {editingObra ? t("common.cancel") : (volverALabel ?? t("obraDetail.volverAObras"))}
-        </button>
-      </div>
 
       {informesMenuAbierto && obra && (
         <InformesModal
@@ -5263,7 +5257,7 @@ function EjemplarRowView({
           {t("common.edit")}
         </button>
         {onEliminar && !venta && (
-          <button
+          <button className="boton-eliminar"
             type="button"
             onClick={() => {
               setVentaBloqueada(onEliminar());

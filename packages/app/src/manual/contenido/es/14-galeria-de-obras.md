@@ -10,7 +10,7 @@ En **Obras**, junto a **Columnas** y **Tarjetas**, tocá **Imágenes**. Es la mi
 
 En **Obras** valen el buscador y los filtros del listado: se abren con el botón **Filtros** (**Categoría**, **Subtipo**, **Selección**, **Calificación**, **Etiquetas** y, en Recer Space, **Artista**), y los que estén puestos quedan a la vista aunque cierres el panel. La parte de arriba queda fija mientras te desplazás por las fotos. Los filtros se combinan entre sí y, con varias etiquetas, se muestran las fotos que tengan **al menos una** de ellas. Ver [Filtrar por etiquetas](cap:obras).
 
-También en **Obras**, si habilitás **Lightroom Classic** o **Photoshop** en **Accesos en las fotos**, al pasar el cursor por una foto de la grilla aparecen **LrC** y **Ps** para abrir el archivo original. Ver [Obras](cap:obras).
+También en **Obras**, si habilitás **Lightroom Classic** o **Photoshop**, al pasar el cursor por una foto de la grilla aparecen **LrC** y **Ps** para abrir el archivo original. Ver [Obras](cap:obras).
 
 ## Ver una foto en grande
 
@@ -48,4 +48,4 @@ Con la foto abierta, tocá el botón **ⓘ** (**Ver información de la obra**). 
 - La disponibilidad ("3/10 disponibles") y cuántas copias hay en cada estado. Al tocar cualquiera de esos datos se abre la ficha en el detalle de los ejemplares.
 - Si la obra es seriada, la **Primera serie disponible**: su **Número de serie**, **Fecha de impresión**, **Soporte**, **Tamaño** y **Ubicación actual de esta copia**. Si no queda ninguna, dice "No hay ninguna serie disponible en este momento."
 
-Es una consulta rápida. Si necesitás más (editarla, generar informes, registrar una venta), tocá **Ver esta obra**: se abre su ficha completa. Para volver, usá la **✕** o el botón de abajo. Ver [Ficha de la obra](cap:ficha-de-obra).
+Es una consulta rápida. Si necesitás más (editarla, generar informes, registrar una venta), tocá **Ver esta obra**: se abre su ficha completa. Para volver, usá la **✕**. Ver [Ficha de la obra](cap:ficha-de-obra).

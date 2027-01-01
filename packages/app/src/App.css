@@ -24,12 +24,10 @@ input[type="date"] {
 /* Configuración: cada tema es un recuadro con su propio tono (fondo teñido, marco y barra a la izquierda), igual que en
    Recer Lab. El color de cada tema es --cs; el título se mezcla con el color del texto para leerse en claro y en oscuro. */
 .settings-seccion {
-  --cs: var(--accent);
   margin: 0.9rem 0 0;
   padding: 0.9rem 1rem;
-  background: color-mix(in srgb, var(--cs) 9%, var(--bg-panel));
-  border: 1px solid color-mix(in srgb, var(--cs) 42%, var(--border));
-  border-left: 4px solid var(--cs);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -39,18 +37,9 @@ input[type="date"] {
   width: 100%;
   padding: 0;
   font-weight: 700;
-  color: color-mix(in srgb, var(--cs) 65%, var(--text-h));
+  color: var(--recer-gold);
 }
 
-.tono-azul    { --cs: #60a5fa; }
-.tono-teal    { --cs: #2dd4bf; }
-.tono-violeta { --cs: #a78bfa; }
-.tono-rosa    { --cs: #f472b6; }
-.tono-verde   { --cs: #4ade80; }
-.tono-pizarra { --cs: #94a3b8; }
-.tono-cian    { --cs: #38bdf8; }
-.tono-naranja { --cs: #fb923c; }
-.tono-dorado  { --cs: #facc15; }
 
 .settings-backup-workspace {
   display: flex;
@@ -3734,8 +3723,8 @@ button[type="submit"]:disabled {
 
 /* Botón "?" de ayuda del recorrido: en rojo para que se distinga. */
 .header-help-button {
-  color: #e5484d;
-  border-color: #e5484d;
+  color: var(--recer-gold);
+  border-color: var(--recer-gold);
   font-weight: 700;
 }
 
@@ -4942,3 +4931,18 @@ button {
 .pagos-resumen {
   margin: 0;
 }
+
+/* Menú fijo de la franja de arriba. */
+.menu-principal { display: flex; gap: 0.25rem; margin: 0 auto; padding: 0 0.75rem; overflow-x: auto; }
+.menu-principal .menu-item { background: none; color: var(--text); white-space: nowrap; padding: 0.35em 0.8em; }
+.menu-principal .menu-item.activo { background: var(--boton-fondo); color: var(--recer-gold); font-weight: 600; }
+
+/* Eliminar se distingue de las demás acciones. */
+button.boton-eliminar { background: transparent; border: 1px solid #c62828; color: #e57373; }
+:root[data-theme="light"] button.boton-eliminar { color: #b71c1c; }
+
+/* Buscar, filtrar y las acciones comparten el primer renglón, para que las fotos aparezcan antes. */
+.obras-toolbar .obras-busqueda-fila { flex-wrap: wrap; }
+.obras-toolbar .obras-busqueda-fila .buscador-con-ayuda.obras-list-buscador-fila-principal { flex: 1 1 14em; max-width: 24em; }
+.obras-toolbar .obras-busqueda-fila > button { min-width: 0; }
+.obras-toolbar .obras-busqueda-fila .obras-accesos-botones { margin-left: auto; }

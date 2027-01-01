@@ -592,8 +592,9 @@ export function ObrasList({
       </div>
 
       <div className="obras-toolbar obras-toolbar-ordenada">
-        {obras.length > 0 && (
-          <div className="obras-toolbar-fila obras-busqueda-fila">
+        <div className="obras-toolbar-fila obras-busqueda-fila">
+          {obras.length > 0 && (
+            <>
             <div className="buscador-con-ayuda obras-list-buscador-fila-principal" data-recorrido="obras-buscar">
               <input
                 type="search"
@@ -614,8 +615,51 @@ export function ObrasList({
               {t("obrasList.filtros")}
               {filtrosPuestos.length > 0 && ` (${filtrosPuestos.length})`} {filtrosAbiertos ? "▴" : "▾"}
             </button>
-          </div>
-        )}
+            </>
+          )}
+          <button type="button" data-recorrido="obras-selecciones" onClick={onVerSelecciones}>
+            {t("selecciones.boton")}
+          </button>
+          {obras.length > 0 && (
+            <button
+              type="button"
+              data-recorrido="obras-seleccionar"
+              className={modoSeleccion ? "obras-vista-toggle-boton activo" : undefined}
+              onClick={() => {
+                setModoSeleccion((m) => !m);
+                setElegidas(new Set());
+              }}
+            >
+              {modoSeleccion ? t("selecciones.terminarSeleccion") : t("selecciones.seleccionar")}
+            </button>
+          )}
+          {obras.length > 0 && (
+            <button type="button" data-recorrido="obras-informe" onClick={handleAbrirInformesMenu} disabled={filteredObras.length === 0}>
+              {t("informesObras.generarInforme")}
+            </button>
+          )}
+          {obras.length > 0 && (
+            <div className="obras-accesos-botones" data-recorrido="obras-accesos" title={t("obrasList.accesosTitulo")}>
+              {(
+                [
+                  ["lightroom", "Lightroom Classic"],
+                  ["photoshop", "Photoshop"],
+                ] as const
+              ).map(([editor, nombre]) => (
+                <button
+                  key={editor}
+                  type="button"
+                  aria-pressed={accesos[editor]}
+                  className={accesos[editor] ? "obras-vista-toggle-boton activo" : "obras-vista-toggle-boton"}
+                  onClick={() => alternarAcceso(editor)}
+                >
+                  {accesos[editor] ? "✓ " : ""}
+                  {nombre}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {obras.length > 0 && filtrosAbiertos && (
           <div className="obras-filtros-panel">
@@ -712,52 +756,6 @@ export function ObrasList({
             </button>
           </div>
         )}
-
-        <div className="obras-toolbar-fila obras-acciones-fila">
-          <button type="button" data-recorrido="obras-selecciones" onClick={onVerSelecciones}>
-            {t("selecciones.boton")}
-          </button>
-          {obras.length > 0 && (
-            <button
-              type="button"
-              data-recorrido="obras-seleccionar"
-              className={modoSeleccion ? "obras-vista-toggle-boton activo" : undefined}
-              onClick={() => {
-                setModoSeleccion((m) => !m);
-                setElegidas(new Set());
-              }}
-            >
-              {modoSeleccion ? t("selecciones.terminarSeleccion") : t("selecciones.seleccionar")}
-            </button>
-          )}
-          {obras.length > 0 && (
-            <button type="button" data-recorrido="obras-informe" onClick={handleAbrirInformesMenu} disabled={filteredObras.length === 0}>
-              {t("informesObras.generarInforme")}
-            </button>
-          )}
-          {obras.length > 0 && (
-            <div className="obras-accesos-botones" data-recorrido="obras-accesos">
-              <span>{t("obrasList.accesosTitulo")}</span>
-              {(
-                [
-                  ["lightroom", "Lightroom Classic"],
-                  ["photoshop", "Photoshop"],
-                ] as const
-              ).map(([editor, nombre]) => (
-                <button
-                  key={editor}
-                  type="button"
-                  aria-pressed={accesos[editor]}
-                  className={accesos[editor] ? "obras-vista-toggle-boton activo" : "obras-vista-toggle-boton"}
-                  onClick={() => alternarAcceso(editor)}
-                >
-                  {accesos[editor] ? "✓ " : ""}
-                  {nombre}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
 
         {modoSeleccion && (
           <div className="obras-toolbar-fila obras-seleccion-panel">
@@ -1007,12 +1005,6 @@ export function ObrasList({
           </table>
         </div>
       )}
-
-      <div className="screen-footer-back">
-        <button type="button" onClick={onBack}>
-          {t("common.back")}
-        </button>
-      </div>
 
       {informesMenuAbierto && <InformeListadoObrasModal obras={filteredObras} onClose={() => setInformesMenuAbierto(false)} />}
       {elementosMenuImagen}

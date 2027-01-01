@@ -296,12 +296,6 @@ export function ManualScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <div className="screen-footer-back">
-        <button type="button" onClick={onBack}>
-          {t("common.back")}
-        </button>
-      </div>
-
       {pdfAbierto && (
         <Modal onClose={() => setPdfAbierto(false)}>
           <h2>{t("manual.pdfTitulo")}</h2>

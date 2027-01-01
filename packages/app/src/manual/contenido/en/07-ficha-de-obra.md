@@ -4,7 +4,7 @@ Everything you see and can do when you open an artwork: view it, edit it, produc
 
 ## Opening an artwork
 
-In **Artworks**, click the artwork's card. The title is at the top; to go back use the **✕** or the button at the bottom, which returns to wherever you opened the artwork from: **Back to artworks** from the list, or **Back to the selection** if you opened it from a selection. From the [Images](cap:galeria-de-obras) view you can also open it with **View this artwork** or with right-click → **Open sheet**.
+In **Artworks**, click the artwork's card. The title is at the top; to go back use the **✕**, which returns to wherever you opened the artwork from: to the list, or to the selection if you opened it from a selection. From the [Images](cap:galeria-de-obras) view you can also open it with **View this artwork** or with right-click → **Open sheet**.
 
 ## What the sheet shows
 
@@ -75,7 +75,7 @@ Things worth knowing when editing:
 - **Lowering the number of editions or artist's proofs**: the program removes the ones with the highest numbers. It only allows it if those copies have no history of their own, and before saving it tells you exactly which ones will be removed ("This action can't be undone").
 - **Adding artist's proofs**: in unique, editioned and non-editioned artworks, the artist's proofs field also lets you raise the number (even if you had deleted them all); the new ones are created blank.
 - **Changing the category**: the data specific to the previous category is replaced by that of the new one.
-- While you edit, the ✕ at the top and the button at the bottom read **Cancel** and take you back to the artwork sheet; only from the sheet do they take you to the list.
+- While you edit, the ✕ at the top reads **Cancel** and takes you back to the artwork sheet; only from the sheet does it take you to the list.
 - If you leave with unsaved changes, the program asks **Leave anyway and discard them?**, with the options **Yes, leave without saving** and **Keep editing**.
 
 ## Try framing

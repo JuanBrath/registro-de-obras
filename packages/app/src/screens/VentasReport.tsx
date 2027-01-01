@@ -54,10 +54,6 @@ interface ReservaResumenRow {
   cantidad: number;
 }
 
-function primerDiaMesActual(): string {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-01`;
-}
 
 function formatMonto(moneda: string, valor: number): string {
   return `${moneda} ${valor.toFixed(2)}`;
@@ -124,10 +120,10 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
   const { context } = useWorkspace();
   const esGaleria = context?.workspace === "galeria";
   const { t } = useLanguage();
-  // Las fechas arrancan precargadas (mes actual) pero atenuadas: son solo una
+  // Las fechas arrancan precargadas (año en curso) pero atenuadas: son solo una
   // sugerencia, no una eleccion del usuario. En cuanto toca cualquiera de los
   // dos campos, esa fecha deja de estar atenuada.
-  const [fechaDesde, setFechaDesde] = useState(primerDiaMesActual());
+  const [fechaDesde, setFechaDesde] = useState(`${todayISO().slice(0, 4)}-01-01`);
   const [fechaHasta, setFechaHasta] = useState(todayISO());
   const [fechaDesdeTocada, setFechaDesdeTocada] = useState(false);
   const [fechaHastaTocada, setFechaHastaTocada] = useState(false);
@@ -191,6 +187,12 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
       )
       .then((rows) => setAsesores(rows.map((r) => r.asesor_venta)))
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [context]);
+
+  // Se muestran los resultados al entrar, sin tener que tocar "Buscar".
+  useEffect(() => {
+    void cargar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [context]);
 
@@ -557,6 +559,7 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
       </div>
 
       <form data-recorrido="ventas-filtros"
+        data-sin-aviso
         className="ventas-report-filtros"
         onSubmit={(e) => {
           e.preventDefault();
@@ -865,12 +868,6 @@ export function VentasReport({ onBack }: { onBack: () => void }) {
           )}
         </>
       )}
-
-      <div className="screen-footer-back">
-        <button type="button" onClick={onBack}>
-          {t("common.back")}
-        </button>
-      </div>
     </div>
   );
 }

@@ -114,7 +114,7 @@ export function DossiersGuardadosModal({
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setConfirmarId(d.id)}>
+                  <button className="boton-eliminar" type="button" onClick={() => setConfirmarId(d.id)}>
                     {t("common.delete")}
                   </button>
                 )}

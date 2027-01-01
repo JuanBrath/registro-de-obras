@@ -4,7 +4,7 @@ Your buyers and contacts: how to add them, search for them, see everything each 
 
 ## Opening the screen
 
-On the home screen, click **Clients**. You see the **Registered clients**. If there aren't any yet, "No clients registered yet." appears.
+On the home screen, click **Clients**. You see the list of your clients. If there aren't any yet, "No clients registered yet." appears.
 
 ## Adding a new client
 

@@ -2,7 +2,7 @@ import type { es } from "./es.js";
 
 export const en: Record<keyof typeof es, string> = {
   // Brand
-  "brand.irAInicio": "Back to module selection",
+  "brand.irAInicio": "Go to the home screen",
   "brand.suffixStudio": "Studio",
   "brand.suffixSpace": "Space",
   "brand.suffixSuite": "Suite",
@@ -140,6 +140,10 @@ export const en: Record<keyof typeof es, string> = {
   "licencia.emailEtiqueta": "Purchase email",
   "licencia.claveEtiqueta": "Activation key",
   "licencia.clavePlaceholder": "RECER-XXXX-XXXX",
+  "menu.inicio": "Home",
+  "menu.salirSinGuardar": "There are unsaved changes. If you leave now, they will be lost.",
+  "menu.salir": "Leave without saving",
+  "licencia.otraClave": "Activate with another key",
   "licencia.activar": "Activate",
   "licencia.activando": "Activating…",
   "licencia.ayudaActivar": "Enter the email you bought with and the key we sent you.",

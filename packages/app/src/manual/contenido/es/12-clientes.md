@@ -4,7 +4,7 @@ Tus compradores y contactos: cómo cargarlos, buscarlos, ver todo lo que compró
 
 ## Abrir la pantalla
 
-En la pantalla de inicio, tocá **Clientes**. Ves los **Clientes registrados**. Si todavía no hay ninguno, aparece "Todavía no hay clientes registrados."
+En la pantalla de inicio, tocá **Clientes**. Ves la lista de tus clientes. Si todavía no hay ninguno, aparece "Todavía no hay clientes registrados."
 
 ## Cargar un cliente nuevo
 

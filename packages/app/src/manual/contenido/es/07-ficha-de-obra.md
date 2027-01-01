@@ -4,7 +4,7 @@ Todo lo que ves y podés hacer al abrir una obra: verla, editarla, sacar informe
 
 ## Abrir una obra
 
-En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver usá la **✕** o el botón de abajo, que vuelve al lugar de donde abriste la obra: **Volver a obras** desde el listado, o **Volver a la selección** si la abriste desde una selección. Desde la vista [Imágenes](cap:galeria-de-obras) también podés abrirla con **Ver esta obra** o con clic derecho → **Abrir ficha**.
+En **Obras**, tocá la tarjeta de la obra. Arriba está el título; para volver usá la **✕**, que vuelve al lugar de donde abriste la obra: al listado, o a la selección si la abriste desde una selección. Desde la vista [Imágenes](cap:galeria-de-obras) también podés abrirla con **Ver esta obra** o con clic derecho → **Abrir ficha**.
 
 ## Qué muestra la ficha
 
@@ -75,7 +75,7 @@ Cosas que conviene saber al editar:
 - **Bajar la cantidad de ediciones o de pruebas de autor**: el programa elimina las de número más alto. Solo lo permite si esas copias no tienen historial propio, y antes de guardar te avisa exactamente cuáles se van a eliminar ("Esta acción no se puede deshacer").
 - **Agregar pruebas de autor**: en obras únicas, seriadas y sin serie, el campo de pruebas de autor también permite subir la cantidad (incluso si habías eliminado todas); las nuevas se crean en blanco.
 - **Cambiar la categoría**: los datos específicos de la categoría anterior se reemplazan por los de la nueva.
-- Mientras editás, la ✕ de arriba y el botón de abajo dicen **Cancelar** y te devuelven a la ficha de la obra; recién desde la ficha te llevan al listado.
+- Mientras editás, la ✕ de arriba dice **Cancelar** y te devuelve a la ficha de la obra; recién desde la ficha te lleva al listado.
 - Si salís con cambios sin guardar, el programa pregunta **¿Salir igual y abandonarlos?**, con las opciones **Sí, salir sin guardar** y **Seguir editando**.
 
 ## Probar el enmarcado

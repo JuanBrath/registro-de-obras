@@ -40,6 +40,7 @@ export function LicenciaSettings({ variant = "settings" }: { variant?: "settings
   const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
+  const [otraClave, setOtraClave] = useState(false);
   const [equipo, setEquipo] = useState<InfoEquipo | null>(null);
 
   const valida = estadoLicencia.estado === "valida" ? estadoLicencia : null;
@@ -182,6 +183,10 @@ export function LicenciaSettings({ variant = "settings" }: { variant?: "settings
             {t("licencia.desactivar")}
           </button>
         </div>
+      ) : valida && valida.modo !== "solo_lectura" && !otraClave ? (
+        <button type="button" className="licencia-enlace" onClick={() => setOtraClave(true)}>
+          {t("licencia.otraClave")}
+        </button>
       ) : (
         <>
           {estadoLicencia.estado === "revalidar" && (

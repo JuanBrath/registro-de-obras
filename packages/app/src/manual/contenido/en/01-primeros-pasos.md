@@ -6,7 +6,7 @@ What Recer Studio is and how to get it ready the first time you open it.
 
 In Catalan, "recer" means shelter, refuge and protection ("estar a recer" is to be safe from the elements). Every work of art needs a space where it can be preserved, documented and valued over time. Recer was born with that purpose: to offer a solid digital infrastructure to safeguard the archive, the traceability and the history of every piece.
 
-That is why the program's motto is **Shelter · refuge · protection**. The first time you open the program you see this explanation on the Why Recer? screen, and you can read it again by clicking the logo on the start screen. Recer comes in two editions: Recer Studio, for artists and photographers, and Recer Space, for galleries.
+That is why the program's motto is **Shelter · refuge · protection**. The first time you open the program you see this explanation on the Why Recer? screen, and you can read it again with **View initial tour**. Recer comes in two editions: Recer Studio, for artists and photographers, and Recer Space, for galleries.
 
 ## What is Recer Studio
 
@@ -16,7 +16,7 @@ Everything you enter is saved on your computer, in a folder you choose. You don'
 
 ## Opening the program for the first time
 
-1. Open Recer. The first time you see a screen that explains **Why Recer?**: read it and click **Get started**. Then you'll see the welcome screen, with the logo and the **Recer Studio** button. To read the explanation again, click the Recer logo on that screen.
+1. Open Recer. The first time you see a screen that explains **Why Recer?**: read it and click **Get started**. Then the home screen of your records opens directly. If you have both editions, you first see the welcome screen, to choose **Recer Studio** or **Recer Space**.
 2. Click **Recer Studio**.
 3. The first time, the program asks you to choose a folder where all your data will be saved. Pick a folder on your computer (there are recommendations below).
 4. Then it asks you to fill in **My info** (your profile as the owner). This step is required: you can't continue until you save your details. See [My profile](cap:mi-perfil).
@@ -49,9 +49,9 @@ This is done from the settings. See [Settings](cap:configuracion).
 - **Yellow**: a warning or a confirmation. Read it, but you can keep using the program. **Esc** closes the warning or cancels the confirmation.
 - **Red**: something failed or is missing, and you need to solve it to continue with that action.
 
-## Closing your records and going back to the welcome screen
+## Back to the home screen
 
-Click the **Recer** logo at the top left to go back to the welcome screen. Your data stays saved; to keep working, click **Recer Studio** again.
+Click the **Recer** logo at the top left, or **Home** in the top menu, to go back to the home screen.
 
 ## Notes fields and long texts
 

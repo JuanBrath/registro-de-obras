@@ -99,6 +99,7 @@ import { migration0099ObsequioCostosCopia } from "./0099_obsequio_costos_copia.j
 import { migration0100EjemplarFechaSalida } from "./0100_ejemplar_fecha_salida.js";
 import { migration0101VentaPagos } from "./0101_venta_pagos.js";
 import { migration0102AyudaBiografia } from "./0102_ayuda_biografia.js";
+import { migration0103AyudaVentasAnio } from "./0103_ayuda_ventas_anio.js";
 
 export interface Migration {
   name: string;
@@ -331,4 +332,5 @@ export const ALL_MIGRATIONS: Migration[] = [
   migration0100EjemplarFechaSalida,
   migration0101VentaPagos,
   migration0102AyudaBiografia,
+  migration0103AyudaVentasAnio,
 ];

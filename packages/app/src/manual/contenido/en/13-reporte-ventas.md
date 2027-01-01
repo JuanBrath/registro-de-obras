@@ -8,7 +8,7 @@ On the home screen, click **Sales**.
 
 ## Choosing what to see
 
-1. **From** and **To**: the dates come pre-filled with the current month. Change them to the range you want. The "To" date can't be earlier than "From".
+1. **From** and **To**: when you open it you already see the results for the current year. For another period, change the dates and click **Search**. The "To" date can't be earlier than "From".
 2. If you want, filter by **Client**, **Technique** or **Sales advisor**. In each one, **All** doesn't filter.
 3. In Recer Space, you can also filter by **Artist** and by **Settlement status** (**Pending settlement**, **Settled** or **Payment receipt issued**).
 4. Under **Operations**, leave ticked what you want to see: **Sold**, **Donated**, **Gifted**, **Discarded** and **Destroyed**. All of them are ticked at first.

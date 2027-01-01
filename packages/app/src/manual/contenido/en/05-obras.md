@@ -73,7 +73,7 @@ The **Full screen** button, next to the size slider, leaves only the artworks ac
 
 ## Opening in Lightroom Classic or Photoshop from the photo
 
-Next to **Generate report**, under **Shortcuts on photos**, are the **Lightroom Classic** and **Photoshop** buttons. Click the one you want to turn on (it shows a **✓**); you can turn on one, both or neither, and the program remembers it.
+Next to **Generate report** are the **Lightroom Classic** and **Photoshop** buttons. Click the one you want to turn on (it shows a **✓**); you can turn on one, both or neither, and the program remembers it.
 
 With a button on, when you hover over a photo in the **Columns**, **Cards** and **Images** views, its shortcut appears: **LrC** in the top left corner and **Ps** in the top right one. One click opens the original file in that program, without opening the sheet or enlarging the photo.
 

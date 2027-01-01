@@ -345,7 +345,7 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
           <AyudaSeccion pasos={pasosAyuda} />
           {!mostrandoAlta && fichaId === null && (
             <>
-              <button type="button" data-recorrido="clientes-nuevo" onClick={() => setMostrandoAlta(true)}>
+              <button type="button" className="selecciones-principal" data-recorrido="clientes-nuevo" onClick={() => setMostrandoAlta(true)}>
                 {t("clientes.nuevoCliente")}
               </button>
               <button type="button" data-recorrido="clientes-informes" onClick={handleAbrirInformesLista}>
@@ -495,8 +495,7 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
 
       {!mostrandoAlta && (
         <div className="obras-list">
-          {fichaId === null && <h2>{t("clientes.clientesRegistrados")}</h2>}
-          {loading && <p>{t("common.loading")}</p>}
+                    {loading && <p>{t("common.loading")}</p>}
           {error && (
             <p className="error" role="alert">
               ⚠️ {error}
@@ -535,12 +534,6 @@ export function ClientesScreen({ onBack }: { onBack: () => void }) {
                   onSave={(fields) => handleUpdateCliente(c.id, fields)}
                 />
               ))}
-          </div>
-
-          <div className="screen-footer-back">
-            <button type="button" onClick={handleVolver}>
-              {t("common.back")}
-            </button>
           </div>
         </div>
       )}
@@ -929,7 +922,7 @@ function ClienteRowView({
         <button type="button" onClick={onEditar}>
           {t("common.edit")}
         </button>
-        <button type="button" onClick={() => setConfirming(true)}>
+        <button className="boton-eliminar" type="button" onClick={() => setConfirming(true)}>
           {t("common.delete")}
         </button>
       </div>

@@ -1,6 +1,6 @@
 export const es = {
   // Marca
-  "brand.irAInicio": "Volver a selección de módulo",
+  "brand.irAInicio": "Ir al inicio",
   "brand.suffixStudio": "Studio",
   "brand.suffixSpace": "Space",
   "brand.suffixSuite": "Suite",
@@ -138,6 +138,10 @@ export const es = {
   "licencia.emailEtiqueta": "Mail de la compra",
   "licencia.claveEtiqueta": "Clave de activación",
   "licencia.clavePlaceholder": "RECER-XXXX-XXXX",
+  "menu.inicio": "Inicio",
+  "menu.salirSinGuardar": "Hay cambios sin guardar. Si salís ahora, se pierden.",
+  "menu.salir": "Salir sin guardar",
+  "licencia.otraClave": "Activar con otra clave",
   "licencia.activar": "Activar",
   "licencia.activando": "Activando…",
   "licencia.ayudaActivar": "Escribí el mail con el que compraste y la clave que te enviamos.",

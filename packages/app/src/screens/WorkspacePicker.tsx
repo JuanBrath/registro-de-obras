@@ -33,7 +33,8 @@ export function WorkspacePicker({ onManual }: { onManual: () => void }) {
   const incluyePersonal = edicion !== null && edicionIncluyePersonal(edicion);
   const incluyeGaleria = edicion !== null && edicionIncluyeGaleria(edicion);
   useEffect(() => {
-    if (!isTauri() || (!incluyePersonal && !incluyeGaleria)) return;
+    // Con un solo módulo se entra directo (ver más abajo): acá solo hace falta elegir cuando hay dos.
+    if (!isTauri() || !incluyePersonal || !incluyeGaleria) return;
     async function revisar() {
       if (cargandoRef.current) return;
       const destino = await destinoEnvioLightroom().catch(() => null);
@@ -50,6 +51,14 @@ export function WorkspacePicker({ onManual }: { onManual: () => void }) {
     void revisar();
     window.addEventListener("focus", revisar);
     return () => window.removeEventListener("focus", revisar);
+  }, [incluyePersonal, incluyeGaleria]);
+
+  // Con un solo módulo no hay nada que elegir: se entra directo. Si falla, quedan el botón y el mensaje.
+  const yaEntro = useRef(false);
+  useEffect(() => {
+    if (incluyePersonal === incluyeGaleria || yaEntro.current) return;
+    yaEntro.current = true;
+    void abrirRegistro.current(incluyePersonal ? "personal" : "galeria");
   }, [incluyePersonal, incluyeGaleria]);
 
   const cargandoEdicion = edicion === null;

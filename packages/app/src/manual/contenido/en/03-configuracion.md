@@ -38,7 +38,7 @@ Tells Recer to use a different folder to read and save the data. It's useful, fo
 1. Click **Change folder…**.
 2. Choose the folder.
 3. If that folder already has Recer data, that data is used. If it's empty, you start from scratch.
-4. Then you go back to the welcome screen to reopen your records.
+4. Then your records open again (if you have both editions, you choose one first).
 
 ### Move folder automatically…
 
@@ -70,6 +70,8 @@ Recer numbers a few things on its own: the artist number and the sale certificat
 ## License
 
 In **Settings**, the **License** section shows who it is issued to, which edition you have, whether it is **Lifetime** or **Annual subscription**, when it expires and until when updates are included. Each license can be used on **two computers**.
+
+Once activated, the activation fields are hidden: to enter another key click **Activate with another key**.
 
 ### Activating Recer
 
