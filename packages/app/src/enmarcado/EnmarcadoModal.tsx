@@ -1,10 +1,12 @@
-import { guardarEnmarcadoEnLightroom } from "../lightroom/lightroom.js";
+import { estadoLightroom, guardarEnmarcadoEnLightroom } from "../lightroom/lightroom.js";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "../components/Modal.js";
 import { useWorkspace } from "../state/WorkspaceContext.js";
 import { useLanguage, type TranslationKey } from "../i18n/LanguageContext.js";
 import { useEscapeToDismiss } from "../utils/useEscapeToDismiss.js";
-import { saveImagenWithDialog } from "../utils/savePdfDialog.js";
+import { guardarImagenConRuta, saveImagenWithDialog } from "../utils/savePdfDialog.js";
+import { abrirEnPhotoshop, hayPhotoshop } from "../utils/photoshop.js";
+import { useEdicion } from "../state/EdicionContext.js";
 import { PosteoInstagramModal, useInstagramUsuario, type ImagenPosteo } from "../components/PosteoInstagramModal.js";
 import { resolveObraImagenParaPdf } from "../utils/resolveObraImagenPdf.js";
 import {
@@ -262,7 +264,27 @@ export function EnmarcadoModal({
       if (!piezas || !originalLightroom) return;
       const bytes = await armarImagen(piezas, conPared);
       const ruta = await guardarEnmarcadoEnLightroom(originalLightroom, bytes, conPared ? "jpg" : "png");
-      setMensaje(tx("guardadoLightroom", { ruta }));
+      // Con un complemento viejo el archivo se guarda igual, pero Lightroom no lo suma al catálogo.
+      const estado = await estadoLightroom(edicion ?? "personal").catch(() => null);
+      const alDia = !!estado?.instalado && !estado.desactualizado;
+      setMensaje(tx(alDia ? "guardadoLightroom" : "guardadoSinComplemento", { ruta }));
+    });
+
+  const { edicion } = useEdicion();
+  const [photoshop, setPhotoshop] = useState(false);
+  useEffect(() => {
+    hayPhotoshop().then(setPhotoshop);
+  }, []);
+  const handleAbrirEnPhotoshop = (conPared: boolean) =>
+    conEspera(async () => {
+      if (!piezas) return;
+      const bytes = await armarImagen(piezas, conPared);
+      const base = obra.titulo.replace(/[^\p{L}\p{N}]+/gu, "_");
+      const extension = conPared ? "jpg" : "png";
+      const ruta = await guardarImagenConRuta(bytes, `${base}_${tx("archivo")}.${extension}`, extension);
+      if (!ruta) return;
+      await abrirEnPhotoshop(ruta);
+      setMensaje(tx("descargado"));
     });
 
   const instagramUsuario = useInstagramUsuario();
@@ -734,6 +756,16 @@ export function EnmarcadoModal({
                   </button>
                 )}
               </div>
+              {photoshop && (
+                <div className="enmarcado-fila">
+                  <button type="button" onClick={() => handleAbrirEnPhotoshop(true)} disabled={ocupado}>
+                    {tx("photoshopPared")}
+                  </button>
+                  <button type="button" onClick={() => handleAbrirEnPhotoshop(false)} disabled={ocupado}>
+                    {tx("photoshopCuadro")}
+                  </button>
+                </div>
+              )}
               {originalLightroom && (
                 <div className="enmarcado-fila">
                   <button type="button" onClick={() => handleGuardarEnLightroom(true)} disabled={ocupado}>

@@ -66,6 +66,12 @@ export async function savePdfWithDialogAndPath(
 export const guardarPdfSinAbrir = (bytes: Uint8Array, defaultFileName: string) =>
   saveBytesWithDialog(bytes, defaultFileName, "application/pdf", "PDF", ["pdf"]);
 
+/** Como saveImagenWithDialog, pero devuelve la ruta donde quedó (null si se canceló o fuera del programa). */
+export async function guardarImagenConRuta(bytes: Uint8Array, defaultFileName: string, formato: "jpg" | "png"): Promise<string | null> {
+  const mime = formato === "png" ? "image/png" : "image/jpeg";
+  return (await saveBytesWithDialog(bytes, defaultFileName, mime, formato.toUpperCase(), [formato])).path;
+}
+
 export async function savePdfWithDialog(bytes: Uint8Array, defaultFileName: string): Promise<boolean> {
   const { saved } = await savePdfWithDialogAndPath(bytes, defaultFileName);
   return saved;

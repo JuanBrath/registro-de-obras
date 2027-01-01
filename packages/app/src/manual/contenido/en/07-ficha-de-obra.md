@@ -101,6 +101,8 @@ Below the image, **Show the measurements over the image** draws the measurements
 
 > Colours and textures are an approximation to help you decide. Before ordering, confirm the moulding and mat with your framer.
 
+If you have Photoshop installed, **Open in Photoshop with wall** or **frame only** saves the image where you choose and opens it in Photoshop.
+
 If the artwork has **Included in Lightroom Classic** set to **Yes** and an original file loaded, you get **Save to Lightroom with wall** and **Save to Lightroom, frame only**. See [Lightroom Classic](cap:lightroom-classic).
 
 ### Diptychs, triptychs and polyptychs

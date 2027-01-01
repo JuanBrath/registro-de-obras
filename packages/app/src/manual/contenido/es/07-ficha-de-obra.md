@@ -101,6 +101,8 @@ Debajo de la imagen, **Mostrar las medidas sobre la imagen** dibuja las medidas 
 
 > Los colores y las texturas son una aproximación para decidir. Antes de encargar, confirmá la varilla y el paspartú con tu enmarcador.
 
+Si tenés Photoshop instalado, **Abrir en Photoshop con pared** o **solo el cuadro** guarda la imagen donde elijas y la abre en Photoshop.
+
 Si la obra tiene **Incluido en Lightroom Classic** en **Sí** y archivo original cargado, aparecen **Guardar en Lightroom con pared** y **Guardar en Lightroom solo el cuadro**. Ver [Lightroom Classic](cap:lightroom-classic).
 
 ### En dípticos, trípticos y polípticos
