@@ -27,8 +27,8 @@ In the **Layout** section:
 
 - **Design**:
   - **Classic**: framed, with a large photo.
-  - **Simple**: no frame, with centered text.
-  - **Data sheet**: a grid with the details, with a signature line for the artist and for the gallery (only in Recer Space).
+  - **Simple**: no frame, all centered, with a large photo.
+  - **Data sheet**: a large photo and a grid with the details, with a signature line for the artist and for the gallery (only in Recer Space).
   - **Data sheet, no gallery signature**: the same grid, with the artist's signature only.
 - **Paper size**: **A4**, **Letter** or **A5**. The design is built for that size, it isn't shrunk when printing.
 - **Label language**: **Español**, **English** or **Ambos / Both**. It only changes the titles of each field; the data comes out as entered.

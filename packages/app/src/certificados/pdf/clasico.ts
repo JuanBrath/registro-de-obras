@@ -1,6 +1,6 @@
-import { copiaConPA, esHojaDoble, imagenDelCertificado, type Certificado } from "../certificado.js";
-import { altoRenglon, fechaLarga, formatoImagen, medidaAjustada, nuevoDocumento, rotulo } from "./base.js";
-import { dibujarSinCopyright } from "./sinCopyright.js";
+import { copiaConPA, esHojaDoble, imagenDelCertificado, type Certificado } from "../certificado.ts";
+import { altoRenglon, fechaLarga, formatoImagen, LETRA, medidaAjustada, nuevoDocumento, rotulo } from "./base.ts";
+import { dibujarSinCopyright } from "./sinCopyright.ts";
 
 /**
  * Certificado de autenticidad clasico, en una sola hoja: marco de doble
@@ -27,8 +27,8 @@ export async function generarClasico(c: Certificado): Promise<Uint8Array> {
   const separacionTitulos = 3.6 * k;
   function dibujarTitulos(lineas: string[], x: number, y: number, puntos: number, align: "left" | "center") {
     lineas.forEach((linea, i) => {
-      doc.setFont("times", "italic");
-      doc.setFontSize((i === 0 ? puntos : puntos - 1) * k);
+      doc.setFont(LETRA, "italic");
+      doc.setFontSize((i === 0 ? puntos + 0.5 : puntos - 0.5) * k);
       doc.setTextColor(i === 0 ? 90 : 130, i === 0 ? 90 : 130, i === 0 ? 90 : 130);
       doc.text(linea, x, y + i * separacionTitulos, { align });
     });
@@ -51,7 +51,7 @@ export async function generarClasico(c: Certificado): Promise<Uint8Array> {
   const bannerHeight = (ambos ? 22 : 16) * k;
   doc.setFillColor(224, 224, 224);
   doc.rect(contentX, bannerY, contentWidth, bannerHeight, "F");
-  doc.setFont("times", "bolditalic");
+  doc.setFont(LETRA, "bold");
   doc.setTextColor(20, 20, 20);
   if (ambos) {
     doc.setFontSize(17 * k);
@@ -87,12 +87,12 @@ export async function generarClasico(c: Certificado): Promise<Uint8Array> {
   function fila(es: string, en: string, valor: string) {
     if (!valor) return;
     dibujarTitulos(titulos(es, en), contentX, y, 11, "left");
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(15 * k);
+    doc.setFont(LETRA, "normal");
+    doc.setFontSize(16 * k);
     doc.setTextColor(20, 20, 20);
     const lineas = doc.splitTextToSize(valor, contentWidth) as string[];
     doc.text(lineas, W / 2, y + extraTitulos, { align: "center" });
-    y += extraTitulos + Math.max(5 * k + (lineas.length - 1) * altoRenglon(15 * k), 5 * k);
+    y += extraTitulos + Math.max(5 * k + (lineas.length - 1) * altoRenglon(16 * k), 5 * k);
     doc.setDrawColor(150, 150, 150);
     doc.setLineWidth(0.15 * k);
     doc.line(contentX, y, contentX + contentWidth, y);
@@ -106,8 +106,8 @@ export async function generarClasico(c: Certificado): Promise<Uint8Array> {
     columnas.forEach((col, i) => {
       const colCenter = contentX + colWidth * i + colWidth / 2;
       dibujarTitulos(titulos(col.es, col.en), colCenter, y, 10.5, "center");
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(12 * k);
+      doc.setFont(LETRA, "normal");
+      doc.setFontSize(13 * k);
       doc.setTextColor(20, 20, 20);
       doc.text(col.valor, colCenter, y + 7 * k + extraTitulos, { align: "center" });
       doc.setDrawColor(150, 150, 150);
@@ -133,8 +133,8 @@ export async function generarClasico(c: Certificado): Promise<Uint8Array> {
   if (detalles) fila("Detalles técnicos", "Technical details", detalles);
 
   // Lugar y fecha, antes de la firma.
-  doc.setFont("helvetica", "italic");
-  doc.setFontSize(11 * k);
+  doc.setFont(LETRA, "normal");
+  doc.setFontSize(12 * k);
   doc.setTextColor(20, 20, 20);
   doc.text([c.lugar, fechaLarga(c.fecha, c.idioma)].filter(Boolean).join(", "), W / 2, y, { align: "center" });
 

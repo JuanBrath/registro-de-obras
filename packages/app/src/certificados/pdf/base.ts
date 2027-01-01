@@ -1,7 +1,10 @@
 import type { jsPDF } from "jspdf";
 import interRegularUrl from "../../assets/fonts/Inter-Regular.ttf?url";
-import { esHojaDoble, type Certificado, type Idioma, type TamanoHoja } from "../certificado.js";
-import { dibujarLadoIzquierdo } from "./ladoIzquierdo.js";
+import garamondUrl from "../../assets/fonts/EBGaramond_400Regular.ttf?url";
+import garamondCursivaUrl from "../../assets/fonts/EBGaramond_400Regular_Italic.ttf?url";
+import garamondNegritaUrl from "../../assets/fonts/EBGaramond_600SemiBold.ttf?url";
+import { esHojaDoble, type Certificado, type Idioma, type TamanoHoja } from "../certificado.ts";
+import { dibujarLadoIzquierdo } from "./ladoIzquierdo.ts";
 
 // Medidas de hoja en mm (ancho x alto, vertical).
 const HOJAS: Record<TamanoHoja, [number, number]> = {
@@ -62,6 +65,7 @@ export async function nuevoDocumento(
     unit: "mm",
     format: [anchoPagina + m * 2, HH + m * 2],
     orientation: doble && vista === "ambas" ? "landscape" : "portrait",
+    compress: true,
   });
   real.setLineHeightFactor(INTERLINEADO);
   await registrarFuentes(real);
@@ -143,21 +147,39 @@ function dibujarGuias(doc: jsPDF, c: Pick<Certificado, "tamanoHoja" | "guiasCort
   doc.text(indicacion, m + W / 2, m + H + m / 2 + 1.5, { align: "center" });
 }
 
-let interBase64: Promise<string> | null = null;
+/** Letra de los certificados: EB Garamond (licencia libre, ver assets/fonts/EBGaramond-OFL.txt). */
+export const LETRA = "Garamond";
 
-// jsPDF solo puede embeber TTF crudo; el .ttf viene de Recer Studio.
-async function registrarFuentes(doc: jsPDF): Promise<void> {
-  if (!interBase64) {
-    interBase64 = fetch(interRegularUrl)
+// jsPDF solo puede embeber TTF crudo.
+const FUENTES = [
+  { url: interRegularUrl, archivo: "Inter-Regular.ttf", familia: "Inter", estilo: "normal" },
+  { url: garamondUrl, archivo: "EBGaramond-Regular.ttf", familia: LETRA, estilo: "normal" },
+  { url: garamondCursivaUrl, archivo: "EBGaramond-Italic.ttf", familia: LETRA, estilo: "italic" },
+  { url: garamondNegritaUrl, archivo: "EBGaramond-SemiBold.ttf", familia: LETRA, estilo: "bold" },
+];
+
+const cargadas = new Map<string, Promise<string>>();
+
+function enBase64(url: string): Promise<string> {
+  let pedido = cargadas.get(url);
+  if (!pedido) {
+    pedido = fetch(url)
       .then((r) => r.arrayBuffer())
       .then((buf) => {
         let binary = "";
         for (const byte of new Uint8Array(buf)) binary += String.fromCharCode(byte);
         return btoa(binary);
       });
+    cargadas.set(url, pedido);
   }
-  doc.addFileToVFS("Inter-Regular.ttf", await interBase64);
-  doc.addFont("Inter-Regular.ttf", "Inter", "normal");
+  return pedido;
+}
+
+async function registrarFuentes(doc: jsPDF): Promise<void> {
+  for (const f of FUENTES) {
+    doc.addFileToVFS(f.archivo, await enBase64(f.url));
+    doc.addFont(f.archivo, f.familia, f.estilo);
+  }
 }
 
 // jsPDF necesita saber el formato de la imagen; se detecta por los primeros bytes.

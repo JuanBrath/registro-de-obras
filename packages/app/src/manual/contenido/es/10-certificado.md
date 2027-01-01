@@ -27,8 +27,8 @@ En la sección **Formato**:
 
 - **Modelo**:
   - **Clásico**: con marco y foto grande.
-  - **Simple**: sin marco, con el texto centrado.
-  - **Ficha**: una grilla con los datos, con línea de firma del artista y de la galería (solo en Recer Space).
+  - **Simple**: sin marco, todo centrado y con la foto grande.
+  - **Ficha**: la foto grande y una grilla con los datos, con línea de firma del artista y de la galería (solo en Recer Space).
   - **Ficha sin firma de galería**: la misma grilla, solo con la firma del artista.
 - **Tamaño de hoja**: **A4**, **Carta** o **A5**. El diseño se arma para esa medida, no se achica al imprimir.
 - **Idioma de los títulos**: **Español**, **English** o **Ambos**. Solo cambia los títulos de cada campo; los datos salen como están cargados.

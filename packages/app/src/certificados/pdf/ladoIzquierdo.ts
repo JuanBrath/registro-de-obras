@@ -1,6 +1,6 @@
 import type { jsPDF } from "jspdf";
-import type { Certificado } from "../certificado.js";
-import { formatoImagen, medidaAjustada } from "./base.js";
+import type { Certificado } from "../certificado.ts";
+import { formatoImagen, LETRA, medidaAjustada } from "./base.ts";
 
 /**
  * Gira una imagen un cuarto de vuelta a la izquierda (sentido antihorario): lo que
@@ -51,7 +51,7 @@ export async function dibujarLadoIzquierdo(doc: jsPDF, c: Certificado, W: number
   const minimo = 7;
   let lineas: string[] = [];
   const alto = (p: number, n: number) => n * p * 0.3528 * 1.35;
-  doc.setFont("times", "italic");
+  doc.setFont(LETRA, "italic");
   doc.setTextColor(20, 20, 20);
   for (;;) {
     doc.setFontSize(puntos);

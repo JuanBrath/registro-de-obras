@@ -1,101 +1,91 @@
-import { copiaConPA, imagenDelCertificado, type Certificado } from "../certificado.js";
-import { altoRenglon, formatoImagen, medidaAjustada, nuevoDocumento, rotulo } from "./base.js";
-import { dibujarSinCopyright } from "./sinCopyright.js";
+import { copiaConPA, imagenDelCertificado, type Certificado } from "../certificado.ts";
+import { altoRenglon, fechaLarga, formatoImagen, LETRA, medidaAjustada, nuevoDocumento, rotulo } from "./base.ts";
+import { dibujarSinCopyright } from "./sinCopyright.ts";
 
 /**
- * Certificado "simple": titulo con una linea debajo, la foto, y los datos
- * como renglones centrados ("Autor: ...", "Año: ..."). Abajo a la derecha
- * el lugar y año, y la linea de firma con el nombre del autor. Sin marco.
- * Tomado del diseño "Certificados 2.psd" del usuario; las medidas estan en
- * mm sobre A4 y se multiplican por `k` para adaptarse a la hoja elegida.
+ * Certificado "simple": sin marco y todo centrado. Titulo, la foto grande, el
+ * nombre de la obra destacado con su autor, los datos en renglones chicos y,
+ * al pie, lugar, fecha y firma. Las medidas estan en mm sobre A4 y se
+ * multiplican por `k` para adaptarse a la hoja elegida.
  */
 export async function generarSimple(c: Certificado): Promise<Uint8Array> {
   const { doc, W, H, k } = await nuevoDocumento(c);
   const imagenObra = imagenDelCertificado(c);
   const centro = W / 2;
+  const anchoTexto = W - 44 * k;
   const r = (es: string, en: string) => rotulo(c.idioma, es, en);
 
-  doc.setFont("times", "bold");
-  doc.setTextColor(20, 20, 20);
-  let tituloY = 22.5 * k;
+  function escribir(texto: string, y: number, puntos: number, estilo: "normal" | "italic" | "bold", gris = 20) {
+    doc.setFont(LETRA, estilo);
+    doc.setFontSize(puntos * k);
+    doc.setTextColor(gris, gris, gris);
+    doc.text(texto, centro, y, { align: "center" });
+  }
+
+  let y = 26 * k;
   if (c.idioma === "ambos") {
-    doc.setFontSize(17 * k);
-    doc.text("CERTIFICADO DE AUTENTICIDAD", centro, tituloY, { align: "center" });
-    tituloY += 6.5 * k;
-    doc.setFontSize(12 * k);
-    doc.text("CERTIFICATE OF AUTHENTICITY", centro, tituloY, { align: "center" });
+    escribir("CERTIFICADO DE AUTENTICIDAD", y, 19, "bold");
+    y += 7 * k;
+    escribir("CERTIFICATE OF AUTHENTICITY", y, 13, "normal", 90);
   } else {
-    doc.setFontSize(17 * k);
-    doc.text(c.idioma === "en" ? "CERTIFICATE OF AUTHENTICITY" : "CERTIFICADO DE AUTENTICIDAD", centro, tituloY, { align: "center" });
+    escribir(c.idioma === "en" ? "CERTIFICATE OF AUTHENTICITY" : "CERTIFICADO DE AUTENTICIDAD", y, 19, "bold");
   }
-  const reglaY = tituloY + 2.5 * k;
-  doc.setDrawColor(20, 20, 20);
-  doc.setLineWidth(0.5 * k);
-  doc.line(centro - 77 * k, reglaY, centro + 77 * k, reglaY);
-
-  let y = reglaY + 11.5 * k;
-  if (imagenObra) {
-    const formato = formatoImagen(imagenObra);
-    if (formato) {
-      const { width, height } = await medidaAjustada(imagenObra, 110 * k, 75 * k);
-      doc.addImage(imagenObra, formato, centro - width / 2, y, width, height);
-      y += height;
-    }
-  }
-  y += 19 * k;
-
-  const copia = copiaConPA(c);
-  const renglones = [
-    c.artista && `${r("Autor", "Artist")}: ${c.artista}`,
-    c.titulo && `${r("Obra", "Title")}: “${c.titulo}”`,
-    // Con los dos idiomas la frase larga no entra en un renglon; se abrevia.
-    c.serieProyecto &&
-      (c.idioma === "ambos"
-        ? `Serie / Series: “${c.serieProyecto}”`
-        : `${r("Perteneciente a la serie", "From the series")} “${c.serieProyecto}”`),
-    c.anioToma && `${r("Año", "Year")}: ${c.anioToma}`,
-    c.medidas && `${r("Medida", "Size")} ${c.medidas}`,
-    c.captura,
-    c.impresion,
-    copia && `${r("Serie Número", "Edition")}: ${copia}`,
-  ].filter(Boolean) as string[];
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(17 * k);
-  const anchoTexto = W - 50 * k;
-  const renglonInterno = altoRenglon(17 * k);
-  for (const renglon of renglones) {
-    // Un renglon puede tener varias lineas (ej. impresion en una y papel en otra).
-    const lineas = doc.splitTextToSize(renglon, anchoTexto) as string[];
-    lineas.forEach((linea, i) => doc.text(linea, centro, y + i * renglonInterno, { align: "center" }));
-    y += (lineas.length - 1) * renglonInterno + 12.7 * k;
-  }
-
-  // Lugar, firma y nombre: a la derecha, a la altura del diseño original,
-  // o mas abajo si los renglones de arriba ocuparon mas lugar.
-  const columnaFirma = W / 2 + 38.5 * k;
-  const lugarY = Math.max(y + 10 * k, 237 * k);
-  const anio = c.fecha.slice(0, 4);
-  doc.setFontSize(17 * k);
-  doc.text([c.lugar, anio].filter(Boolean).join(", "), columnaFirma, lugarY, { align: "center" });
-
-  const firmaY = lugarY + 18 * k;
-  if (c.firmaArtista) {
-    const formato = formatoImagen(c.firmaArtista);
-    if (formato) {
-      const { width, height } = await medidaAjustada(c.firmaArtista, 50 * k, 14 * k);
-      doc.addImage(c.firmaArtista, formato, columnaFirma - width / 2, firmaY - height - 1 * k, width, height);
-    }
-  }
-  doc.setDrawColor(60, 60, 60);
+  y += 5 * k;
+  doc.setDrawColor(120, 120, 120);
   doc.setLineWidth(0.25 * k);
-  doc.line(columnaFirma - 50 * k, firmaY, columnaFirma + 50 * k, firmaY);
-  if (c.artista) {
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(14 * k);
-    doc.setTextColor(50, 50, 50);
-    doc.text(c.artista, columnaFirma, firmaY + 7 * k, { align: "center" });
+  doc.line(centro - 20 * k, y, centro + 20 * k, y);
+  y += 10 * k;
+
+  // Los datos se arman antes que la foto, para saber cuanto alto le queda a ella.
+  type Renglon = { lineas: string[]; puntos: number; estilo: "normal" | "italic"; gris: number; despues: number };
+  const renglones: Renglon[] = [];
+  function agregar(texto: string, puntos: number, estilo: "normal" | "italic" = "normal", gris = 40, despues = 1.5) {
+    if (!texto) return;
+    doc.setFont(LETRA, estilo);
+    doc.setFontSize(puntos * k);
+    renglones.push({ lineas: doc.splitTextToSize(texto, anchoTexto) as string[], puntos, estilo, gris, despues });
   }
+  const copia = copiaConPA(c);
+  agregar(c.titulo ? `“${c.titulo}”` : "", 22, "italic", 15, 2);
+  agregar(c.artista, 16, "normal", 20, 5);
+  agregar(c.serieProyecto ? `${r("Serie", "Series")}: ${c.serieProyecto}` : "", 12.5);
+  agregar([c.anioToma && `${r("Año", "Year")} ${c.anioToma}`, c.medidas].filter(Boolean).join("  ·  "), 12.5);
+  agregar([c.captura, c.impresion].filter(Boolean).join("\n"), 12.5);
+  agregar(copia ? `${r("Edición", "Edition")} ${copia}` : "", 12.5);
+
+  const alto = (x: Renglon) => x.lineas.length * altoRenglon(x.puntos * k) + x.despues * k;
+  const altoDatos = renglones.reduce((total, x) => total + alto(x), 0);
+
+  // El pie va fijo abajo: lugar y fecha, espacio para firmar, linea y nombre.
+  const firmaY = H - 34 * k;
+  const lugarY = firmaY - 26 * k;
+
+  const formato = imagenObra ? formatoImagen(imagenObra) : null;
+  if (imagenObra && formato) {
+    const disponible = lugarY - y - altoDatos - 20 * k;
+    const { width, height } = await medidaAjustada(imagenObra, anchoTexto, Math.max(45 * k, Math.min(130 * k, disponible)));
+    doc.addImage(imagenObra, formato, centro - width / 2, y, width, height);
+    y += height + 10 * k;
+  }
+  y += 5 * k;
+  for (const x of renglones) {
+    x.lineas.forEach((linea, i) => escribir(linea, y + i * altoRenglon(x.puntos * k), x.puntos, x.estilo, x.gris));
+    y += alto(x);
+  }
+
+  escribir([c.lugar, fechaLarga(c.fecha, c.idioma)].filter(Boolean).join(", "), lugarY, 12, "normal", 40);
+
+  if (c.firmaArtista) {
+    const formatoFirma = formatoImagen(c.firmaArtista);
+    if (formatoFirma) {
+      const { width, height } = await medidaAjustada(c.firmaArtista, 60 * k, 17 * k);
+      doc.addImage(c.firmaArtista, formatoFirma, centro - width / 2, firmaY - height - 1 * k, width, height);
+    }
+  }
+  doc.setDrawColor(90, 90, 90);
+  doc.setLineWidth(0.2 * k);
+  doc.line(centro - 40 * k, firmaY, centro + 40 * k, firmaY);
+  escribir(r("Firma del autor", "Artist's signature"), firmaY + 6 * k, 11.5, "italic", 90);
 
   if (c.sinCopyright) dibujarSinCopyright(doc, c, centro, H - 12 * k, k);
 
